@@ -81,10 +81,12 @@ import {
   INITIAL_TASKS,
 } from './data/mockHrms';
 
-// Module 2(ረ) & 2(ሰ): Public Opinion & Text Q&A Competition
-import { PublicQaDashboard } from './components/publicqa/PublicQaDashboard';
-import { PublicOpinionPortal } from './components/publicqa/PublicOpinionPortal';
-import { PublicOpinionItem, QuizCompetition, QuizEntry } from './types/publicQa';
+// Module 2(ረ) & 2(ሰ): Separate Public Opinion & Text Q&A Competition Pages
+import { PublicOpinionDashboard } from './components/publicqa/PublicOpinionDashboard';
+import { PublicOpinionFormPage } from './components/publicqa/PublicOpinionFormPage';
+import { QaCompetitionDashboard } from './components/publicqa/QaCompetitionDashboard';
+import { PublicQuizRunnerPage } from './components/publicqa/PublicQuizRunnerPage';
+import { PublicOpinionItem, QuizCompetition } from './types/publicQa';
 import { INITIAL_PUBLIC_OPINIONS, INITIAL_COMPETITIONS } from './data/mockPublicQa';
 
 import { DocumentItem, FeedbackEntry, LevelType, Sector, Woreda } from './types/dms';
@@ -96,7 +98,7 @@ export const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<User>(PRESET_USERS[0]);
   const [isRoleSwitcherOpen, setIsRoleSwitcherOpen] = useState<boolean>(false);
 
-  // Active Module State ('dms' | 'trends' | 'ideabank' | 'elibrary' | 'meetings' | 'hrms' | 'public_qa')
+  // Active Module State
   const [activeModule, setActiveModule] = useState<ActiveModuleType>('dms');
 
   // Master Data State (CRUD-able)
@@ -116,9 +118,10 @@ export const App: React.FC = () => {
   const [publicOpinions, setPublicOpinions] = useState<PublicOpinionItem[]>(INITIAL_PUBLIC_OPINIONS);
   const [competitions, setCompetitions] = useState<QuizCompetition[]>(INITIAL_COMPETITIONS);
 
-  // Standalone Portals Hub (Default Entry Screen replacing LoginScreen) & Leader Portal State
+  // Standalone Portals Hub & Public Pages State
   const [isPortalsHubOpen, setIsPortalsHubOpen] = useState<boolean>(true);
   const [isPublicOpinionPortalOpen, setIsPublicOpinionPortalOpen] = useState<boolean>(false);
+  const [activePublicQuizId, setActivePublicQuizId] = useState<string | null>(null);
   const [isLeaderPortalOpen, setIsLeaderPortalOpen] = useState<boolean>(false);
   const [leaderPortalUnitId, setLeaderPortalUnitId] = useState<string>('unit-fam-04-01');
 
@@ -582,7 +585,15 @@ export const App: React.FC = () => {
           setIsPortalsHubOpen(false);
           setIsLeaderPortalOpen(false);
           setIsPublicSupporterFormOpen(false);
+          setActivePublicQuizId(null);
           setIsPublicOpinionPortalOpen(true);
+        }}
+        onEnterPublicQuiz={() => {
+          setIsPortalsHubOpen(false);
+          setIsLeaderPortalOpen(false);
+          setIsPublicSupporterFormOpen(false);
+          setIsPublicOpinionPortalOpen(false);
+          setActivePublicQuizId(competitions[0]?.id || 'cmp-1');
         }}
         onBack={() => setIsPortalsHubOpen(false)}
       />
@@ -613,29 +624,38 @@ export const App: React.FC = () => {
     setCompetitions((prev) => [comp, ...prev]);
   };
 
-  const handleSubmitQuizEntry = (competitionId: string, entry: QuizEntry) => {
-    setCompetitions((prev) =>
-      prev.map((c) =>
-        c.id === competitionId ? { ...c, entries: [entry, ...c.entries] } : c
-      )
-    );
-  };
-
-  // Standalone Public Opinion & Text Q&A Portal (Link / QR)
+  // Standalone Public Opinion Form Page (Link / QR)
   if (isPublicOpinionPortalOpen) {
     return (
-      <PublicOpinionPortal
+      <PublicOpinionFormPage
         woredas={woredas}
         opinions={publicOpinions}
-        competitions={competitions}
         onSubmitOpinion={handleSubmitPublicOpinion}
-        onSubmitQuizEntry={handleSubmitQuizEntry}
         onExit={() => {
           setIsPublicOpinionPortalOpen(false);
           setIsPortalsHubOpen(true);
         }}
       />
     );
+  }
+
+  // Standalone Shareable Public Q&A Runner Page (No registration, 1 question at a time)
+  if (activePublicQuizId) {
+    const activeComp =
+      competitions.find((c) => c.id === activePublicQuizId) || competitions[0];
+    if (activeComp) {
+      return (
+        <PublicQuizRunnerPage
+          competition={activeComp}
+          allCompetitions={competitions}
+          onSelectCompetition={(id) => setActivePublicQuizId(id)}
+          onExit={() => {
+            setActivePublicQuizId(null);
+            setIsPortalsHubOpen(true);
+          }}
+        />
+      );
+    }
   }
 
   // Standalone Public Supporter Self-Application Form (አባሉ የሚያመለክትበት)
@@ -781,7 +801,8 @@ export const App: React.FC = () => {
         libraryCount={libraryItems.length}
         meetingCount={meetings.length}
         memberCount={hrmsMembers.length}
-        publicQaCount={publicOpinions.length}
+        opinionCount={publicOpinions.length}
+        competitionCount={competitions.length}
         revisionCount={revisionCount}
         activeModule={activeModule}
         onSelectModule={(mod) => setActiveModule(mod)}
@@ -870,16 +891,21 @@ export const App: React.FC = () => {
             />
           )}
 
-          {activeModule === 'public_qa' && (
-            <PublicQaDashboard
+          {activeModule === 'public_opinion' && (
+            <PublicOpinionDashboard
               currentUser={currentUser}
-              woredas={woredas}
               opinions={publicOpinions}
-              competitions={competitions}
               onReplyOpinion={handleReplyPublicOpinion}
+              onOpenPublicForm={() => setIsPublicOpinionPortalOpen(true)}
+            />
+          )}
+
+          {activeModule === 'qa_competition' && (
+            <QaCompetitionDashboard
+              currentUser={currentUser}
+              competitions={competitions}
               onCreateCompetition={handleCreateCompetition}
-              onSubmitQuizEntry={handleSubmitQuizEntry}
-              onOpenPublicPortal={() => setIsPublicOpinionPortalOpen(true)}
+              onOpenPublicQuiz={(compId) => setActivePublicQuizId(compId)}
             />
           )}
         </main>

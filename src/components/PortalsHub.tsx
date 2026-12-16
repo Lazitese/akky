@@ -7,6 +7,7 @@ import {
   Home,
   UserPlus,
   MessageCircle,
+  Trophy,
   ArrowRight,
   ArrowLeft,
 } from 'lucide-react';
@@ -18,6 +19,7 @@ interface PortalsHubProps {
   onEnterLeaderPortal: (unitId: string) => void;
   onEnterPublicForm: () => void;
   onEnterPublicOpinion: () => void;
+  onEnterPublicQuiz: () => void;
   onBack?: () => void;
 }
 
@@ -26,6 +28,7 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
   onEnterLeaderPortal,
   onEnterPublicForm,
   onEnterPublicOpinion,
+  onEnterPublicQuiz,
   onBack,
 }) => {
   const superAdmin = PRESET_USERS.find((u) => u.role === 'SUBCITY_SUPER_ADMIN') || PRESET_USERS[0];
@@ -113,11 +116,20 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
     {
       id: 'public-opinion',
       roleTag: 'ለህዝብ ክፍት (QR / Link)',
-      title: 'የህዝብ አተያይ እና የጥያቄ/መልስ ውድድር',
-      subtitle: 'በQR Code ወይም ሊንክ የህዝብ ሀሳብ መላኪያ፣ ምላሽ መከታተያ እና የጽሁፍ ውድድር መሳተፊያ',
-      userLabel: 'Public Opinion & Q&A',
+      title: 'የህዝብ አተያይ ቅጽ',
+      subtitle: 'በQR Code ወይም ሊንክ የህዝብ ሀሳብ መላኪያ እና የተሰጠውን ምላሽ መከታተያ ገጽ',
+      userLabel: 'Public Opinion Form',
       icon: MessageCircle,
       onClick: onEnterPublicOpinion,
+    },
+    {
+      id: 'public-quiz',
+      roleTag: 'ለህዝብ ክፍት (Public Link)',
+      title: 'የጥያቄና መልስ ውድድር',
+      subtitle: 'ያለ ምንም ምዝገባ ጥያቄዎችን አንድ በአንድ እየመለሱ የመጨረሻ ውጤት የሚያዩበት ገጽ',
+      userLabel: 'Public Q&A Link',
+      icon: Trophy,
+      onClick: onEnterPublicQuiz,
     },
   ];
 

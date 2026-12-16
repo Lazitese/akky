@@ -11,6 +11,7 @@ import {
   MessageSquareWarning, 
   Send, 
   MessageCircle,
+  Trophy,
   ClipboardList,
   X,
   LogOut,
@@ -25,7 +26,8 @@ export type ActiveModuleType =
   | 'elibrary'
   | 'meetings'
   | 'hrms'
-  | 'public_qa';
+  | 'public_opinion'
+  | 'qa_competition';
 
 interface SidebarProps {
   activeTab: string;
@@ -40,7 +42,8 @@ interface SidebarProps {
   libraryCount?: number;
   meetingCount?: number;
   memberCount?: number;
-  publicQaCount?: number;
+  opinionCount?: number;
+  competitionCount?: number;
   revisionCount: number;
   activeModule: ActiveModuleType;
   onSelectModule: (module: ActiveModuleType) => void;
@@ -59,7 +62,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   libraryCount = 13,
   meetingCount = 6,
   memberCount = 8,
-  publicQaCount = 4,
+  opinionCount = 4,
+  competitionCount = 2,
   revisionCount,
   activeModule,
   onSelectModule,
@@ -105,11 +109,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
       badge: `${libraryCount}`,
     },
     {
-      id: 'public_qa',
-      label: 'የህዝብ አተያይና ውድድር',
+      id: 'public_opinion',
+      label: 'የህዝብ አተያይ',
       icon: MessageCircle,
       active: true,
-      badge: `${publicQaCount}`,
+      badge: `${opinionCount}`,
+    },
+    {
+      id: 'qa_competition',
+      label: 'የጥያቄና መልስ ውድድር',
+      icon: Trophy,
+      active: true,
+      badge: `${competitionCount}`,
     },
     {
       id: 'hrms',
@@ -251,7 +262,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         item.id === 'elibrary' ||
                         item.id === 'meetings' ||
                         item.id === 'hrms' ||
-                        item.id === 'public_qa'
+                        item.id === 'public_opinion' ||
+                        item.id === 'qa_competition'
                       ) {
                         onSelectModule(item.id);
                       }
