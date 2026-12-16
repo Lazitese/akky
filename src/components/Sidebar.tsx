@@ -18,7 +18,14 @@ import {
 } from 'lucide-react';
 import { User } from '../types/auth';
 
-export type ActiveModuleType = 'dms' | 'trends' | 'ideabank' | 'elibrary' | 'meetings' | 'hrms';
+export type ActiveModuleType =
+  | 'dms'
+  | 'trends'
+  | 'ideabank'
+  | 'elibrary'
+  | 'meetings'
+  | 'hrms'
+  | 'public_qa';
 
 interface SidebarProps {
   activeTab: string;
@@ -33,6 +40,7 @@ interface SidebarProps {
   libraryCount?: number;
   meetingCount?: number;
   memberCount?: number;
+  publicQaCount?: number;
   revisionCount: number;
   activeModule: ActiveModuleType;
   onSelectModule: (module: ActiveModuleType) => void;
@@ -51,6 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   libraryCount = 13,
   meetingCount = 6,
   memberCount = 8,
+  publicQaCount = 4,
   revisionCount,
   activeModule,
   onSelectModule,
@@ -96,18 +105,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
       badge: `${libraryCount}`,
     },
     {
+      id: 'public_qa',
+      label: 'የህዝብ አተያይና ውድድር',
+      icon: MessageCircle,
+      active: true,
+      badge: `${publicQaCount}`,
+    },
+    {
       id: 'hrms',
       label: 'የአባላት መረጃ ቋት',
       icon: UserCheck,
       active: true,
       badge: `${memberCount}`,
-    },
-    {
-      id: 'public_qa',
-      label: 'የህዝብ አተያይና ውድድር',
-      icon: MessageCircle,
-      active: false,
-      tag: 'በቅርቡ',
     },
     {
       id: 'finance',

@@ -32,6 +32,8 @@ export const Header: React.FC<HeaderProps> = ({
         return 'የስብሰባ እና ኮንፈረንስ አስተዳደር';
       case 'hrms':
         return 'የአመራርና አባላት መረጃ ቋት እና ስምሪት';
+      case 'public_qa':
+        return 'የህዝብ አተያይ እና የጥያቄ/መልስ ውድድር';
       default:
         return 'አቃቂ ቃሊቲ ቅርንጫፍ ፅ/ቤት';
     }

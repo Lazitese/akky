@@ -6,6 +6,7 @@ import {
   Users,
   Home,
   UserPlus,
+  MessageCircle,
   ArrowRight,
   ArrowLeft,
 } from 'lucide-react';
@@ -16,6 +17,7 @@ interface PortalsHubProps {
   onEnterAdminPortal: (user: User, module?: ActiveModuleType) => void;
   onEnterLeaderPortal: (unitId: string) => void;
   onEnterPublicForm: () => void;
+  onEnterPublicOpinion: () => void;
   onBack?: () => void;
 }
 
@@ -23,6 +25,7 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
   onEnterAdminPortal,
   onEnterLeaderPortal,
   onEnterPublicForm,
+  onEnterPublicOpinion,
   onBack,
 }) => {
   const superAdmin = PRESET_USERS.find((u) => u.role === 'SUBCITY_SUPER_ADMIN') || PRESET_USERS[0];
@@ -106,6 +109,15 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
       userLabel: 'Public Self-Service Form',
       icon: UserPlus,
       onClick: onEnterPublicForm,
+    },
+    {
+      id: 'public-opinion',
+      roleTag: 'ለህዝብ ክፍት (QR / Link)',
+      title: 'የህዝብ አተያይ እና የጥያቄ/መልስ ውድድር',
+      subtitle: 'በQR Code ወይም ሊንክ የህዝብ ሀሳብ መላኪያ፣ ምላሽ መከታተያ እና የጽሁፍ ውድድር መሳተፊያ',
+      userLabel: 'Public Opinion & Q&A',
+      icon: MessageCircle,
+      onClick: onEnterPublicOpinion,
     },
   ];
 

@@ -81,6 +81,12 @@ import {
   INITIAL_TASKS,
 } from './data/mockHrms';
 
+// Module 2(ረ) & 2(ሰ): Public Opinion & Text Q&A Competition
+import { PublicQaDashboard } from './components/publicqa/PublicQaDashboard';
+import { PublicOpinionPortal } from './components/publicqa/PublicOpinionPortal';
+import { PublicOpinionItem, QuizCompetition, QuizEntry } from './types/publicQa';
+import { INITIAL_PUBLIC_OPINIONS, INITIAL_COMPETITIONS } from './data/mockPublicQa';
+
 import { DocumentItem, FeedbackEntry, LevelType, Sector, Woreda } from './types/dms';
 import { User, PRESET_USERS } from './types/auth';
 import { INITIAL_DOCUMENTS, SECTORS as INITIAL_SECTORS, WOREDAS as INITIAL_WOREDAS } from './data/mockData';
@@ -90,7 +96,7 @@ export const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<User>(PRESET_USERS[0]);
   const [isRoleSwitcherOpen, setIsRoleSwitcherOpen] = useState<boolean>(false);
 
-  // Active Module State ('dms' | 'trends' | 'ideabank' | 'elibrary')
+  // Active Module State ('dms' | 'trends' | 'ideabank' | 'elibrary' | 'meetings' | 'hrms' | 'public_qa')
   const [activeModule, setActiveModule] = useState<ActiveModuleType>('dms');
 
   // Master Data State (CRUD-able)
@@ -107,9 +113,12 @@ export const App: React.FC = () => {
   const [hrmsMembers, setHrmsMembers] = useState<MemberProfile[]>(INITIAL_HRMS_MEMBERS);
   const [supporterApps, setSupporterApps] = useState<SupporterApplication[]>(INITIAL_SUPPORTER_APPS);
   const [tasks, setTasks] = useState<TaskAssignment[]>(INITIAL_TASKS);
+  const [publicOpinions, setPublicOpinions] = useState<PublicOpinionItem[]>(INITIAL_PUBLIC_OPINIONS);
+  const [competitions, setCompetitions] = useState<QuizCompetition[]>(INITIAL_COMPETITIONS);
 
   // Standalone Portals Hub (Default Entry Screen replacing LoginScreen) & Leader Portal State
   const [isPortalsHubOpen, setIsPortalsHubOpen] = useState<boolean>(true);
+  const [isPublicOpinionPortalOpen, setIsPublicOpinionPortalOpen] = useState<boolean>(false);
   const [isLeaderPortalOpen, setIsLeaderPortalOpen] = useState<boolean>(false);
   const [leaderPortalUnitId, setLeaderPortalUnitId] = useState<string>('unit-fam-04-01');
 
@@ -566,9 +575,65 @@ export const App: React.FC = () => {
         onEnterPublicForm={() => {
           setIsPortalsHubOpen(false);
           setIsLeaderPortalOpen(false);
+          setIsPublicOpinionPortalOpen(false);
           setIsPublicSupporterFormOpen(true);
         }}
+        onEnterPublicOpinion={() => {
+          setIsPortalsHubOpen(false);
+          setIsLeaderPortalOpen(false);
+          setIsPublicSupporterFormOpen(false);
+          setIsPublicOpinionPortalOpen(true);
+        }}
         onBack={() => setIsPortalsHubOpen(false)}
+      />
+    );
+  }
+
+  const handleSubmitPublicOpinion = (item: PublicOpinionItem) => {
+    setPublicOpinions((prev) => [item, ...prev]);
+  };
+
+  const handleReplyPublicOpinion = (id: string, replyText: string) => {
+    setPublicOpinions((prev) =>
+      prev.map((o) =>
+        o.id === id
+          ? {
+              ...o,
+              status: 'ምላሽ የተሰጠበት',
+              replyText,
+              repliedBy: currentUser.name,
+              repliedAt: new Date().toISOString().split('T')[0],
+            }
+          : o
+      )
+    );
+  };
+
+  const handleCreateCompetition = (comp: QuizCompetition) => {
+    setCompetitions((prev) => [comp, ...prev]);
+  };
+
+  const handleSubmitQuizEntry = (competitionId: string, entry: QuizEntry) => {
+    setCompetitions((prev) =>
+      prev.map((c) =>
+        c.id === competitionId ? { ...c, entries: [entry, ...c.entries] } : c
+      )
+    );
+  };
+
+  // Standalone Public Opinion & Text Q&A Portal (Link / QR)
+  if (isPublicOpinionPortalOpen) {
+    return (
+      <PublicOpinionPortal
+        woredas={woredas}
+        opinions={publicOpinions}
+        competitions={competitions}
+        onSubmitOpinion={handleSubmitPublicOpinion}
+        onSubmitQuizEntry={handleSubmitQuizEntry}
+        onExit={() => {
+          setIsPublicOpinionPortalOpen(false);
+          setIsPortalsHubOpen(true);
+        }}
       />
     );
   }
@@ -716,6 +781,7 @@ export const App: React.FC = () => {
         libraryCount={libraryItems.length}
         meetingCount={meetings.length}
         memberCount={hrmsMembers.length}
+        publicQaCount={publicOpinions.length}
         revisionCount={revisionCount}
         activeModule={activeModule}
         onSelectModule={(mod) => setActiveModule(mod)}
@@ -801,6 +867,19 @@ export const App: React.FC = () => {
               onOpenReader={handleOpenLibraryReader}
               onOpenMedia={handleOpenLibraryMedia}
               onDownloadItem={handleDownloadLibraryItem}
+            />
+          )}
+
+          {activeModule === 'public_qa' && (
+            <PublicQaDashboard
+              currentUser={currentUser}
+              woredas={woredas}
+              opinions={publicOpinions}
+              competitions={competitions}
+              onReplyOpinion={handleReplyPublicOpinion}
+              onCreateCompetition={handleCreateCompetition}
+              onSubmitQuizEntry={handleSubmitQuizEntry}
+              onOpenPublicPortal={() => setIsPublicOpinionPortalOpen(true)}
             />
           )}
         </main>
