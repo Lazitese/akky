@@ -412,7 +412,7 @@ export const HrmsDashboard: React.FC<HrmsDashboardProps> = ({
                 ልዩ የኮር እጩ፣ ተኪ ዕጩ እና ግንባር ቀደም አባላት
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                በዲጂታል ፊርማ፣ ፊት እስካን ወይም እጅ አሻራ የተረጋገጡ
+                በአመራር ምዘና የተለዩ ልዩ አመራሮችና ግንባር ቀደም አባላት
               </p>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -467,7 +467,7 @@ export const HrmsDashboard: React.FC<HrmsDashboardProps> = ({
                 <div className="flex items-center justify-between text-xs pt-2.5 border-t border-slate-100">
                   <span className="font-medium text-emerald-700 inline-flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    {m.verificationMethod || 'ዲጂታል ፊርማ'}
+                    የተመዘነ · {m.verifiedAt || m.joinedDate}
                   </span>
                   <span className="text-slate-400">{m.verifiedBy || currentUser.name}</span>
                 </div>

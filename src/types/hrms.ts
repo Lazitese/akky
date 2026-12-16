@@ -5,11 +5,6 @@ export type MemberTier =
   | 'ተኪ ዕጩ አመራር'
   | 'ግንባር ቀደም አባል';
 
-export type VerificationMethod =
-  | 'ዲጂታል ፊርማ'
-  | 'ፊት እስካን (Face Scan)'
-  | 'እጅ አሻራ (Fingerprint)';
-
 export type SocialBaseType =
   | 'ወጣቶች'
   | 'ሴቶች'
@@ -36,7 +31,6 @@ export interface MemberProfile {
   joinedDate: string;
   attendanceRate: number;
   duesPaidPercent: number;
-  verificationMethod?: VerificationMethod;
   verifiedBy?: string;
   verifiedAt?: string;
   recognitionNote?: string;

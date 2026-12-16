@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { X, Award, Fingerprint, ScanFace, PenTool, CheckCircle2 } from 'lucide-react';
-import { MemberProfile, MemberTier, VerificationMethod } from '../../types/hrms';
+import { X, Award, CheckCircle2 } from 'lucide-react';
+import { MemberProfile, MemberTier } from '../../types/hrms';
 
 interface CadreNominationModalProps {
   isOpen: boolean;
@@ -9,7 +9,6 @@ interface CadreNominationModalProps {
   onNominate: (
     memberId: string,
     tier: MemberTier,
-    verificationMethod: VerificationMethod,
     recognitionNote: string
   ) => void;
 }
@@ -23,10 +22,6 @@ export const CadreNominationModal: React.FC<CadreNominationModalProps> = ({
   const [tier, setTier] = useState<MemberTier>(
     member?.tier && member.tier !== 'ነባር አባል' ? member.tier : 'ልዩ የኮር እጩ አመራር'
   );
-  const [verificationMethod, setVerificationMethod] = useState<VerificationMethod>(
-    'ፊት እስካን (Face Scan)'
-  );
-  const [biometricVerified, setBiometricVerified] = useState(true);
   const [recognitionNote, setRecognitionNote] = useState(member?.recognitionNote || '');
 
   if (!isOpen || !member) return null;
@@ -36,8 +31,7 @@ export const CadreNominationModal: React.FC<CadreNominationModalProps> = ({
     onNominate(
       member.id,
       tier,
-      verificationMethod,
-      recognitionNote.trim() || `በ${verificationMethod} ተረጋግጦ ወደ ${tier} ተመድቧል።`
+      recognitionNote.trim() || `ወደ ${tier} ተመድቧል።`
     );
     onClose();
   };
@@ -105,48 +99,6 @@ export const CadreNominationModal: React.FC<CadreNominationModalProps> = ({
                 </button>
               ))}
             </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-black text-slate-800 mb-1.5">
-              የቴክኖሎጂ ማረጋገጫ ዘዴ (Biometric / Digital Verification)
-            </label>
-            <div className="grid grid-cols-3 gap-1.5">
-              {(
-                [
-                  { label: 'ፊት እስካን (Face Scan)', icon: ScanFace },
-                  { label: 'እጅ አሻራ (Fingerprint)', icon: Fingerprint },
-                  { label: 'ዲጂታል ፊርማ', icon: PenTool },
-                ] as { label: VerificationMethod; icon: React.ComponentType<{ className?: string }> }[]
-              ).map((v) => {
-                const Icon = v.icon;
-                const active = verificationMethod === v.label;
-                return (
-                  <button
-                    key={v.label}
-                    type="button"
-                    onClick={() => {
-                      setVerificationMethod(v.label);
-                      setBiometricVerified(true);
-                    }}
-                    className={`p-2.5 rounded-xl border text-[10.5px] font-bold flex flex-col items-center gap-1 transition-colors ${
-                      active
-                        ? 'bg-[#22177a] text-white border-[#22177a]'
-                        : 'bg-white text-slate-600 border-slate-200'
-                    }`}
-                  >
-                    <Icon className={`w-4 h-4 ${active ? 'text-amber-400' : 'text-slate-400'}`} />
-                    <span className="text-center leading-tight">{v.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-            {biometricVerified && (
-              <div className="mt-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>በ{verificationMethod} ተረጋግጧል ✓</span>
-              </div>
-            )}
           </div>
 
           <div>

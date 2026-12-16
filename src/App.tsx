@@ -74,7 +74,6 @@ import {
   MemberTier,
   SupporterApplication,
   TaskAssignment,
-  VerificationMethod,
 } from './types/hrms';
 import {
   INITIAL_HRMS_MEMBERS,
@@ -482,7 +481,6 @@ export const App: React.FC = () => {
   const handleNominateCadre = (
     memberId: string,
     tier: MemberTier,
-    verificationMethod: VerificationMethod,
     recognitionNote: string
   ) => {
     setHrmsMembers((prev) =>
@@ -491,7 +489,6 @@ export const App: React.FC = () => {
           ? {
               ...m,
               tier,
-              verificationMethod,
               verifiedBy: currentUser.name,
               verifiedAt: new Date().toISOString().split('T')[0],
               recognitionNote,
