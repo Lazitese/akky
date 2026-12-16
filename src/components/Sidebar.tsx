@@ -250,7 +250,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         item.id === 'ideabank' ||
                         item.id === 'elibrary' ||
                         item.id === 'meetings' ||
-                        item.id === 'hrms'
+                        item.id === 'hrms' ||
+                        item.id === 'public_qa'
                       ) {
                         onSelectModule(item.id);
                       }
