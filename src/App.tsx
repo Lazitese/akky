@@ -89,6 +89,17 @@ import { PublicQuizRunnerPage } from './components/publicqa/PublicQuizRunnerPage
 import { PublicOpinionItem, QuizCompetition } from './types/publicQa';
 import { INITIAL_PUBLIC_OPINIONS, INITIAL_COMPETITIONS } from './data/mockPublicQa';
 
+// Module 8: Complaints, Anonymous Tips & Appointment Booking
+import { ServiceComplaintsDashboard } from './components/complaints/ServiceComplaintsDashboard';
+import { PublicServicePortal } from './components/complaints/PublicServicePortal';
+import {
+  AppointmentRequest,
+  AppointmentStatus,
+  ServiceTicket,
+  TicketStatus,
+} from './types/complaints';
+import { INITIAL_APPOINTMENTS, INITIAL_SERVICE_TICKETS } from './data/mockComplaints';
+
 import { DocumentItem, FeedbackEntry, LevelType, Sector, Woreda } from './types/dms';
 import { User, PRESET_USERS } from './types/auth';
 import { INITIAL_DOCUMENTS, SECTORS as INITIAL_SECTORS, WOREDAS as INITIAL_WOREDAS } from './data/mockData';
@@ -117,11 +128,14 @@ export const App: React.FC = () => {
   const [tasks, setTasks] = useState<TaskAssignment[]>(INITIAL_TASKS);
   const [publicOpinions, setPublicOpinions] = useState<PublicOpinionItem[]>(INITIAL_PUBLIC_OPINIONS);
   const [competitions, setCompetitions] = useState<QuizCompetition[]>(INITIAL_COMPETITIONS);
+  const [serviceTickets, setServiceTickets] = useState<ServiceTicket[]>(INITIAL_SERVICE_TICKETS);
+  const [appointments, setAppointments] = useState<AppointmentRequest[]>(INITIAL_APPOINTMENTS);
 
   // Standalone Portals Hub & Public Pages State
   const [isPortalsHubOpen, setIsPortalsHubOpen] = useState<boolean>(true);
   const [isPublicOpinionPortalOpen, setIsPublicOpinionPortalOpen] = useState<boolean>(false);
   const [activePublicQuizId, setActivePublicQuizId] = useState<string | null>(null);
+  const [isServicePortalOpen, setIsServicePortalOpen] = useState<boolean>(false);
   const [isLeaderPortalOpen, setIsLeaderPortalOpen] = useState<boolean>(false);
   const [leaderPortalUnitId, setLeaderPortalUnitId] = useState<string>('unit-fam-04-01');
 
@@ -593,7 +607,16 @@ export const App: React.FC = () => {
           setIsLeaderPortalOpen(false);
           setIsPublicSupporterFormOpen(false);
           setIsPublicOpinionPortalOpen(false);
+          setIsServicePortalOpen(false);
           setActivePublicQuizId(competitions[0]?.id || 'cmp-1');
+        }}
+        onEnterServicePortal={() => {
+          setIsPortalsHubOpen(false);
+          setIsLeaderPortalOpen(false);
+          setIsPublicSupporterFormOpen(false);
+          setIsPublicOpinionPortalOpen(false);
+          setActivePublicQuizId(null);
+          setIsServicePortalOpen(true);
         }}
         onBack={() => setIsPortalsHubOpen(false)}
       />
@@ -623,6 +646,72 @@ export const App: React.FC = () => {
   const handleCreateCompetition = (comp: QuizCompetition) => {
     setCompetitions((prev) => [comp, ...prev]);
   };
+
+  const handleSubmitServiceTicket = (ticket: ServiceTicket) => {
+    setServiceTickets((prev) => [ticket, ...prev]);
+  };
+
+  const handleUpdateServiceTicket = (
+    id: string,
+    status: TicketStatus,
+    responseNote: string
+  ) => {
+    setServiceTickets((prev) =>
+      prev.map((t) =>
+        t.id === id
+          ? {
+              ...t,
+              status,
+              responseNote: responseNote || t.responseNote,
+              respondedBy: currentUser.name,
+              respondedAt: new Date().toISOString().split('T')[0],
+            }
+          : t
+      )
+    );
+  };
+
+  const handleSubmitAppointment = (apt: AppointmentRequest) => {
+    setAppointments((prev) => [apt, ...prev]);
+  };
+
+  const handleUpdateAppointment = (
+    id: string,
+    status: AppointmentStatus,
+    officeNote: string,
+    newDate?: string
+  ) => {
+    setAppointments((prev) =>
+      prev.map((a) =>
+        a.id === id
+          ? {
+              ...a,
+              status,
+              requestedDate: newDate || a.requestedDate,
+              officeNote: officeNote || a.officeNote,
+              handledBy: currentUser.name,
+            }
+          : a
+      )
+    );
+  };
+
+  // Standalone Public Service Portal (Complaints, Anonymous Tips & Appointments)
+  if (isServicePortalOpen) {
+    return (
+      <PublicServicePortal
+        woredas={woredas}
+        tickets={serviceTickets}
+        appointments={appointments}
+        onSubmitTicket={handleSubmitServiceTicket}
+        onSubmitAppointment={handleSubmitAppointment}
+        onExit={() => {
+          setIsServicePortalOpen(false);
+          setIsPortalsHubOpen(true);
+        }}
+      />
+    );
+  }
 
   // Standalone Public Opinion Form Page (Link / QR)
   if (isPublicOpinionPortalOpen) {
@@ -803,6 +892,7 @@ export const App: React.FC = () => {
         memberCount={hrmsMembers.length}
         opinionCount={publicOpinions.length}
         competitionCount={competitions.length}
+        complaintsCount={serviceTickets.length + appointments.length}
         revisionCount={revisionCount}
         activeModule={activeModule}
         onSelectModule={(mod) => setActiveModule(mod)}
@@ -906,6 +996,17 @@ export const App: React.FC = () => {
               competitions={competitions}
               onCreateCompetition={handleCreateCompetition}
               onOpenPublicQuiz={(compId) => setActivePublicQuizId(compId)}
+            />
+          )}
+
+          {activeModule === 'complaints' && (
+            <ServiceComplaintsDashboard
+              currentUser={currentUser}
+              tickets={serviceTickets}
+              appointments={appointments}
+              onUpdateTicket={handleUpdateServiceTicket}
+              onUpdateAppointment={handleUpdateAppointment}
+              onOpenPublicPortal={() => setIsServicePortalOpen(true)}
             />
           )}
         </main>

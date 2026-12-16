@@ -8,6 +8,7 @@ import {
   UserPlus,
   MessageCircle,
   Trophy,
+  MessageSquareWarning,
   ArrowRight,
   ArrowLeft,
 } from 'lucide-react';
@@ -20,6 +21,7 @@ interface PortalsHubProps {
   onEnterPublicForm: () => void;
   onEnterPublicOpinion: () => void;
   onEnterPublicQuiz: () => void;
+  onEnterServicePortal: () => void;
   onBack?: () => void;
 }
 
@@ -29,6 +31,7 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
   onEnterPublicForm,
   onEnterPublicOpinion,
   onEnterPublicQuiz,
+  onEnterServicePortal,
   onBack,
 }) => {
   const superAdmin = PRESET_USERS.find((u) => u.role === 'SUBCITY_SUPER_ADMIN') || PRESET_USERS[0];
@@ -130,6 +133,15 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
       userLabel: 'Public Q&A Link',
       icon: Trophy,
       onClick: onEnterPublicQuiz,
+    },
+    {
+      id: 'public-service',
+      roleTag: 'ለህዝብ ክፍት',
+      title: 'ቅሬታ፣ ሚስጥራዊ ጥቆማ እና ቀጠሮ ማስያዣ',
+      subtitle: 'ቅሬታ ማቅረቢያ፣ ማንነት ሳይገለጽ (Anonymous) ጥቆማ መላኪያ እና የቅ/ጽ/ቤት ኃላፊ ቀጠሮ ማስያዣ',
+      userLabel: 'Service & Complaints Desk',
+      icon: MessageSquareWarning,
+      onClick: onEnterServicePortal,
     },
   ];
 

@@ -36,6 +36,8 @@ export const Header: React.FC<HeaderProps> = ({
         return 'የህዝብ አተያይ መሰብሰቢያ';
       case 'qa_competition':
         return 'የጥያቄ እና መልስ ውድድር';
+      case 'complaints':
+        return 'ቅሬታ፣ ጥቆማ እና ቀጠሮ ማስያዣ';
       default:
         return 'አቃቂ ቃሊቲ ቅርንጫፍ ፅ/ቤት';
     }

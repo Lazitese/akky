@@ -27,7 +27,8 @@ export type ActiveModuleType =
   | 'meetings'
   | 'hrms'
   | 'public_opinion'
-  | 'qa_competition';
+  | 'qa_competition'
+  | 'complaints';
 
 interface SidebarProps {
   activeTab: string;
@@ -44,6 +45,7 @@ interface SidebarProps {
   memberCount?: number;
   opinionCount?: number;
   competitionCount?: number;
+  complaintsCount?: number;
   revisionCount: number;
   activeModule: ActiveModuleType;
   onSelectModule: (module: ActiveModuleType) => void;
@@ -64,6 +66,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   memberCount = 8,
   opinionCount = 4,
   competitionCount = 2,
+  complaintsCount = 6,
   revisionCount,
   activeModule,
   onSelectModule,
@@ -159,10 +162,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'complaints',
-      label: 'አገልግሎትና የቅሬታ አያያዝ',
+      label: 'ቅሬታ፣ ጥቆማ እና ቀጠሮ',
       icon: MessageSquareWarning,
-      active: false,
-      tag: 'በቅርቡ',
+      active: true,
+      badge: `${complaintsCount}`,
     },
   ];
 
@@ -263,7 +266,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         item.id === 'meetings' ||
                         item.id === 'hrms' ||
                         item.id === 'public_opinion' ||
-                        item.id === 'qa_competition'
+                        item.id === 'qa_competition' ||
+                        item.id === 'complaints'
                       ) {
                         onSelectModule(item.id);
                       }
