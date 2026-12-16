@@ -1,6 +1,7 @@
 import { Sector, Woreda, DocumentItem } from '../types/dms';
 
 export const SECTORS: Sector[] = [
+  { id: 'sec-office', name: 'የጽሕፈት ቤት ፋይል', code: 'OFF', boxCode: 'ቦክስ-ጽ/ቤት-00' },
   { id: 'sec-pol', name: 'የፖለቲካ ዘርፍ', code: 'POL', boxCode: 'ቦክስ-ክ/ከተማ-01' },
   { id: 'sec-org', name: 'የአደረጃጀት ዘርፍ', code: 'ORG', boxCode: 'ቦክስ-ክ/ከተማ-02' },
   { id: 'sec-wy', name: 'የሴቶችና ወጣቶች ዘርፍ', code: 'WY', boxCode: 'ቦክስ-ክ/ከተማ-03' },
@@ -14,12 +15,48 @@ export const WOREDAS: Woreda[] = Array.from({ length: 14 }, (_, i) => {
   return {
     id: `wor-${formatted}`,
     number: num,
-    name: `ወረዳ ${formatted}`,
+    name: `ወረዳ ${formatted} ብልፅግና ፓርቲ ቅርንጫፍ ጽሕፈት ቤት`,
     boxCode: `ቦክስ-ወረዳ-${formatted}`,
   };
 });
 
 export const INITIAL_DOCUMENTS: DocumentItem[] = [
+  {
+    id: 'doc-off-01',
+    code: 'ሰ/ቁ-2017-001',
+    title: 'የክፍለ ከተማ ቅርንጫፍ ጽሕፈት ቤት ዓመታዊ የስራ መመሪያና ቃለ-ጉባኤ',
+    level: 'ክፍለ ከተማ',
+    sector: 'የጽሕፈት ቤት ፋይል',
+    category: 'ሰርኩላር',
+    year: '2017 ዓ.ም',
+    quarter: '1ኛ ሩብ ዓመት',
+    fileType: 'PDF',
+    fileSize: '1.8 MB',
+    uploadDate: 'መስከረም 10/2017',
+    uploaderName: 'ዶ/ር አለሙ በቀለ (ጽሕፈት ቤት)',
+    status: 'የጸደቀ',
+    qrHash: 'AKK-DOC-2017-001-OFF-HQ',
+    feedbacks: [],
+  },
+  {
+    id: 'doc-off-02',
+    code: 'ሰ/ቁ-2017-002',
+    title: 'የወረዳ 04 ቅርንጫፍ ጽሕፈት ቤት የአስተዳደርና የቢሮ ሰነድ ማህደር',
+    level: 'ወረዳ',
+    sector: 'የጽሕፈት ቤት ፋይል',
+    woredaId: 'wor-04',
+    woredaName: 'ወረዳ 04 ብልፅግና ፓርቲ ቅርንጫፍ ጽሕፈት ቤት',
+    category: 'ሪፖርት',
+    year: '2017 ዓ.ም',
+    quarter: '1ኛ ሩብ ዓመት',
+    fileType: 'PDF',
+    fileSize: '1.2 MB',
+    uploadDate: 'ጥቅምት 05/2017',
+    uploaderName: 'ወ/ሮ ዘውድነሽ ከበደ (ወረዳ 04 ጽ/ቤት)',
+    status: 'የጸደቀ',
+    qrHash: 'AKK-DOC-2017-002-OFF-W04',
+    feedbacks: [],
+  },
   // Woreda 04 Political Sector (for woreda04_pol testing)
   {
     id: 'doc-001',

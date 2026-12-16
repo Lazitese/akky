@@ -29,6 +29,7 @@ export interface IdeaItem {
   readTimeMinutes: number;
   likesCount: number;
   viewsCount: number;
+  downloadsCount?: number;
   attachmentName?: string;
   attachmentSize?: string;
   attachmentUrl?: string;

@@ -29,6 +29,7 @@ export interface TrendItem {
   sector: string;
   reporterName: string;
   status: 'ተገምግሟል' | 'አዲስ የተላከ' | 'እርምጃ የተወሰደበት';
+  period?: 'ሳምንታዊ' | 'የ15 ቀን' | 'ወርሃዊ';
   feedback?: string;
   photoUrl?: string;
 }

@@ -7,7 +7,6 @@ import { UploadModal } from './components/UploadModal';
 import { QRCodeModal } from './components/QRCodeModal';
 import { QRVerifierModal } from './components/QRVerifierModal';
 import { FeedbackModal } from './components/FeedbackModal';
-import { LoginScreen } from './components/LoginScreen';
 import { RoleSwitcherModal } from './components/RoleSwitcherModal';
 import { PortalsHub } from './components/PortalsHub';
 
@@ -88,8 +87,8 @@ import { User, PRESET_USERS } from './types/auth';
 import { INITIAL_DOCUMENTS, SECTORS as INITIAL_SECTORS, WOREDAS as INITIAL_WOREDAS } from './data/mockData';
 
 export const App: React.FC = () => {
-  // Authentication State
-  const [currentUser, setCurrentUser] = useState<User | null>(PRESET_USERS[0]); // Default: Super Admin
+  // Authentication State (defaults to Super Admin behind All Portals entry screen)
+  const [currentUser, setCurrentUser] = useState<User>(PRESET_USERS[0]);
   const [isRoleSwitcherOpen, setIsRoleSwitcherOpen] = useState<boolean>(false);
 
   // Active Module State ('dms' | 'trends' | 'ideabank' | 'elibrary')
@@ -110,8 +109,8 @@ export const App: React.FC = () => {
   const [supporterApps, setSupporterApps] = useState<SupporterApplication[]>(INITIAL_SUPPORTER_APPS);
   const [tasks, setTasks] = useState<TaskAssignment[]>(INITIAL_TASKS);
 
-  // Standalone Portals Hub & Family/Hibret Leader Portal State
-  const [isPortalsHubOpen, setIsPortalsHubOpen] = useState<boolean>(false);
+  // Standalone Portals Hub (Default Entry Screen replacing LoginScreen) & Leader Portal State
+  const [isPortalsHubOpen, setIsPortalsHubOpen] = useState<boolean>(true);
   const [isLeaderPortalOpen, setIsLeaderPortalOpen] = useState<boolean>(false);
   const [leaderPortalUnitId, setLeaderPortalUnitId] = useState<string>('unit-fam-04-01');
 
@@ -174,23 +173,7 @@ export const App: React.FC = () => {
   const [isAssignTaskOpen, setIsAssignTaskOpen] = useState<boolean>(false);
   const [selectedTask, setSelectedTask] = useState<TaskAssignment | null>(null);
 
-  // If user is not logged in, show the official government Login Screen
-  if (!currentUser) {
-    return (
-      <LoginScreen
-        onLogin={(user) => {
-          setCurrentUser(user);
-          if (user.role === 'FAMILY_LEADER') {
-            setLeaderPortalUnitId('unit-fam-04-01');
-            setIsLeaderPortalOpen(true);
-          } else if (user.role === 'HIBRET_LEADER') {
-            setLeaderPortalUnitId('unit-hib-04-01');
-            setIsLeaderPortalOpen(true);
-          }
-        }}
-      />
-    );
-  }
+  const activeUser: User = currentUser || PRESET_USERS[0];
 
   // Derive role scopes and filter documents accordingly
   const isSuperAdmin = currentUser.role === 'SUBCITY_SUPER_ADMIN';
@@ -328,6 +311,43 @@ export const App: React.FC = () => {
   // E-Library Handlers
   const handleAddLibraryItem = (newItem: LibraryItem) => {
     setLibraryItems((prev) => [newItem, ...prev]);
+  };
+
+  const handleOpenIdeaReader = (idea: IdeaItem) => {
+    setIdeas((prev) =>
+      prev.map((i) => (i.id === idea.id ? { ...i, viewsCount: i.viewsCount + 1 } : i))
+    );
+    setSelectedIdeaForReader({ ...idea, viewsCount: idea.viewsCount + 1 });
+  };
+
+  const handleDownloadIdea = (idea: IdeaItem) => {
+    setIdeas((prev) =>
+      prev.map((i) =>
+        i.id === idea.id ? { ...i, downloadsCount: (i.downloadsCount || 0) + 1 } : i
+      )
+    );
+  };
+
+  const handleOpenLibraryReader = (item: LibraryItem) => {
+    setLibraryItems((prev) =>
+      prev.map((i) => (i.id === item.id ? { ...i, viewsCount: i.viewsCount + 1 } : i))
+    );
+    setSelectedLibraryItemForReader({ ...item, viewsCount: item.viewsCount + 1 });
+  };
+
+  const handleOpenLibraryMedia = (item: LibraryItem) => {
+    setLibraryItems((prev) =>
+      prev.map((i) => (i.id === item.id ? { ...i, viewsCount: i.viewsCount + 1 } : i))
+    );
+    setSelectedLibraryItemForMedia({ ...item, viewsCount: item.viewsCount + 1 });
+  };
+
+  const handleDownloadLibraryItem = (item: LibraryItem) => {
+    setLibraryItems((prev) =>
+      prev.map((i) =>
+        i.id === item.id ? { ...i, downloadsCount: i.downloadsCount + 1 } : i
+      )
+    );
   };
 
   // Meeting Management Handlers
@@ -692,7 +712,7 @@ export const App: React.FC = () => {
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
         currentUser={currentUser}
-        onLogout={() => setCurrentUser(null)}
+        onLogout={() => setIsPortalsHubOpen(true)}
         docCount={roleFilteredDocs.length}
         trendCount={trends.length}
         ideaCount={ideas.length}
@@ -771,7 +791,8 @@ export const App: React.FC = () => {
               currentUser={currentUser}
               ideas={ideas}
               onOpenShareModal={() => setIsIdeaShareOpen(true)}
-              onOpenReader={(idea) => setSelectedIdeaForReader(idea)}
+              onOpenReader={handleOpenIdeaReader}
+              onDownloadIdea={handleDownloadIdea}
             />
           )}
 
@@ -780,8 +801,9 @@ export const App: React.FC = () => {
               currentUser={currentUser}
               items={libraryItems}
               onOpenUploadModal={() => setIsLibraryUploadOpen(true)}
-              onOpenReader={(item) => setSelectedLibraryItemForReader(item)}
-              onOpenMedia={(item) => setSelectedLibraryItemForMedia(item)}
+              onOpenReader={handleOpenLibraryReader}
+              onOpenMedia={handleOpenLibraryMedia}
+              onDownloadItem={handleDownloadLibraryItem}
             />
           )}
         </main>
@@ -869,6 +891,15 @@ export const App: React.FC = () => {
             setIsLeaderPortalOpen(true);
           } else {
             setIsLeaderPortalOpen(false);
+            if (u.role === 'SUBCITY_AZMAMIYA_SUBMITTER') {
+              setActiveModule('trends');
+            } else if (
+              activeModule === 'trends' &&
+              (u.role === 'SUBCITY_SECTOR_ADMIN' || u.role === 'WOREDA_SECTOR_ADMIN') &&
+              u.sectorName !== 'የፖለቲካ ዘርፍ'
+            ) {
+              setActiveModule('dms');
+            }
           }
         }}
       />

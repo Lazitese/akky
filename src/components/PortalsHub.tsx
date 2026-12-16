@@ -25,40 +25,57 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
   onEnterPublicForm,
   onBack,
 }) => {
+  const superAdmin = PRESET_USERS.find((u) => u.role === 'SUBCITY_SUPER_ADMIN') || PRESET_USERS[0];
+  const subcityPol = PRESET_USERS.find((u) => u.username === 'subcity_pol') || PRESET_USERS[1];
+  const subcityAzmamiya =
+    PRESET_USERS.find((u) => u.role === 'SUBCITY_AZMAMIYA_SUBMITTER') || PRESET_USERS[0];
+  const woredaAdmin = PRESET_USERS.find((u) => u.role === 'WOREDA_SUPER_ADMIN') || PRESET_USERS[0];
+  const hibretLeader = PRESET_USERS.find((u) => u.role === 'HIBRET_LEADER') || PRESET_USERS[0];
+  const familyLeader = PRESET_USERS.find((u) => u.role === 'FAMILY_LEADER') || PRESET_USERS[0];
+
   const portals = [
     {
       id: 'subcity-super',
       roleTag: 'ክፍለ ከተማ',
-      title: 'የክ/ከተማ ዋና አስተዳዳሪ ፖርታል',
+      title: 'የክፍለ ከተማ ብልፅግና ፓርቲ ቅ/ጽ/ቤት (Super Admin)',
       subtitle: 'የ14ቱ ወረዳዎች ሰነድ፣ አዝማሚያ፣ ስብሰባ፣ አባላት እና ሀሳብ ባንክ ማዕከላዊ መቆጣጠሪያ',
-      userLabel: PRESET_USERS[0].name,
+      userLabel: superAdmin.name,
       icon: ShieldCheck,
-      onClick: () => onEnterAdminPortal(PRESET_USERS[0], 'dms'),
+      onClick: () => onEnterAdminPortal(superAdmin, 'dms'),
     },
     {
       id: 'subcity-sector',
       roleTag: 'የክ/ከተማ ዘርፍ',
       title: 'የክ/ከተማ ፖለቲካ ዘርፍ ፖርታል',
       subtitle: 'የዘርፍ ሰነዶች፣ አጀንዳ ማውረጃ፣ የፖለቲካ አዝማሚያ እና የወረዳ ዘርፎች ግብረ-መልስ',
-      userLabel: PRESET_USERS[1].name,
+      userLabel: subcityPol.name,
       icon: Building2,
-      onClick: () => onEnterAdminPortal(PRESET_USERS[1], 'dms'),
+      onClick: () => onEnterAdminPortal(subcityPol, 'trends'),
+    },
+    {
+      id: 'subcity-azmamiya',
+      roleTag: 'አዝማሚያ አቅራቢ',
+      title: 'የክ/ከተማ አዝማሚያ አቅራቢ ፖርታል',
+      subtitle: 'በክፍለ ከተማ ደረጃ ሳምንታዊ፣ የ15 ቀን እና ወርሃዊ የአዝማሚያ ሪፖርት ማስገቢያ',
+      userLabel: subcityAzmamiya.name,
+      icon: ShieldCheck,
+      onClick: () => onEnterAdminPortal(subcityAzmamiya, 'trends'),
     },
     {
       id: 'woreda-admin',
       roleTag: 'ወረዳ 04',
-      title: 'የወረዳ አስተዳደር ፖርታል',
+      title: 'ወረዳ 04 ብልፅግና ፓርቲ ቅ/ጽ/ቤት ፖርታል',
       subtitle: 'የወረዳ ሰነዶች፣ የደጋፊና ነባር አባላት ምዝገባ፣ የስብሰባ ማጽደቂያ እና የወረዳ ስምሪት',
-      userLabel: PRESET_USERS[2].name,
+      userLabel: woredaAdmin.name,
       icon: MapPin,
-      onClick: () => onEnterAdminPortal(PRESET_USERS[2], 'hrms'),
+      onClick: () => onEnterAdminPortal(woredaAdmin, 'hrms'),
     },
     {
       id: 'hibret-leader',
       roleTag: 'ህብረት 01',
       title: 'የህብረት አስተባባሪ ፖርታል',
       subtitle: 'የቤተሰብ ሪፖርቶች ማጽደቂያ፣ የሩብ ዓመት ኮንፈረንስ፣ ቋሚ GPS ቦታ እና የመስክ ስምሪት',
-      userLabel: PRESET_USERS[4].name,
+      userLabel: hibretLeader.name,
       icon: Users,
       onClick: () => onEnterLeaderPortal('unit-hib-04-01'),
     },
@@ -67,7 +84,7 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
       roleTag: 'ቤተሰብ 01',
       title: 'የቤተሰብ አስተባባሪ ፖርታል',
       subtitle: 'የ24ኛ ቀን ወርሃዊ ስብሰባ፣ የአባላት PIN አቴንዳንስ፣ ቋሚ GPS ማረጋገጫ እና የስምሪት ሪፖርት',
-      userLabel: PRESET_USERS[5].name,
+      userLabel: familyLeader.name,
       icon: Home,
       onClick: () => onEnterLeaderPortal('unit-fam-04-01'),
     },

@@ -61,7 +61,7 @@ export const Header: React.FC<HeaderProps> = ({
               {getModuleTitle()}
             </h1>
             <p className="text-[11px] text-slate-500 truncate">
-              አቃቂ ቃሊቲ ቅርንጫፍ ፅ/ቤት · ብልፅግና ፓርቲ
+              የአቃቂ ቃሊቲ ክፍለ ከተማ ብልፅግና ፓርቲ ቅርንጫፍ ጽሕፈት ቤት
             </p>
           </div>
         </div>

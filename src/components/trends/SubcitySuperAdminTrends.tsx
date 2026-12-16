@@ -1,1176 +1,556 @@
-import React, { useState } from 'react';
-import { 
-  Building2, 
-  MapPin, 
-  Folder, 
-  ArrowLeft,
-  ChevronRight,
+import React, { useState, useMemo } from 'react';
+import {
   Plus,
-  Search,
   FileText,
-  Edit,
-  FolderOpen,
-  Filter,
-  PieChart,
-  Activity,
-  Camera
+  CheckCircle2,
+  XCircle,
+  MessageSquare,
+  Search,
+  Clock,
+  Send,
+  X,
 } from 'lucide-react';
-import { TrendCategory, TrendAnalysisType, TrendItem } from '../../types/trends';
+import { TrendItem } from '../../types/trends';
 import { Sector, Woreda } from '../../types/dms';
 import { User } from '../../types/auth';
-import { ChartPieDonutActive } from '../charts/ChartPieDonutActive';
-import { ChartRadialGrid } from '../charts/ChartRadialGrid';
+import { PageHero } from '../ui/PageHero';
+import { StatCard } from '../ui/StatCard';
+
+interface AzmamiyaTopic {
+  id: string;
+  title: string;
+  frequency: 'ሳምንታዊ' | 'የ15 ቀን' | 'ወርሃዊ';
+  dueDate: string;
+  createdBy: string;
+  createdAt: string;
+}
 
 interface SubcitySuperAdminTrendsProps {
   currentUser: User;
   trends: TrendItem[];
   sectors: Sector[];
   woredas: Woreda[];
-  onOpenRegister: (prefill?: { level?: 'ክፍለ ከተማ' | 'ወረዳ'; woredaId?: string; sector?: string }) => void;
+  onOpenRegister: (prefill?: {
+    level?: 'ክፍለ ከተማ' | 'ወረዳ';
+    woredaId?: string;
+    sector?: string;
+  }) => void;
   onOpenDetail: (trend: TrendItem) => void;
   onOpenExecutiveReport: () => void;
 }
 
-type NavigationState =
-  | { view: 'home' }
-  // Flow 1: Subcity Sectors -> Entries
-  | { view: 'subcity-sectors' }
-  | { view: 'subcity-sector-trends'; sector: Sector; typeFilter: TrendAnalysisType | 'ሁሉም' }
-  // Flow 2: Woredas -> Woreda Sectors -> Entries
-  | { view: 'woredas' }
-  | { view: 'woreda-sectors'; woreda: Woreda }
-  | { view: 'woreda-sector-trends'; woreda: Woreda; sector: Sector; typeFilter: TrendAnalysisType | 'ሁሉም' };
+const INITIAL_TOPICS: AzmamiyaTopic[] = [
+  {
+    id: 'top-1',
+    title: 'የሳምንቱ የኑሮ ውድነትና የገበያ ማረጋጊያ ህዝባዊ አስተያየት አዝማሚያ',
+    frequency: 'ሳምንታዊ',
+    dueDate: '2017-07-28',
+    createdBy: 'ዶ/ር አለሙ በቀለ',
+    createdAt: '2017-07-22',
+  },
+  {
+    id: 'top-2',
+    title: 'የ15 ቀን የአካባቢ ሰላም፣ ጸጥታና የመልካም አስተዳደር አዝማሚያ ሪፖርት',
+    frequency: 'የ15 ቀን',
+    dueDate: '2017-08-01',
+    createdBy: 'ዶ/ር አለሙ በቀለ',
+    createdAt: '2017-07-18',
+  },
+  {
+    id: 'top-3',
+    title: 'የመጋቢት ወር ጥቅል የፖለቲካና የህዝብ አተያይ አዝማሚያ',
+    frequency: 'ወርሃዊ',
+    dueDate: '2017-07-30',
+    createdBy: 'ዶ/ር አለሙ በቀለ',
+    createdAt: '2017-07-10',
+  },
+];
+
+const SUBCITY_SUBMITTERS = [
+  { id: 'sc-sub-1', name: 'የክ/ከተማ አዝማሚያ አቅራቢ 01 (አቶ ዳዊት አለሙ)' },
+  { id: 'sc-sub-2', name: 'የክ/ከተማ አዝማሚያ አቅራቢ 02 (ተቋም 02)' },
+];
+
+const getTrendPeriod = (t: TrendItem, idx: number): 'ሳምንታዊ' | 'የ15 ቀን' | 'ወርሃዊ' => {
+  if (t.period) return t.period;
+  const cycles: ('ሳምንታዊ' | 'የ15 ቀን' | 'ወርሃዊ')[] = ['ሳምንታዊ', 'የ15 ቀን', 'ወርሃዊ'];
+  return cycles[idx % 3];
+};
 
 export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = ({
   currentUser,
   trends,
-  sectors,
   woredas,
   onOpenRegister,
   onOpenDetail,
   onOpenExecutiveReport,
 }) => {
-  const getInitialNav = (): NavigationState => {
-    if (currentUser.role === 'WOREDA_SECTOR_ADMIN') {
-      const w = woredas.find((x) => x.id === (currentUser.woredaId || 'wor-04')) || woredas[3];
-      const s = sectors.find((x) => x.name === (currentUser.sectorName || 'የፖለቲካ ዘርፍ')) || sectors[0];
-      return { view: 'woreda-sector-trends', woreda: w, sector: s, typeFilter: 'ሁሉም' };
-    }
-    if (currentUser.role === 'WOREDA_SUPER_ADMIN') {
-      const w = woredas.find((x) => x.id === (currentUser.woredaId || 'wor-04')) || woredas[3];
-      return { view: 'woreda-sectors', woreda: w };
-    }
-    if (currentUser.role === 'SUBCITY_SECTOR_ADMIN') {
-      const s = sectors.find((x) => x.name === (currentUser.sectorName || 'የፖለቲካ ዘርፍ')) || sectors[0];
-      return { view: 'subcity-sector-trends', sector: s, typeFilter: 'ሁሉም' };
-    }
-    return { view: 'home' };
-  };
+  const [topics, setTopics] = useState<AzmamiyaTopic[]>(INITIAL_TOPICS);
+  const [selectedPeriod, setSelectedPeriod] = useState<'ሁሉም' | 'ሳምንታዊ' | 'የ15 ቀን' | 'ወርሃዊ'>('ሁሉም');
+  const [activeSubTab, setActiveSubTab] = useState<'REPORTS' | 'TRACKER' | 'TOPICS'>('REPORTS');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const [navState, setNavState] = useState<NavigationState>(getInitialNav());
+  // Super Admin Create Topic Modal state
+  const [isTopicModalOpen, setIsTopicModalOpen] = useState(false);
+  const [topicTitle, setTopicTitle] = useState('');
+  const [topicFreq, setTopicFreq] = useState<'ሳምንታዊ' | 'የ15 ቀን' | 'ወርሃዊ'>('ሳምንታዊ');
+  const [topicDueDate, setTopicDueDate] = useState('2017-08-05');
 
-  React.useEffect(() => {
-    setNavState(getInitialNav());
-  }, [currentUser]);
+  const isSuperAdmin = currentUser.role === 'SUBCITY_SUPER_ADMIN';
+  const isSubcityAzmamiyaSubmitter = currentUser.role === 'SUBCITY_AZMAMIYA_SUBMITTER';
+  const isWoredaPolitical =
+    currentUser.role === 'WOREDA_SECTOR_ADMIN' && currentUser.sectorName === 'የፖለቲካ ዘርፍ';
+  const isSubcityPolitical =
+    currentUser.role === 'SUBCITY_SECTOR_ADMIN' && currentUser.sectorName === 'የፖለቲካ ዘርፍ';
 
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [topicFilter, setTopicFilter] = useState<string>('ሁሉም');
+  // In Woreda ONLY Political Sector submits Azmamiya; in Subcity Super Admin / Political / Subcity Submitters
+  const canSubmitAzmamiya =
+    isWoredaPolitical || isSubcityAzmamiyaSubmitter || isSuperAdmin || isSubcityPolitical;
 
-  // Stats
-  const subcityTrends = trends.filter((t) => t.level === 'ክፍለ ከተማ');
-  const woredaTrends = trends.filter((t) => t.level === 'ወረዳ');
+  // Filter trends strictly by time cycle (no sector splits)
+  const periodTrends = useMemo(() => {
+    const tagged = trends.map((t, idx) => ({ ...t, period: getTrendPeriod(t, idx) }));
+    const byTime =
+      selectedPeriod === 'ሁሉም'
+        ? tagged
+        : tagged.filter((t) => t.period === selectedPeriod);
 
-  const positiveCount = trends.filter((t) => t.analysisType === 'በአዎንታዊ የሚታይ ዝንባሌ').length;
-  const urgentCount = trends.filter((t) => t.analysisType === 'ትኩረት የሚሻ ዝንባሌ').length;
-  const negativeCount = trends.filter((t) => t.analysisType === 'በአሉታዊ የሚታይ ዝንባሌ').length;
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return byTime;
+    return byTime.filter(
+      (t) =>
+        t.title.toLowerCase().includes(q) ||
+        (t.woredaName || '').toLowerCase().includes(q) ||
+        t.reporterName.toLowerCase().includes(q)
+    );
+  }, [trends, selectedPeriod, searchQuery]);
 
-  const totalTrends = trends.length;
-  const positivePct = Math.round((positiveCount / Math.max(1, totalTrends)) * 100);
-  const urgentPct = Math.round((urgentCount / Math.max(1, totalTrends)) * 100);
-  const negativePct = Math.round((negativeCount / Math.max(1, totalTrends)) * 100);
+  // Submission status tracker across all 14 Woredas (Political Sector)
+  const woredaSubmissionRows = useMemo(() => {
+    return woredas.map((w) => {
+      const submitted = periodTrends.filter((t) => t.woredaId === w.id);
+      return {
+        woreda: w,
+        hasSubmitted: submitted.length > 0,
+        count: submitted.length,
+        latest: submitted[0],
+      };
+    });
+  }, [woredas, periodTrends]);
 
-  const photosCount = trends.filter((t) => Boolean(t.photoUrl)).length;
-  const directivesCount = trends.filter((t) => Boolean(t.feedback)).length;
+  const submittedWoredasCount = woredaSubmissionRows.filter((r) => r.hasSubmitted).length;
+  const feedbackGivenCount = periodTrends.filter(
+    (t) => Boolean(t.feedback) || t.status === 'ተገምግሟል' || t.status === 'እርምጃ የተወሰደበት'
+  ).length;
 
-  const recentTrends = [...trends]
-    .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time))
-    .slice(0, 6);
-
-  const getBreadcrumbs = () => {
-    switch (navState.view) {
-      case 'home':
-        return [{ label: 'ዋና ማውጫ' }];
-      case 'subcity-sectors':
-        return [
-          { label: 'ዋና ማውጫ', onClick: () => setNavState({ view: 'home' }) },
-          { label: 'የክፍለ ከተማ ዘርፎች' },
-        ];
-      case 'subcity-sector-trends':
-        return [
-          { label: 'ዋና ማውጫ', onClick: () => setNavState({ view: 'home' }) },
-          { label: 'የክፍለ ከተማ ዘርፎች', onClick: () => setNavState({ view: 'subcity-sectors' }) },
-          { label: navState.sector.name },
-        ];
-      case 'woredas':
-        return [
-          { label: 'ዋና ማውጫ', onClick: () => setNavState({ view: 'home' }) },
-          { label: 'የ14ቱ ወረዳዎች አዝማሚያ' },
-        ];
-      case 'woreda-sectors':
-        return [
-          { label: 'ዋና ማውጫ', onClick: () => setNavState({ view: 'home' }) },
-          { label: 'የ14ቱ ወረዳዎች አዝማሚያ', onClick: () => setNavState({ view: 'woredas' }) },
-          { label: navState.woreda.name },
-        ];
-      case 'woreda-sector-trends':
-        return [
-          { label: 'ዋና ማውጫ', onClick: () => setNavState({ view: 'home' }) },
-          { label: 'የ14ቱ ወረዳዎች አዝማሚያ', onClick: () => setNavState({ view: 'woredas' }) },
-          { label: navState.woreda.name, onClick: () => setNavState({ view: 'woreda-sectors', woreda: navState.woreda }) },
-          { label: navState.sector.name },
-        ];
-    }
-  };
-
-  const handleBack = () => {
-    switch (navState.view) {
-      case 'subcity-sectors':
-        setNavState({ view: 'home' });
-        break;
-      case 'subcity-sector-trends':
-        setNavState({ view: 'subcity-sectors' });
-        break;
-      case 'woredas':
-        setNavState({ view: 'home' });
-        break;
-      case 'woreda-sectors':
-        setNavState({ view: 'woredas' });
-        break;
-      case 'woreda-sector-trends':
-        setNavState({ view: 'woreda-sectors', woreda: navState.woreda });
-        break;
-      default:
-        setNavState({ view: 'home' });
-    }
-    setSearchQuery('');
-    setTopicFilter('ሁሉም');
-  };
-
-  const getAnalysisBadge = (type: TrendAnalysisType) => {
-    switch (type) {
-      case 'በአዎንታዊ የሚታይ ዝንባሌ':
-        return (
-          <span className="px-2.5 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold rounded-full inline-flex items-center gap-1.5 shadow-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            <span>{type}</span>
-          </span>
-        );
-      case 'ትኩረት የሚሻ ዝንባሌ':
-        return (
-          <span className="px-2.5 py-0.5 bg-rose-50 text-rose-800 border border-rose-200 text-[11px] font-bold rounded-full inline-flex items-center gap-1.5 shadow-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
-            <span>{type}</span>
-          </span>
-        );
-      case 'በአሉታዊ የሚታይ ዝንባሌ':
-        return (
-          <span className="px-2.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold rounded-full inline-flex items-center gap-1.5 shadow-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-            <span>{type}</span>
-          </span>
-        );
-    }
+  const handleCreateTopic = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!topicTitle.trim()) return;
+    const created: AzmamiyaTopic = {
+      id: `top-${Date.now()}`,
+      title: topicTitle.trim(),
+      frequency: topicFreq,
+      dueDate: topicDueDate,
+      createdBy: currentUser.name,
+      createdAt: new Date().toISOString().split('T')[0],
+    };
+    setTopics((prev) => [created, ...prev]);
+    setTopicTitle('');
+    setIsTopicModalOpen(false);
   };
 
   return (
-    <div className="space-y-5 animate-fadeIn">
-      {/* --- TOP HERO: Branded Deep Navy SaaS Hero Card --- */}
-      {navState.view === 'home' ? (
-        <div className="relative overflow-hidden rounded-2xl bg-[#18134b] text-white p-7 lg:p-8 border border-[#2e267d] shadow-sm">
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            {/* Left Column: Clean, uncluttered executive header */}
-            <div className="flex-1 max-w-2xl">
-              {/* Element 1: Status Module Pill */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-semibold mb-3">
-                <span className="w-2 h-2 rounded-full bg-rose-400"></span>
-                <span>ሞጁል 2.0 • ወቅታዊ ሁኔታና አዝማሚያ</span>
-              </div>
-
-              {/* Element 2: Commanding Title with Branded Icon Box */}
-              <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 text-amber-300 flex items-center justify-center shrink-0">
-                  <Activity className="w-5 h-5" />
-                </div>
-                <span>የወቅታዊ ሁኔታና አዝማሚያ ትንተና</span>
-              </h1>
-
-              {/* Element 3: Purpose Subtitle */}
-              <p className="text-sm text-slate-200 mt-2 font-normal leading-relaxed">
-                የወቅታዊ ፖለቲካዊ፣ ኢኮኖሚያዊና ማህበራዊ ሁኔታዎች ቅጽበታዊ መከታተያ
-              </p>
-            </div>
-
-            {/* Right Column: Purposeful Action Buttons */}
-            <div className="flex items-center gap-3 shrink-0">
+    <div className="space-y-6 animate-fadeIn">
+      {/* Unified Solid Brand Hero */}
+      <PageHero
+        meta="የፖለቲካ ዘርፍ እና የክ/ከተማ አዝማሚያ አቅራቢዎች ብቻ"
+        title="የወቅታዊ ሁኔታና አዝማሚያ ትንተና"
+        subtitle="ሳምንታዊ፣ የ15 ቀን እና ወርሃዊ የአዝማሚያ ርዕሶች፣ የላከ/ያላከ ክትትል እና ግብረ-መልስ"
+        actions={
+          <>
+            {isSuperAdmin && (
               <button
-                onClick={onOpenExecutiveReport}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-white/20 bg-white/10 text-white text-xs sm:text-sm font-bold hover:bg-white/20 transition-colors shadow-xs"
+                onClick={() => setIsTopicModalOpen(true)}
+                className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
               >
-                <FileText className="w-4 h-4 text-amber-300" />
-                <span>ጥቅል ሪፖርት</span>
+                <Plus className="w-4 h-4" />
+                <span>የአዝማሚያ ርዕስ ፍጠር</span>
               </button>
-              <button
-                onClick={() => onOpenRegister()}
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm transition-colors shadow-sm"
-              >
-                <Plus className="w-4 h-4 stroke-[2.5]" />
-                <span>መረጃ መዝግብ</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : (
-        /* Subview Context Bar: Sleek Branded Header */
-        <div className="relative overflow-hidden rounded-2xl bg-[#22177a] text-white p-4 sm:p-5 shadow-md border border-[#3b2c9e]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={handleBack}
-              className="px-3.5 py-2 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md text-white text-xs font-bold hover:bg-white/20 transition-colors flex items-center gap-1.5 shadow-xs"
-              title="ተመለስ"
-            >
-              <ArrowLeft className="w-4 h-4 text-amber-300" />
-              <span>ተመለስ</span>
-            </button>
-
-            <div>
-              {/* Breadcrumb Navigation */}
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-300">
-                {getBreadcrumbs().map((b, idx, arr) => (
-                  <React.Fragment key={idx}>
-                    {b.onClick ? (
-                      <button onClick={b.onClick} className="hover:text-amber-300 transition-colors">
-                        {b.label}
-                      </button>
-                    ) : (
-                      <span className="text-white font-bold">{b.label}</span>
-                    )}
-                    {idx < arr.length - 1 && <span className="text-white/40">/</span>}
-                  </React.Fragment>
-                ))}
-              </div>
-
-              <h1 className="text-base sm:text-lg font-black text-white tracking-tight mt-0.5">
-                {navState.view === 'subcity-sectors' && 'የክፍለ ከተማ ማዕከላዊ ዘርፎች አዝማሚያ'}
-                {navState.view === 'subcity-sector-trends' && `${navState.sector.name} — አዝማሚያዎች`}
-                {navState.view === 'woredas' && 'የ14ቱ ወረዳዎች አዝማሚያና ሁኔታ'}
-                {navState.view === 'woreda-sectors' && `${navState.woreda.name} — የወረዳው ዘርፎች`}
-                {navState.view === 'woreda-sector-trends' && `${navState.woreda.name} > ${navState.sector.name}`}
-              </h1>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex items-center gap-2">
+            )}
             <button
               onClick={onOpenExecutiveReport}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md text-xs font-bold text-white hover:bg-white/20 transition-colors"
+              className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
             >
-              <FileText className="w-4 h-4 text-amber-300" />
+              <FileText className="w-4 h-4" />
               <span>ጥቅል ሪፖርት</span>
             </button>
-
-            <button
-              onClick={() => {
-                if (navState.view === 'subcity-sector-trends') {
-                  onOpenRegister({ level: 'ክፍለ ከተማ', sector: navState.sector.name });
-                } else if (navState.view === 'woreda-sector-trends') {
-                  onOpenRegister({ level: 'ወረዳ', woredaId: navState.woreda.id, sector: navState.sector.name });
-                } else if (navState.view === 'woreda-sectors') {
-                  onOpenRegister({ level: 'ወረዳ', woredaId: navState.woreda.id });
-                } else {
-                  onOpenRegister();
-                }
-              }}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black     transition-colors shadow-xs"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>+ መረጃ መዝግብ</span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* 1. ROOT HOME VIEW: MODERN SAAS CARDS + RECHARTS + RECENT TRENDS           */}
-      {/* ========================================================================= */}
-      {navState.view === 'home' && (
-        <div className="space-y-5 pt-1">
-          {/* Official Prosperity Party Motto Banner */}
-
-          {/* Top 2 Main Action Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Box 1: Subcity Sectors Trends - Official Party Dark Blue */}
-            <div
-              onClick={() => setNavState({ view: 'subcity-sectors' })}
-              className="border border-amber-400/40 bg-[#22177a] text-white rounded-2xl p-5 cursor-pointer    transition-colors duration-300 flex items-center justify-between group relative overflow-hidden"
-            >
-              <div className="flex items-center gap-3.5 relative z-10">
-                <div className="w-12 h-12 rounded-xl border border-amber-400/40 bg-[#140d4f] text-amber-400 flex items-center justify-center shadow-inner  transition-transform">
-                  <Building2 className="w-6 h-6" />
-                </div>
-                <div>
-                  <h2 className="font-extrabold text-base text-white group-hover:underline">የክፍለ ከተማ ዘርፎች አዝማሚያ</h2>
-                  <p className="text-xs text-blue-200/90 font-medium mt-0.5">የ5ቱ ማዕከላዊ ዘርፎች የወቅታዊ ሁኔታ ትንተናዎች</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 relative z-10">
-                <div className="text-right">
-                  <div className="text-xl font-mono font-bold text-white tracking-tight">{subcityTrends.length}</div>
-                  <div className="text-[10px] text-amber-300 font-bold uppercase tracking-wider">ሁነቶች</div>
-                </div>
-                <ChevronRight className="w-5 h-5 text-amber-400 group-hover:translate-x-1 transition-transform" />
-              </div>
-
-              {/* Decorative Flame Swoosh */}
-              <div className="absolute -right-3 -bottom-3 opacity-30 pointer-events-none  transition-transform">
-              </div>
-            </div>
-
-            {/* Box 2: Woredas Trends - Modern Crisp White */}
-            <div
-              onClick={() => setNavState({ view: 'woredas' })}
-              className="border border-slate-200 bg-white text-slate-800 rounded-2xl p-5 cursor-pointer  hover:border-slate-300  transition-colors duration-300 flex items-center justify-between group"
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-xl border border-slate-200 bg-slate-50 text-[#22177a] flex items-center justify-center shadow-inner group-hover:bg-[#22177a] group-hover:text-white transition-colors ">
-                  <MapPin className="w-6 h-6" />
-                </div>
-                <div>
-                  <h2 className="font-extrabold text-base text-slate-900 group-hover:underline">የወረዳዎች አዝማሚያና ሁኔታ</h2>
-                  <p className="text-xs text-slate-500 font-medium mt-0.5">የ14ቱ ወረዳዎች የመስክ ሁነቶች ካቢኔት</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="text-right">
-                  <div className="text-xl font-mono font-bold text-slate-900 tracking-tight">{woredaTrends.length}</div>
-                  <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">ሁነቶች</div>
-                </div>
-                <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-[#22177a] group-hover:translate-x-1 transition-transform" />
-              </div>
-            </div>
-          </div>
-
-          {/* Analytics Section: Sentiment Recharts Donut & Leadership Reporting Velocity */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-5 space-y-5 shadow-xs">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#22177a]/10 text-[#22177a] flex items-center justify-center">
-                  <PieChart className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-xs sm:text-sm text-slate-900 uppercase tracking-wider">
-                    የወቅታዊ ሁኔታና ዝንባሌዎች ትንተና
-                  </h3>
-                  <p className="text-[11px] text-slate-500">የህዝብ ስሜት፣ የኑሮ ሁኔታ እና የፖለቲካ ዳሰሳዎች</p>
-                </div>
-              </div>
-              <span className="text-[11px] font-mono px-3 py-1 bg-slate-50 border border-slate-200 rounded-full font-bold text-slate-600">
-                ጠቅላላ ሁነቶች፦ {totalTrends}
-              </span>
-            </div>
-
-            {/* 4 Modern Metric Tiles */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-colors flex items-center justify-between">
-                <div>
-                  <div className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider flex items-center gap-1">
-                    <span>በአዎንታዊ የሚታይ</span>
-                    <span className="text-[9px] px-1.5 py-0.2 bg-emerald-100 rounded-full font-bold">
-                      {positivePct}%
-                    </span>
-                  </div>
-                  <div className="text-2xl font-mono font-extrabold text-slate-900 mt-0.5">
-                    {positiveCount}
-                  </div>
-                </div>
-                <div className="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                  <span className="w-3.5 h-3.5 rounded-full bg-emerald-600"></span>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-colors flex items-center justify-between">
-                <div>
-                  <div className="text-[10px] font-bold text-rose-700 uppercase tracking-wider flex items-center gap-1">
-                    <span>ትኩረት የሚሻ</span>
-                    <span className="text-[9px] px-1.5 py-0.2 bg-rose-100 rounded-full font-bold">
-                      {urgentPct}%
-                    </span>
-                  </div>
-                  <div className="text-2xl font-mono font-extrabold text-slate-900 mt-0.5">
-                    {urgentCount}
-                  </div>
-                </div>
-                <div className="w-9 h-9 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
-                  <span className="w-3.5 h-3.5 rounded-full bg-rose-600"></span>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-colors flex items-center justify-between">
-                <div>
-                  <div className="text-[10px] font-bold text-amber-700 uppercase tracking-wider flex items-center gap-1">
-                    <span>በአሉታዊ የሚታይ</span>
-                    <span className="text-[9px] px-1.5 py-0.2 bg-amber-100 rounded-full font-bold">
-                      {negativePct}%
-                    </span>
-                  </div>
-                  <div className="text-2xl font-mono font-extrabold text-slate-900 mt-0.5">
-                    {negativeCount}
-                  </div>
-                </div>
-                <div className="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
-                  <span className="w-3.5 h-3.5 rounded-full bg-amber-500"></span>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-colors flex items-center justify-between">
-                <div>
-                  <div className="text-[10px] font-bold text-[#22177a] uppercase tracking-wider flex items-center gap-1">
-                    <span>የፎቶ ማስረጃዎች</span>
-                    <span className="text-[9px] px-1.5 py-0.2 bg-blue-100 rounded-full font-bold">
-                      {Math.round((photosCount / Math.max(1, totalTrends)) * 100)}%
-                    </span>
-                  </div>
-                  <div className="text-2xl font-mono font-extrabold text-slate-900 mt-0.5">
-                    {photosCount}
-                  </div>
-                </div>
-                <div className="w-9 h-9 rounded-lg bg-[#22177a]/10 text-[#22177a] flex items-center justify-center">
-                  <Camera className="w-4 h-4" />
-                </div>
-              </div>
-            </div>
-
-            {/* Visual Analytics Suite: Mixed 2 Charts */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2">
-              <ChartPieDonutActive
-                title="የአዝማሚያዎችና ስሜት ስርጭት"
-                description="አዎንታዊ፣ ትኩረት የሚሻና አሉታዊ አዝማሚያዎች ምጣኔ"
-                data={[
-                  { category: 'positive', count: positiveCount, fill: '#10b981' },
-                  { category: 'urgent', count: urgentCount, fill: '#ef4444' },
-                  { category: 'negative', count: negativeCount, fill: '#f59e0b' },
-                ]}
-                config={{
-                  count: { label: 'የአዝማሚያዎች ብዛት' },
-                  positive: { label: 'አዎንታዊ', color: '#10b981' },
-                  urgent: { label: 'ትኩረት የሚሻ', color: '#ef4444' },
-                  negative: { label: 'አሉታዊ', color: '#f59e0b' },
-                }}
-                footerTrend="የአዝማሚያዎች ክትትልና ትንተና"
-                footerSubtitle="ከ14ቱ ወረዳዎች የተሰበሰቡ ወቅታዊ መረጃዎች"
-              />
-              <ChartRadialGrid
-                title="የዘርፎች አዝማሚያ አፈጻጸም"
-                description="በ5ቱ ማዕከላዊ ዘርፎች የቀረቡ ወቅታዊ ትንተናዎች"
-                footerTrend="የትንተናዎች ፍሰት በ 5.2% ጨምሯል"
-                footerSubtitle="ያለፉት 6 ወራት የዘርፎች ሁኔታ ማጠቃለያ"
-              />
-            </div>
-          </div>
-
-          {/* Recent Submissions List: Modern SaaS Table */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-5 space-y-4 shadow-xs">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
-                  <Folder className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-xs sm:text-sm text-slate-900 uppercase tracking-wider">
-                    የቅርብ ጊዜ የተመዘገቡ የወቅታዊ ሁኔታ ትንተናዎች
-                  </h3>
-                  <p className="text-[11px] text-slate-500">የመስክ መረጃዎችና የአመራር መመሪያዎች</p>
-                </div>
-              </div>
-              <span className="text-[10px] font-mono px-3 py-1 bg-slate-50 border border-slate-200 rounded-full font-bold text-slate-600">
-                የመጨረሻዎቹ {recentTrends.length} ሁነቶች
-              </span>
-            </div>
-
-            <div className="overflow-x-auto rounded-xl border border-slate-200/80">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50/90 border-b border-slate-200 text-slate-700">
-                  <tr>
-                    <th className="p-3 font-bold">የአዝማሚያ ርዕስ</th>
-                    <th className="p-3 font-bold">እርከንና ወረዳ/ዘርፍ</th>
-                    <th className="p-3 font-bold">የትንተና አይነት</th>
-                    <th className="p-3 font-bold">ቀንና ሰዓት</th>
-                    <th className="p-3 font-bold text-center">ሁኔታ</th>
-                    <th className="p-3 font-bold text-right">ድርጊት</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {recentTrends.map((t) => (
-                    <tr key={t.id} className="hover:bg-slate-50/90 transition-colors">
-                      <td className="p-3">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-900 truncate max-w-xs" title={t.title}>
-                            {t.title}
-                          </span>
-                          {t.photoUrl && (
-                            <span className="text-[9.5px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold border border-slate-200 inline-flex items-center gap-1">
-                              ፎቶ
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-[10.5px] text-slate-500 truncate max-w-sm mt-0.5" title={t.summary}>
-                          {t.summary}
-                        </div>
-                      </td>
-
-                      <td className="p-3 whitespace-nowrap">
-                        <div className="font-semibold text-slate-800">
-                          {t.level === 'ወረዳ' ? (t.woredaName || 'ወረዳ') : 'ክፍለ ከተማ'}
-                        </div>
-                        <div className="text-[10px] text-slate-500">{t.sector}</div>
-                      </td>
-
-                      <td className="p-3 whitespace-nowrap">
-                        {getAnalysisBadge(t.analysisType)}
-                      </td>
-
-                      <td className="p-3 whitespace-nowrap font-mono text-[11px] text-slate-500">
-                        {t.date} {t.time}
-                      </td>
-
-                      <td className="p-3 whitespace-nowrap text-center">
-                        <span
-                          className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 ${
-                            t.status === 'እርምጃ የተወሰደበት'
-                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                              : t.status === 'ተገምግሟል'
-                              ? 'bg-blue-50 text-blue-800 border border-blue-200'
-                              : 'bg-slate-100 text-slate-700 border border-slate-200'
-                          }`}
-                        >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              t.status === 'እርምጃ የተወሰደበት'
-                                ? 'bg-emerald-500'
-                                : t.status === 'ተገምግሟል'
-                                ? 'bg-blue-600'
-                                : 'bg-slate-400'
-                            }`}
-                          />
-                          {t.status}
-                        </span>
-                      </td>
-
-                      <td className="p-3 whitespace-nowrap text-right">
-                        <button
-                          onClick={() => onOpenDetail(t)}
-                          className="px-2.5 py-1 bg-[#2a80b9] hover:bg-[#20638f] text-white text-[11px] font-bold inline-flex items-center gap-1 rounded-sm shadow-xs"
-                        >
-                          <Edit className="w-3 h-3" />
-                          <span>ዝርዝር</span>
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* 2. FLOW 1: SUBCITY SECTORS GRID (Modern SaaS Cards)                       */}
-      {/* ========================================================================= */}
-      {navState.view === 'subcity-sectors' && (
-        <div className="space-y-4 animate-fadeIn">
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-slate-500 font-medium">
-              አዝማሚያዎችን ለመመልከት የሚፈልጉትን የክፍለ ከተማ ዘርፍ ይምረጡ፦
-            </p>
-            <span className="text-[11px] font-bold text-slate-400">5ቱ ማዕከላዊ ዘርፎች</span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {sectors.map((sec, idx) => {
-              const secTrends = trends.filter(
-                (t) => t.level === 'ክፍለ ከተማ' && t.sector === sec.name
-              );
-              const urgent = secTrends.filter((t) => t.analysisType === 'ትኩረት የሚሻ ዝንባሌ').length;
-              const isFirst = idx === 0;
-
-              return (
-                <div
-                  key={sec.id}
-                  className={`rounded-2xl p-5 flex flex-col justify-between space-y-4 transition-colors duration-300 relative overflow-hidden group ${
-                    isFirst
-                      ? 'bg-[#22177a] text-white border border-amber-400/40 shadow-md   '
-                      : 'bg-white text-slate-800 border border-slate-200/90 shadow-xs  hover:border-slate-300 '
-                  }`}
-                >
-                  <div className="flex items-start justify-between relative z-10">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-colors ${
-                          isFirst
-                            ? 'border-amber-400/40 bg-[#140d4f] text-amber-400 '
-                            : 'border-slate-200 bg-slate-50 text-[#22177a] group-hover:bg-[#22177a] group-hover:text-white '
-                        }`}
-                      >
-                        <Folder className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <span
-                          className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
-                            isFirst
-                              ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
-                              : 'bg-slate-100 text-slate-700 border border-slate-200'
-                          }`}
-                        >
-                          {sec.code}
-                        </span>
-                        <h3 className={`font-extrabold text-sm mt-1 leading-snug ${isFirst ? 'text-white' : 'text-slate-900'}`}>
-                          {sec.name}
-                        </h3>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className={`text-xs flex items-center justify-between pt-3 border-t relative z-10 ${
-                    isFirst ? 'border-white/15 text-blue-200' : 'border-slate-100 text-slate-500'
-                  }`}>
-                    <span>የተመዘገቡ አዝማሚያዎች፦</span>
-                    <strong className={`font-mono text-base font-extrabold ${isFirst ? 'text-white' : 'text-slate-900'}`}>
-                      {secTrends.length}
-                    </strong>
-                  </div>
-
-                  {urgent > 0 && (
-                    <div className="rounded-xl px-2.5 py-1.5 bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold text-center flex items-center justify-center gap-1.5 relative z-10">
-                      <span className="w-2 h-2 rounded-full bg-rose-600" />
-                      <span>{urgent} አፋጣኝ ትኩረት የሚሹ ጉዳዮች አሉ</span>
-                    </div>
-                  )}
-
-                  <button
-                    onClick={() =>
-                      setNavState({
-                        view: 'subcity-sector-trends',
-                        sector: sec,
-                        typeFilter: 'ሁሉም',
-                      })
-                    }
-                    className={`w-full py-2.5 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 relative z-10 shadow-xs ${
-                      isFirst
-                        ? 'bg-amber-400 text-slate-950 hover:bg-amber-300 '
-                        : 'bg-[#22177a] text-white  '
-                    }`}
-                  >
-                    <span>ሁነቶችን ክፈት</span>
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-
-                  {isFirst && (
-                    <div className="absolute -right-3 -bottom-3 opacity-25 pointer-events-none  transition-transform">
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* 3. FLOW 1: SUBCITY SECTOR TRENDS TABLE (Modern SaaS Design)               */}
-      {/* ========================================================================= */}
-      {navState.view === 'subcity-sector-trends' && (
-        <div className="space-y-4 animate-fadeIn">
-          {/* Top Filter & Register Strip */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white/95 backdrop-blur-md p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
-            <button
-              onClick={() =>
-                onOpenRegister({ level: 'ክፍለ ከተማ', sector: navState.sector.name })
-              }
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#22177a] text-white text-xs font-bold    transition-colors self-start shadow-xs"
-            >
-              <Plus className="w-4 h-4 text-amber-400" />
-              <span>መረጃዎችን ለመመዝገብ ይህንን ይጫኑ</span>
-            </button>
-
-            {/* Filter by Type & Search */}
-            <div className="flex items-center gap-2 flex-wrap">
-              <select
-                value={navState.typeFilter}
-                onChange={(e) =>
-                  setNavState({
-                    ...navState,
-                    typeFilter: e.target.value as TrendAnalysisType | 'ሁሉም',
+            {canSubmitAzmamiya && (
+              <button
+                onClick={() =>
+                  onOpenRegister({
+                    level: isWoredaPolitical ? 'ወረዳ' : 'ክፍለ ከተማ',
+                    woredaId: currentUser.woredaId,
+                    sector: 'የፖለቲካ ዘርፍ',
                   })
                 }
-                className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#22177a]/20 focus:bg-white transition-colors"
+                className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
               >
-                <option value="ሁሉም">ሁሉም የትንተና አይነቶች</option>
-                <option value="በአዎንታዊ የሚታይ ዝንባሌ">በአዎንታዊ የሚታይ</option>
-                <option value="ትኩረት የሚሻ ዝንባሌ">ትኩረት የሚሻ</option>
-                <option value="በአሉታዊ የሚታይ ዝንባሌ">በአሉታዊ የሚታይ</option>
-              </select>
+                <Send className="w-4 h-4" />
+                <span>አዝማሚያ ሪፖርት ላክ</span>
+              </button>
+            )}
+          </>
+        }
+      />
 
-              <div className="relative w-full sm:w-60">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder="ፈልግ..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#22177a]/20 focus:bg-white transition-colors"
-                />
-              </div>
-            </div>
-          </div>
+      {/* 4 Clean Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          label="ጠቅላላ የአዝማሚያ ሪፖርቶች"
+          value={periodTrends.length}
+          meta={selectedPeriod === 'ሁሉም' ? 'ሁሉም ጊዜያት' : `በ${selectedPeriod} ዑደት`}
+          tone="brand"
+        />
+        <StatCard
+          label="የላኩ ወረዳዎች (ፖለቲካ ዘርፍ)"
+          value={`${submittedWoredasCount} / ${woredas.length}`}
+          meta={`${woredas.length - submittedWoredasCount} ወረዳዎች አልላኩም`}
+          tone="success"
+        />
+        <StatCard
+          label="ግብረ-መልስ የተሰጠባቸው"
+          value={feedbackGivenCount}
+          meta={`ከ ${periodTrends.length} ሪፖርቶች`}
+          tone="default"
+        />
+        <StatCard
+          label="ንቁ የአዝማሚያ ርዕሶች"
+          value={topics.length}
+          meta="በክ/ከተማ ዋና አስተዳዳሪ የተፈጠሩ"
+          tone="warning"
+        />
+      </div>
 
-          {/* Table */}
-          {(() => {
-            const list = trends.filter((t) => {
-              const matchLevel = t.level === 'ክፍለ ከተማ';
-              const matchSector = t.sector === navState.sector.name;
-              const matchType =
-                navState.typeFilter === 'ሁሉም' || t.analysisType === navState.typeFilter;
-              const matchSearch =
-                !searchQuery ||
-                t.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                t.title.toLowerCase().includes(searchQuery.toLowerCase());
-              return matchLevel && matchSector && matchType && matchSearch;
-            });
-
-            if (list.length === 0) {
-              return (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center space-y-3 shadow-xs">
-                  <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
-                    <FolderOpen className="w-6 h-6" />
-                  </div>
-                  <h4 className="font-extrabold text-sm text-slate-800">በዚህ ዘርፍ የተመዘገበ ወቅታዊ አዝማሚያ የለም</h4>
-                  <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                    አዲስ ሁነት ወይም አዝማሚያ ለመመዝገብ ከላይ ያለውን ቁልፍ ይጫኑ።
-                  </p>
-                </div>
-              );
-            }
-
-            return (
-              <div className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-xs">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50/90 border-b border-slate-200 text-slate-700">
-                      <tr>
-                        <th className="p-3 font-bold">የአዝማሚያ ርዕስ</th>
-                        <th className="p-3 font-bold">የትንተና አይነት</th>
-                        <th className="p-3 font-bold">ሁኔታ (ዝንባሌ) በአጭሩ</th>
-                        <th className="p-3 font-bold">ቀንና ሰዓት</th>
-                        <th className="p-3 font-bold text-center">ሁኔታ</th>
-                        <th className="p-3 font-bold text-right">ድርጊት</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {list.map((item) => (
-                        <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="p-3 font-bold text-slate-900 whitespace-nowrap">
-                            <div className="flex items-center gap-2">
-                              <span>{item.title}</span>
-                              {item.photoUrl && (
-                                <span className="text-[9.5px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold border border-slate-200 inline-flex items-center gap-1">
-                                  ፎቶ
-                                </span>
-                              )}
-                            </div>
-                          </td>
-                          <td className="p-3 whitespace-nowrap">
-                            {getAnalysisBadge(item.analysisType)}
-                          </td>
-                          <td className="p-3 text-slate-700 font-medium max-w-xs truncate" title={item.summary}>
-                            <span>{item.summary}</span>
-                          </td>
-                          <td className="p-3 font-mono text-slate-500 text-[11px] whitespace-nowrap">
-                            {item.date} {item.time}
-                          </td>
-                          <td className="p-3 whitespace-nowrap text-center">
-                            <span
-                              className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 ${
-                                item.status === 'እርምጃ የተወሰደበት'
-                                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                                  : item.status === 'ተገምግሟል'
-                                  ? 'bg-blue-50 text-blue-800 border border-blue-200'
-                                  : 'bg-slate-100 text-slate-700 border border-slate-200'
-                              }`}
-                            >
-                              <span
-                                className={`w-1.5 h-1.5 rounded-full ${
-                                  item.status === 'እርምጃ የተወሰደበት'
-                                    ? 'bg-emerald-500'
-                                    : item.status === 'ተገምግሟል'
-                                    ? 'bg-blue-600'
-                                    : 'bg-slate-400'
-                                }`}
-                              />
-                              {item.status}
-                            </span>
-                          </td>
-                          <td className="p-3 text-right whitespace-nowrap">
-                            <button
-                              onClick={() => onOpenDetail(item)}
-                              className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700 text-[11px] font-bold inline-flex items-center gap-1 transition-colors shadow-xs"
-                            >
-                              <Edit className="w-3.5 h-3.5" />
-                              <span>ዝርዝር</span>
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            );
-          })()}
+      {/* Time Cycle Filter + View Switcher */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-2 rounded-xl border border-slate-200">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {(['ሁሉም', 'ሳምንታዊ', 'የ15 ቀን', 'ወርሃዊ'] as const).map((period) => (
+            <button
+              key={period}
+              onClick={() => setSelectedPeriod(period)}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                selectedPeriod === period
+                  ? 'bg-[#22177a] text-white'
+                  : 'text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              {period}
+            </button>
+          ))}
         </div>
-      )}
 
-      {/* ========================================================================= */}
-      {/* 4. FLOW 2: WOREDAS LIST (14 Woredas - Modern SaaS Grid)                    */}
-      {/* ========================================================================= */}
-      {navState.view === 'woredas' && (
-        <div className="space-y-4 animate-fadeIn">
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-slate-500 font-medium">
-              የወረዳውን ዘርፎች አዝማሚያ ለመክፈት የሚፈልጉትን ወረዳ ይምረጡ፦
-            </p>
-            <span className="text-[11px] font-bold text-slate-400">14ቱ የወረዳ አስተዳደሮች</span>
+        <div className="flex items-center gap-1.5 border-t md:border-t-0 pt-2 md:pt-0 border-slate-100">
+          {[
+            { id: 'REPORTS' as const, label: `ሁሉም ሪፖርቶች (${periodTrends.length})` },
+            { id: 'TRACKER' as const, label: 'የላከ / ያላከ ክትትል' },
+            { id: 'TOPICS' as const, label: `የአዝማሚያ ርዕሶች (${topics.length})` },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveSubTab(tab.id)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                activeSubTab === tab.id
+                  ? 'border-[#22177a] bg-slate-50 text-[#22177a]'
+                  : 'border-transparent text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* VIEW 1: ALL REPORTS BY TIME + FEEDBACK */}
+      {activeSubTab === 'REPORTS' && (
+        <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+          <div className="relative max-w-sm">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="በርዕስ፣ ወረዳ ወይም አቅራቢ ፈልግ"
+              className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#22177a]"
+            />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
-            {woredas.map((w) => {
-              const woredaAll = trends.filter((t) => t.woredaId === w.id);
-              const hasUrgent = woredaAll.some((t) => t.analysisType === 'ትኩረት የሚሻ ዝንባሌ');
-
-              return (
+          {periodTrends.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-200 p-10 text-center text-xs text-slate-500">
+              በተመረጠው ጊዜ ዑደት የተላከ የአዝማሚያ ሪፖርት የለም
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {periodTrends.map((t) => (
                 <div
-                  key={w.id}
-                  className={`rounded-2xl p-4 flex flex-col justify-between space-y-3.5 transition-colors duration-300 bg-white shadow-xs   ${
-                    hasUrgent ? 'border-2 border-rose-300 ring-2 ring-rose-100' : 'border border-slate-200/90 hover:border-slate-300'
-                  }`}
+                  key={t.id}
+                  onClick={() => onOpenDetail(t)}
+                  className="rounded-xl border border-slate-200 p-4 hover:border-[#22177a] cursor-pointer flex flex-col lg:flex-row lg:items-center justify-between gap-3 transition-colors"
                 >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                        {w.boxCode}
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[#22177a] text-[11px] font-medium">
+                        {t.period}
                       </span>
-                      <h3 className="font-extrabold text-sm text-slate-900 mt-1">{w.name}</h3>
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-[11px] font-medium border ${
+                          t.status === 'ተገምግሟል' || t.status === 'እርምጃ የተወሰደበት'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-amber-50 text-amber-700 border-amber-200'
+                        }`}
+                      >
+                        {t.status}
+                      </span>
+                      <span className="text-[11px] font-mono text-slate-400">{t.date}</span>
                     </div>
-
-                    {hasUrgent && (
-                      <span className="text-[10px] bg-rose-50 text-rose-700 border border-rose-200 font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-rose-600" />
-                        አስቸኳይ!
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="text-xs text-slate-500 flex items-center justify-between pt-2 border-t border-slate-100">
-                    <span>ጠቅላላ ሁነቶች፦</span>
-                    <strong className="font-mono text-sm font-extrabold text-slate-900">{woredaAll.length}</strong>
+                    <h4 className="text-sm font-semibold text-slate-900 truncate">{t.title}</h4>
+                    <div className="text-xs text-slate-500">
+                      {t.woredaName || 'የክፍለ ከተማ ቅ/ጽ/ቤት'} · አቅራቢ: {t.reporterName}
+                    </div>
                   </div>
 
                   <button
-                    onClick={() => setNavState({ view: 'woreda-sectors', woreda: w })}
-                    className="w-full py-2 rounded-xl bg-[#22177a] text-white hover:shadow-md  text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-xs"
+                    type="button"
+                    className="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700 text-xs font-medium inline-flex items-center gap-1.5 shrink-0 transition-colors"
                   >
-                    <span>ዘርፎችን ክፈት</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    <span>{t.feedback ? 'ግብረ-መልስ እይ' : 'ግብረ-መልስ ስጥ'}</span>
                   </button>
                 </div>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* 5. FLOW 2: WOREDA SECTORS (Modern SaaS Grid)                               */}
-      {/* ========================================================================= */}
-      {navState.view === 'woreda-sectors' && (
-        <div className="space-y-4 animate-fadeIn">
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-4 flex items-center justify-between shadow-xs">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#22177a]/10 text-[#22177a] flex items-center justify-center font-bold">
-                <Building2 className="w-5 h-5" />
-              </div>
+      {/* VIEW 2: SUBMISSION TRACKER (የላከ / ያላከ) */}
+      {activeSubTab === 'TRACKER' && (
+        <div className="space-y-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="text-[10px] font-mono font-bold uppercase text-slate-400">
-                  የተመረጠው ወረዳ፦
-                </span>
-                <h2 className="text-base font-extrabold text-slate-900">{navState.woreda.name} ({navState.woreda.boxCode})</h2>
+                <h3 className="text-sm font-semibold text-slate-900">
+                  የ14ቱ ወረዳዎች ፖለቲካ ዘርፍ የላከ / ያላከ ክትትል ({selectedPeriod})
+                </h3>
+                <p className="text-xs text-slate-500">
+                  በወረዳ ደረጃ የአዝማሚያ ሪፖርት የሚልከው የፖለቲካ ዘርፍ ብቻ ነው
+                </p>
               </div>
+              <span className="text-xs font-mono font-semibold text-[#22177a]">
+                {submittedWoredasCount}/{woredas.length} ልከዋል
+              </span>
             </div>
-            <span className="text-xs font-mono font-bold px-3 py-1 bg-slate-50 border border-slate-200 rounded-full text-slate-700">
-              5ቱ የወረዳው ዘርፎች
-            </span>
-          </div>
 
-          <p className="text-xs text-slate-500 font-medium">
-            አዝማሚያዎችን ለመመልከት የሚፈልጉትን የወረዳውን ዘርፍ ይምረጡ፦
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {sectors.map((sec, idx) => {
-              const woredaSec = trends.filter(
-                (t) => t.woredaId === navState.woreda.id && t.sector === sec.name
-              );
-              const urgent = woredaSec.filter((t) => t.analysisType === 'ትኩረት የሚሻ ዝንባሌ').length;
-              const isFirst = idx === 0;
-
-              return (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              {woredaSubmissionRows.map(({ woreda, hasSubmitted, count, latest }) => (
                 <div
-                  key={sec.id}
-                  className={`rounded-2xl p-5 flex flex-col justify-between space-y-4 transition-colors duration-300 relative overflow-hidden group ${
-                    isFirst
-                      ? 'bg-[#22177a] text-white border border-amber-400/40 shadow-md   '
-                      : 'bg-white text-slate-800 border border-slate-200/90 shadow-xs  hover:border-slate-300 '
+                  key={woreda.id}
+                  onClick={() => latest && onOpenDetail(latest)}
+                  className={`p-3.5 rounded-lg border flex items-center justify-between gap-3 ${
+                    hasSubmitted
+                      ? 'bg-emerald-50/40 border-emerald-200 cursor-pointer hover:border-emerald-400'
+                      : 'bg-rose-50/40 border-rose-200'
                   }`}
                 >
-                  <div className="flex items-start justify-between relative z-10">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-colors ${
-                          isFirst
-                            ? 'border-amber-400/40 bg-[#140d4f] text-amber-400 '
-                            : 'border-slate-200 bg-slate-50 text-[#22177a] group-hover:bg-[#22177a] group-hover:text-white '
-                        }`}
-                      >
-                        <Folder className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <span
-                          className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
-                            isFirst
-                              ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
-                              : 'bg-slate-100 text-slate-700 border border-slate-200'
-                          }`}
-                        >
-                          {sec.code}
-                        </span>
-                        <h3 className={`font-extrabold text-sm mt-1 leading-snug ${isFirst ? 'text-white' : 'text-slate-900'}`}>
-                          {sec.name}
-                        </h3>
-                      </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      {woreda.name}
+                    </div>
+                    <div className="text-[11px] text-slate-500">
+                      {hasSubmitted ? `${count} ሪፖርት ተልኳል` : 'እስካሁን አልተላከም'}
                     </div>
                   </div>
-
-                  <div className={`text-xs flex items-center justify-between pt-3 border-t relative z-10 ${
-                    isFirst ? 'border-white/15 text-blue-200' : 'border-slate-100 text-slate-500'
-                  }`}>
-                    <span>የተመዘገቡ አዝማሚያዎች፦</span>
-                    <strong className={`font-mono text-base font-extrabold ${isFirst ? 'text-white' : 'text-slate-900'}`}>
-                      {woredaSec.length}
-                    </strong>
-                  </div>
-
-                  {urgent > 0 && (
-                    <div className="rounded-xl px-2.5 py-1.5 bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold text-center flex items-center justify-center gap-1.5 relative z-10">
-                      <span className="w-2 h-2 rounded-full bg-rose-600" />
-                      <span>{urgent} አፋጣኝ ትኩረት የሚሹ</span>
-                    </div>
-                  )}
-
-                  <button
-                    onClick={() =>
-                      setNavState({
-                        view: 'woreda-sector-trends',
-                        woreda: navState.woreda,
-                        sector: sec,
-                        typeFilter: 'ሁሉም',
-                      })
-                    }
-                    className={`w-full py-2.5 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 relative z-10 shadow-xs ${
-                      isFirst
-                        ? 'bg-amber-400 text-slate-950 hover:bg-amber-300 '
-                        : 'bg-[#22177a] text-white  '
+                  <span
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-medium inline-flex items-center gap-1 shrink-0 ${
+                      hasSubmitted
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-rose-600 text-white'
                     }`}
                   >
-                    <span>ሁነቶችን ክፈት</span>
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-
-                  {isFirst && (
-                    <div className="absolute -right-3 -bottom-3 opacity-25 pointer-events-none  transition-transform">
-                    </div>
-                  )}
+                    {hasSubmitted ? (
+                      <>
+                        <CheckCircle2 className="w-3.5 h-3.5" /> ልኳል
+                      </>
+                    ) : (
+                      <>
+                        <XCircle className="w-3.5 h-3.5" /> አልላከም
+                      </>
+                    )}
+                  </span>
                 </div>
-              );
-            })}
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+            <h3 className="text-sm font-semibold text-slate-900">
+              የክፍለ ከተማ አዝማሚያ አቅራቢዎች (Subcity Submitters)
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              {SUBCITY_SUBMITTERS.map((sub, idx) => {
+                const sent = idx === 0 && periodTrends.some((t) => t.level === 'ክፍለ ከተማ');
+                return (
+                  <div
+                    key={sub.id}
+                    className="p-3.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2 text-xs"
+                  >
+                    <span className="font-medium text-slate-800">{sub.name}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[11px] font-medium ${
+                        sent ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
+                      }`}
+                    >
+                      {sent ? 'ልኳል' : 'ይጠበቃል'}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* 6. FLOW 2: WOREDA SECTOR TRENDS TABLE (Modern SaaS Design)                 */}
-      {/* ========================================================================= */}
-      {navState.view === 'woreda-sector-trends' && (
-        <div className="space-y-4 animate-fadeIn">
-          {/* Top Filter & Register Strip */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white/95 backdrop-blur-md p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
-            <button
-              onClick={() =>
-                onOpenRegister({
-                  level: 'ወረዳ',
-                  woredaId: navState.woreda.id,
-                  sector: navState.sector.name,
-                })
-              }
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#22177a] text-white text-xs font-bold    transition-colors self-start shadow-xs"
-            >
-              <Plus className="w-4 h-4 text-amber-400" />
-              <span>መረጃዎችን ለመመዝገብ ይህንን ይጫኑ</span>
-            </button>
-
-            {/* Filter by Type & Search */}
-            <div className="flex items-center gap-2 flex-wrap">
-              <select
-                value={navState.typeFilter}
-                onChange={(e) =>
-                  setNavState({
-                    ...navState,
-                    typeFilter: e.target.value as TrendAnalysisType | 'ሁሉም',
-                  })
-                }
-                className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#22177a]/20 focus:bg-white transition-colors"
-              >
-                <option value="ሁሉም">ሁሉም የትንተና አይነቶች</option>
-                <option value="በአዎንታዊ የሚታይ ዝንባሌ">በአዎንታዊ የሚታይ</option>
-                <option value="ትኩረት የሚሻ ዝንባሌ">ትኩረት የሚሻ</option>
-                <option value="በአሉታዊ የሚታይ ዝንባሌ">በአሉታዊ የሚታይ</option>
-              </select>
-
-              <div className="relative w-full sm:w-60">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder="ፈልግ..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#22177a]/20 focus:bg-white transition-colors"
-                />
-              </div>
+      {/* VIEW 3: SUPER ADMIN AZMAMIYA TOPICS */}
+      {activeSubTab === 'TOPICS' && (
+        <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-900">
+                በክ/ከተማ ዋና አስተዳዳሪ የተፈጠሩ የአዝማሚያ ርዕሶች
+              </h3>
+              <p className="text-xs text-slate-500">
+                ሳምንታዊ፣ የ15 ቀን እና ወርሃዊ የሪፖርት ርዕሶች
+              </p>
             </div>
+            {isSuperAdmin && (
+              <button
+                onClick={() => setIsTopicModalOpen(true)}
+                className="px-3.5 py-2 rounded-lg bg-[#22177a] hover:bg-[#1a1163] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5 text-amber-300" />
+                <span>አዲስ ርዕስ ፍጠር</span>
+              </button>
+            )}
           </div>
 
-          {/* Table */}
-          {(() => {
-            const list = trends.filter((t) => {
-              const matchWoreda = t.woredaId === navState.woreda.id;
-              const matchSector = t.sector === navState.sector.name;
-              const matchType =
-                navState.typeFilter === 'ሁሉም' || t.analysisType === navState.typeFilter;
-              const matchSearch =
-                !searchQuery ||
-                t.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                t.title.toLowerCase().includes(searchQuery.toLowerCase());
-              return matchWoreda && matchSector && matchType && matchSearch;
-            });
-
-            if (list.length === 0) {
-              return (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center space-y-3 shadow-xs">
-                  <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
-                    <FolderOpen className="w-6 h-6" />
+          <div className="space-y-2.5">
+            {topics.map((top) => (
+              <div
+                key={top.id}
+                className="p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded-md bg-[#22177a] text-white text-[11px] font-medium">
+                      {top.frequency}
+                    </span>
+                    <span className="text-xs text-slate-500 inline-flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5" /> የመጨረሻ ቀን: {top.dueDate}
+                    </span>
                   </div>
-                  <h4 className="font-extrabold text-sm text-slate-800">በዚህ የወረዳ ዘርፍ እስካሁን የተመዘገበ ወቅታዊ አዝማሚያ የለም</h4>
-                  <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                    አዲስ ሁነት ወይም አዝማሚያ ለመመዝገብ ከላይ ያለውን ቁልፍ ይጫኑ።
-                  </p>
+                  <div className="text-sm font-semibold text-slate-900">{top.title}</div>
+                  <div className="text-xs text-slate-500">
+                    የፈጠረው: {top.createdBy} · {top.createdAt}
+                  </div>
                 </div>
-              );
-            }
+                {canSubmitAzmamiya && (
+                  <button
+                    onClick={() =>
+                      onOpenRegister({
+                        level: isWoredaPolitical ? 'ወረዳ' : 'ክፍለ ከተማ',
+                        woredaId: currentUser.woredaId,
+                        sector: 'የፖለቲካ ዘርፍ',
+                      })
+                    }
+                    className="px-3.5 py-2 rounded-lg bg-slate-50 hover:bg-[#22177a] hover:text-white border border-slate-200 text-xs font-medium shrink-0 transition-colors"
+                  >
+                    በዚህ ርዕስ ሪፖርት ላክ
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
-            return (
-              <div className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-xs">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50/90 border-b border-slate-200 text-slate-700">
-                      <tr>
-                        <th className="p-3 font-bold">የአዝማሚያ ርዕስ</th>
-                        <th className="p-3 font-bold">የትንተና አይነት</th>
-                        <th className="p-3 font-bold">ሁኔታ (ዝንባሌ) በአጭሩ</th>
-                        <th className="p-3 font-bold">ቀንና ሰዓት</th>
-                        <th className="p-3 font-bold text-center">ሁኔታ</th>
-                        <th className="p-3 font-bold text-right">ድርጊት</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {list.map((item) => (
-                        <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="p-3 font-bold text-slate-900 whitespace-nowrap">
-                            <div className="flex items-center gap-2">
-                              <span>{item.title}</span>
-                              {item.photoUrl && (
-                                <span className="text-[9.5px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold border border-slate-200 inline-flex items-center gap-1">
-                                  ፎቶ
-                                </span>
-                              )}
-                            </div>
-                          </td>
-                          <td className="p-3 whitespace-nowrap">
-                            {getAnalysisBadge(item.analysisType)}
-                          </td>
-                          <td className="p-3 text-slate-700 font-medium max-w-xs truncate" title={item.summary}>
-                            <span>{item.summary}</span>
-                          </td>
-                          <td className="p-3 font-mono text-slate-500 text-[11px] whitespace-nowrap">
-                            {item.date} {item.time}
-                          </td>
-                          <td className="p-3 whitespace-nowrap text-center">
-                            <span
-                              className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 ${
-                                item.status === 'እርምጃ የተወሰደበት'
-                                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                                  : item.status === 'ተገምግሟል'
-                                  ? 'bg-blue-50 text-blue-800 border border-blue-200'
-                                  : 'bg-slate-100 text-slate-700 border border-slate-200'
-                              }`}
-                            >
-                              <span
-                                className={`w-1.5 h-1.5 rounded-full ${
-                                  item.status === 'እርምጃ የተወሰደበት'
-                                    ? 'bg-emerald-500'
-                                    : item.status === 'ተገምግሟል'
-                                    ? 'bg-blue-600'
-                                    : 'bg-slate-400'
-                                }`}
-                              />
-                              {item.status}
-                            </span>
-                          </td>
-                          <td className="p-3 text-right whitespace-nowrap">
-                            <button
-                              onClick={() => onOpenDetail(item)}
-                              className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700 text-[11px] font-bold inline-flex items-center gap-1 transition-colors shadow-xs"
-                            >
-                              <Edit className="w-3.5 h-3.5" />
-                              <span>ዝርዝር</span>
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+      {/* Super Admin Create Azmamiya Topic Modal */}
+      {isTopicModalOpen && (
+        <div className="fixed inset-0 bg-slate-950/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl border border-slate-200 max-w-md w-full shadow-lg overflow-hidden animate-fadeIn">
+            <div className="px-5 py-4 bg-[#22177a] text-white flex items-center justify-between">
+              <h3 className="text-sm font-semibold">አዲስ የአዝማሚያ ርዕስ ፍጠር</h3>
+              <button
+                onClick={() => setIsTopicModalOpen(false)}
+                className="p-1 rounded-lg hover:bg-white/10"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleCreateTopic} className="p-5 space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  የአዝማሚያ ርዕስ *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={topicTitle}
+                  onChange={(e) => setTopicTitle(e.target.value)}
+                  placeholder="ለምሳሌ፦ የሳምንቱ የህዝብ አገልግሎት አሰጣጥ አዝማሚያ"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">የጊዜ ዑደት</label>
+                  <select
+                    value={topicFreq}
+                    onChange={(e) =>
+                      setTopicFreq(e.target.value as 'ሳምንታዊ' | 'የ15 ቀን' | 'ወርሃዊ')
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"
+                  >
+                    <option value="ሳምንታዊ">ሳምንታዊ</option>
+                    <option value="የ15 ቀን">የ15 ቀን</option>
+                    <option value="ወርሃዊ">ወርሃዊ</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">የመጨረሻ ቀን</label>
+                  <input
+                    type="date"
+                    value={topicDueDate}
+                    onChange={(e) => setTopicDueDate(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
+                  />
                 </div>
               </div>
-            );
-          })()}
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setIsTopicModalOpen(false)}
+                  className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-600"
+                >
+                  ሰርዝ
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-lg bg-[#22177a] hover:bg-[#1a1163] text-white text-xs font-medium"
+                >
+                  ርዕስ ፍጠር
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

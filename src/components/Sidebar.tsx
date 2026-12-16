@@ -138,11 +138,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
   ];
 
+  const canSeeAzmamiya =
+    currentUser.role === 'SUBCITY_SUPER_ADMIN' ||
+    currentUser.role === 'WOREDA_SUPER_ADMIN' ||
+    currentUser.role === 'SUBCITY_AZMAMIYA_SUBMITTER' ||
+    currentUser.sectorName === 'የፖለቲካ ዘርፍ';
+
   const menuItems = isGrassrootsLeader
     ? allMenuItems.filter((item) =>
         ['meetings', 'ideabank', 'elibrary'].includes(item.id)
       )
-    : allMenuItems;
+    : currentUser.role === 'SUBCITY_AZMAMIYA_SUBMITTER'
+    ? allMenuItems.filter((item) => ['trends', 'ideabank', 'elibrary'].includes(item.id))
+    : allMenuItems.filter((item) => (item.id === 'trends' ? canSeeAzmamiya : true));
 
   return (
     <>
@@ -170,11 +178,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 className="w-10 h-10 object-contain rounded-full shadow-sm border border-slate-200 shrink-0 bg-white"
               />
               <div>
-                <h1 className="font-bold text-xs sm:text-sm tracking-tight leading-tight text-slate-900">
-                  አቃቂ ቃሊቲ ቅርንጫፍ
+                <h1 className="font-bold text-xs tracking-tight leading-tight text-slate-900">
+                  የክፍለ ከተማ ብልፅግና ፓርቲ
                 </h1>
-                <p className="text-[11px] text-[#22177a] font-bold mt-0.5">
-                  ብልፅግና ፓርቲ
+                <p className="text-[10.5px] text-[#22177a] font-bold mt-0.5">
+                  ቅርንጫፍ ጽሕፈት ቤት
                 </p>
               </div>
             </div>

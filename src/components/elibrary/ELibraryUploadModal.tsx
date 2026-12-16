@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Upload, FileText, CheckCircle2 } from 'lucide-react';
+import { X, Upload, CheckCircle2, FileText } from 'lucide-react';
 import { LibraryCategory, LibraryItem, MediaType } from '../../types/elibrary';
 import { User } from '../../types/auth';
 
@@ -8,251 +8,147 @@ interface ELibraryUploadModalProps {
   onClose: () => void;
   currentUser: User;
   onAddItem: (item: LibraryItem) => void;
-  defaultCategory?: LibraryCategory;
 }
+
+const CATEGORIES: LibraryCategory[] = [
+  'የፓርቲው ሰነዶች',
+  'የተለያዩ ጥናቶች ዶክመንት',
+  'የስልጠና ዶክመንት',
+  'የመፅሄት ህትመቶች',
+  'ቪዲዮዎች',
+  'ኦዲዮዎች እና ምስሎች',
+];
 
 export const ELibraryUploadModal: React.FC<ELibraryUploadModalProps> = ({
   isOpen,
   onClose,
   currentUser,
   onAddItem,
-  defaultCategory = 'የፓርቲው ሰነዶች',
 }) => {
   const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<LibraryCategory>(defaultCategory);
-  const [mediaType, setMediaType] = useState<MediaType>('pdf');
-  const [description, setDescription] = useState('');
-  const [authorOrPublisher, setAuthorOrPublisher] = useState(
-    currentUser.role.includes('SUBCITY') ? 'አቃቂ ቃሊቲ ክ/ከተማ ብልፅግና ፓርቲ' : `${currentUser.woredaName || 'ወረዳ 04'} ብልፅግና ፓርቲ`
-  );
-  const [tagsInput, setTagsInput] = useState('');
-  const [fileName, setFileName] = useState<string | null>(null);
-  const [fileSize, setFileSize] = useState<string>('4.2 MB');
+  const [category, setCategory] = useState<LibraryCategory>('የፓርቲው ሰነዶች');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   if (!isOpen) return null;
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setFileName(file.name);
-      setFileSize(`${(file.size / (1024 * 1024)).toFixed(1)} MB`);
+  const inferMediaType = (cat: LibraryCategory, fileName?: string): MediaType => {
+    if (cat === 'ቪዲዮዎች') return 'video';
+    if (cat === 'ኦዲዮዎች እና ምስሎች') {
+      if (fileName && /\.(jpg|jpeg|png|webp)$/i.test(fileName)) return 'image';
+      return 'audio';
     }
+    return 'pdf';
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !description.trim()) {
-      alert('እባክዎን ርዕስ እና አጭር ማብራሪያ ይሙሉ');
-      return;
-    }
+    if (!title.trim()) return;
 
-    const tags = tagsInput
-      .split(',')
-      .map((t) => t.trim())
-      .filter((t) => t.length > 0);
+    const sizeMb = selectedFile
+      ? `${(selectedFile.size / (1024 * 1024)).toFixed(1)} MB`
+      : '1.5 MB';
 
     const newItem: LibraryItem = {
       id: `lib-${Date.now()}`,
-      code: `መፅ-2017-${Math.floor(100 + Math.random() * 900)}`,
+      code: `LIB-${Math.floor(1000 + Math.random() * 9000)}`,
       title: title.trim(),
       category,
-      mediaType,
-      description: description.trim(),
-      authorOrPublisher: authorOrPublisher.trim() || 'የብልፅግና ፓርቲ ቅ/ጽ/ቤት',
+      mediaType: inferMediaType(category, selectedFile?.name),
+      description: `${category} — በ${currentUser.name} የተጫነ ሰነድ`,
+      authorOrPublisher: currentUser.name,
       publishDate: new Date().toISOString().split('T')[0],
-      fileSize: fileSize || '3.5 MB',
-      pageCount: mediaType === 'pdf' || mediaType === 'document' ? 42 : undefined,
-      duration: mediaType === 'video' || mediaType === 'audio' ? '25:00' : undefined,
-      isAvailableOffline: true,
-      tags: tags.length > 0 ? tags : ['ሰነድ', 'ኢ-ላይብራሪ'],
+      fileSize: sizeMb,
+      tags: [category],
       downloadsCount: 0,
-      viewsCount: 1,
+      viewsCount: 0,
+      isAvailableOffline: true,
     };
 
     onAddItem(newItem);
+    setTitle('');
+    setSelectedFile(null);
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-      <div className="bg-white border-2 border-black max-w-xl w-full my-auto shadow-2xl flex flex-col max-h-[92vh]">
-        
-        {/* Header */}
-        <div className="p-4 bg-black text-white flex items-center justify-between border-b-2 border-black sticky top-0 z-10">
-          <div className="flex items-center gap-2">
-            <Upload className="w-5 h-5 text-neutral-300" />
-            <div>
-              <h2 className="font-bold text-sm tracking-tight">
-                አዲስ የላይብራሪ ሰነድ / ሚዲያ መዝግብ
-              </h2>
-              <p className="text-[11px] text-neutral-400">
-                ዲጂታል ቤተ-መጽሐፍት ሰነድ መመዝገቢያ
-              </p>
-            </div>
+    <div className="fixed inset-0 bg-slate-950/50 z-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-xl border border-slate-200 max-w-md w-full shadow-lg overflow-hidden animate-fadeIn">
+        <div className="px-5 py-4 bg-[#22177a] text-white flex items-center justify-between">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <Upload className="w-4 h-4 text-amber-300" />
+            <span>ወደ ዲጂታል ቤተ-መጽሐፍት ፋይል ጫን</span>
           </div>
           <button
             onClick={onClose}
-            className="p-1 hover:bg-neutral-800 text-white border border-neutral-700"
+            className="p-1 rounded-lg hover:bg-white/10 text-white"
             aria-label="ዝጋ"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4 text-xs">
-          
-          {/* Title */}
+        <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div>
-            <label className="block font-bold text-black mb-1">
-              የሰነዱ / የሚዲያው ርዕስ <span className="text-red-600">*</span>
-            </label>
+            <label className="block text-xs font-medium text-slate-700 mb-1">ርዕስ (Title) *</label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="ለምሳሌ፡ የመደመር ትውልድ የአመራር ክህሎት ማሰልጠኛ ሞጁል..."
-              className="w-full p-2.5 border border-black focus:ring-1 focus:ring-black focus:outline-hidden"
+              placeholder="የሰነዱ ወይም ፋይሉ ርዕስ"
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-[#22177a]"
             />
           </div>
 
-          {/* Category Selection */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block font-bold text-black mb-1">
-                የቤተ-መጽሐፍት ምድብ <span className="text-red-600">*</span>
-              </label>
-              <select
-                value={category}
-                onChange={(e) => {
-                  const newCat = e.target.value as LibraryCategory;
-                  setCategory(newCat);
-                  if (newCat === 'ቪዲዮዎች') setMediaType('video');
-                  else if (newCat === 'ኦዲዮዎች እና ምስሎች') setMediaType('audio');
-                  else setMediaType('pdf');
-                }}
-                className="w-full p-2.5 border border-black bg-white focus:ring-1 focus:ring-black focus:outline-hidden font-medium"
-              >
-                <option value="የፓርቲው ሰነዶች">የፓርቲው ሰነዶች</option>
-                <option value="የተለያዩ ጥናቶች ዶክመንት">የተለያዩ ጥናቶች ዶክመንት</option>
-                <option value="የስልጠና ዶክመንት">የስልጠና ዶክመንት</option>
-                <option value="የመፅሄት ህትመቶች">የመፅሄት ህትመቶች</option>
-                <option value="ቪዲዮዎች">ቪዲዮዎች</option>
-                <option value="ኦዲዮዎች እና ምስሎች">ኦዲዮዎች እና ምስሎች</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block font-bold text-black mb-1">
-                የሚዲያ አይነት <span className="text-red-600">*</span>
-              </label>
-              <select
-                value={mediaType}
-                onChange={(e) => setMediaType(e.target.value as MediaType)}
-                className="w-full p-2.5 border border-black bg-white focus:ring-1 focus:ring-black focus:outline-hidden font-medium"
-              >
-                <option value="pdf">ፒዲኤፍ ሰነድ</option>
-                <option value="document">ዎርድ ሰነድ</option>
-                <option value="video">ቪዲዮ</option>
-                <option value="audio">ድምፅ / ኦዲዮ</option>
-                <option value="image">ምስል / ፎቶ አልበም</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Author / Publisher */}
           <div>
-            <label className="block font-bold text-black mb-1">
-              አዘጋጅ / አሳታሚ አካል <span className="text-red-600">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              value={authorOrPublisher}
-              onChange={(e) => setAuthorOrPublisher(e.target.value)}
-              className="w-full p-2.5 border border-black focus:ring-1 focus:ring-black focus:outline-hidden"
-            />
+            <label className="block text-xs font-medium text-slate-700 mb-1">ምድብ (Category) *</label>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value as LibraryCategory)}
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:border-[#22177a]"
+            >
+              {CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
           </div>
 
-          {/* Description */}
           <div>
-            <label className="block font-bold text-black mb-1">
-              አጭር ማብራሪያ <span className="text-red-600">*</span>
+            <label className="block text-xs font-medium text-slate-700 mb-1">
+              ፋይል ይምረጡ (File Upload) *
             </label>
-            <textarea
-              required
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="የሰነዱን ይዘት፣ የማጣቀሻ ዓላማውን እና ለየትኛው የአመራር/አባል እርከን እንደተዘጋጀ ይግለጹ..."
-              className="w-full p-2.5 border border-black focus:ring-1 focus:ring-black focus:outline-hidden leading-relaxed"
-            />
+            <label className="flex flex-col items-center justify-center gap-2 p-5 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:border-[#22177a] cursor-pointer transition-colors">
+              <FileText className="w-6 h-6 text-[#22177a]" />
+              <span className="text-xs font-medium text-slate-700 text-center">
+                {selectedFile ? selectedFile.name : 'PDF, Word, Video, Audio ወይም ምስል ይምረጡ'}
+              </span>
+              <input
+                type="file"
+                className="hidden"
+                onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+              />
+            </label>
           </div>
 
-          {/* File Picker */}
-          <div className="p-3 border border-dashed border-black bg-neutral-50">
-            <label className="block font-bold text-black mb-1">
-              የፋይል መጫኛ
-            </label>
-            <div className="flex items-center gap-3">
-              <label className="px-3 py-1.5 border border-black bg-white hover:bg-neutral-200 cursor-pointer font-bold inline-flex items-center gap-1.5">
-                <Upload className="w-3.5 h-3.5" />
-                <span>ፋይል ምረጥ...</span>
-                <input
-                  type="file"
-                  onChange={handleFileChange}
-                  className="hidden"
-                />
-              </label>
-
-              {fileName ? (
-                <div className="flex items-center gap-1.5 text-xs text-neutral-800">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-black" />
-                  <span className="font-bold">{fileName}</span>
-                  <span className="text-neutral-500">({fileSize})</span>
-                </div>
-              ) : (
-                <span className="text-[11px] text-neutral-500">
-                  ፋይል ይምረጡ (PDF, MP4, MP3, DOCX)
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Tags */}
-          <div>
-            <label className="block font-bold text-black mb-1">
-              መለያዎች / ታጎች (በነጠላ ሰረዝ ይለዩ)
-            </label>
-            <input
-              type="text"
-              value={tagsInput}
-              onChange={(e) => setTagsInput(e.target.value)}
-              placeholder="ለምሳሌ፡ መመሪያ, ስልጠና, መደመር, ፓርቲ"
-              className="w-full p-2 border border-black focus:ring-1 focus:ring-black focus:outline-hidden"
-            />
-          </div>
-
-          {/* Submit Buttons */}
-          <div className="pt-4 border-t-2 border-black flex items-center justify-between">
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-black bg-white hover:bg-neutral-100 font-bold"
+              className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-600"
             >
-              ይቅር
+              ሰርዝ
             </button>
             <button
               type="submit"
-              className="px-6 py-2 bg-black text-white hover:bg-neutral-800 font-bold inline-flex items-center gap-2"
+              className="px-4 py-2 rounded-lg bg-[#22177a] hover:bg-[#1a1163] text-white text-xs font-medium inline-flex items-center gap-1.5"
             >
-              <Upload className="w-4 h-4" />
-              በላይብራሪው መዝግብ
+              <CheckCircle2 className="w-4 h-4 text-amber-300" />
+              <span>ፋይል ጫን</span>
             </button>
           </div>
         </form>
-
       </div>
     </div>
   );
