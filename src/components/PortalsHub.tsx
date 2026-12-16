@@ -30,6 +30,7 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
   const subcityAzmamiya =
     PRESET_USERS.find((u) => u.role === 'SUBCITY_AZMAMIYA_SUBMITTER') || PRESET_USERS[0];
   const woredaAdmin = PRESET_USERS.find((u) => u.role === 'WOREDA_SUPER_ADMIN') || PRESET_USERS[0];
+  const woredaPol = PRESET_USERS.find((u) => u.username === 'woreda04_pol') || PRESET_USERS[0];
   const hibretLeader = PRESET_USERS.find((u) => u.role === 'HIBRET_LEADER') || PRESET_USERS[0];
   const familyLeader = PRESET_USERS.find((u) => u.role === 'FAMILY_LEADER') || PRESET_USERS[0];
 
@@ -69,6 +70,15 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
       userLabel: woredaAdmin.name,
       icon: MapPin,
       onClick: () => onEnterAdminPortal(woredaAdmin, 'hrms'),
+    },
+    {
+      id: 'woreda-political',
+      roleTag: 'የወረዳ ፖለቲካ ዘርፍ',
+      title: 'የወረዳ 04 ፖለቲካ ዘርፍ ፖርታል',
+      subtitle: 'በወረዳ ደረጃ ብቸኛው የአዝማሚያ ሪፖርት መላኪያ፣ የዘርፍ ሰነዶች እና የሀሳብ ባንክ መግቢያ',
+      userLabel: woredaPol.name,
+      icon: Building2,
+      onClick: () => onEnterAdminPortal(woredaPol, 'trends'),
     },
     {
       id: 'hibret-leader',
@@ -111,7 +121,7 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
             />
             <div>
               <h1 className="text-sm sm:text-base font-semibold text-slate-900">
-                አቃቂ ቃሊቲ ክ/ከተማ ብልፅግና ፓርቲ ቅ/ፅ/ቤት
+                የአቃቂ ቃሊቲ ክፍለ ከተማ ብልፅግና ፓርቲ ቅርንጫፍ ጽሕፈት ቤት
               </h1>
               <p className="text-xs text-slate-500">
                 የዲጂታል አሰራር እና መረጃ አስተዳደር ስርዓት — ሁሉም ፖርታሎች
