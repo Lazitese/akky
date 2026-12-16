@@ -102,6 +102,7 @@ export const PublicServicePortal: React.FC<PublicServicePortalProps> = ({
     };
     onSubmitTicket(ticket);
     setCreatedCode(code);
+    setTrackCode(code);
     setSubject('');
     setDetails('');
     setSubmitterName('');
@@ -129,6 +130,7 @@ export const PublicServicePortal: React.FC<PublicServicePortalProps> = ({
     };
     onSubmitAppointment(apt);
     setCreatedCode(code);
+    setTrackCode(code);
     setAptName('');
     setAptPhone('');
     setReason('');
@@ -170,7 +172,7 @@ export const PublicServicePortal: React.FC<PublicServicePortalProps> = ({
         </div>
       </header>
 
-      <main className="flex-1 max-w-2xl w-full mx-auto px-4 py-8">
+      <main className="flex-1 max-w-2xl w-full mx-auto px-4 py-8 space-y-6">
         {createdCode && mode !== 'TRACK' ? (
           <div className="rounded-xl bg-white border border-slate-200 p-8 text-center space-y-3">
             <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
@@ -190,17 +192,6 @@ export const PublicServicePortal: React.FC<PublicServicePortalProps> = ({
                 className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700"
               >
                 ሌላ አስገባ
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setTrackCode(createdCode);
-                  setCreatedCode(null);
-                  onSwitchMode('TRACK');
-                }}
-                className="px-4 py-2 rounded-lg bg-[#22177a] text-white text-xs font-semibold"
-              >
-                ሁኔታ ተከታተል
               </button>
             </div>
           </div>
@@ -451,79 +442,88 @@ export const PublicServicePortal: React.FC<PublicServicePortalProps> = ({
                 </div>
               </form>
             )}
-
-            {mode === 'TRACK' && (
-              <div className="rounded-xl bg-white border border-slate-200 p-6 space-y-4">
-                <div>
-                  <h2 className="text-base font-semibold text-slate-900">{meta.title}</h2>
-                  <p className="text-xs text-slate-500 mt-0.5">{meta.subtitle}</p>
-                </div>
-                <input
-                  type="text"
-                  value={trackCode}
-                  onChange={(e) => setTrackCode(e.target.value)}
-                  placeholder="ለምሳሌ፦ CMP-3011፣ TIP-5022 ወይም APT-7012"
-                  className="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-xs font-mono"
-                />
-
-                {matchedTicket && (
-                  <div className="rounded-xl border border-slate-200 p-4 space-y-2.5 bg-slate-50">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono font-semibold text-[#22177a]">
-                        {matchedTicket.trackingCode} ({matchedTicket.type})
-                      </span>
-                      <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-[11px] font-medium">
-                        {matchedTicket.status}
-                      </span>
-                    </div>
-                    <div className="text-xs font-semibold text-slate-900">
-                      {matchedTicket.subject}
-                    </div>
-                    <p className="text-xs text-slate-700">{matchedTicket.details}</p>
-                    {matchedTicket.responseNote ? (
-                      <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-                        <div className="font-semibold mb-0.5">
-                          ይፋዊ ምላሽ ({matchedTicket.respondedBy} · {matchedTicket.respondedAt})
-                        </div>
-                        {matchedTicket.responseNote}
-                      </div>
-                    ) : (
-                      <div className="text-xs text-amber-700">በመታየት ላይ ነው።</div>
-                    )}
-                  </div>
-                )}
-
-                {matchedApt && (
-                  <div className="rounded-xl border border-slate-200 p-4 space-y-2.5 bg-slate-50">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono font-semibold text-[#22177a]">
-                        {matchedApt.trackingCode} · ቀጠሮ
-                      </span>
-                      <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-[11px] font-medium">
-                        {matchedApt.status}
-                      </span>
-                    </div>
-                    <div className="text-xs font-semibold text-slate-900">
-                      {matchedApt.officeTarget} — {matchedApt.requestedDate} ({matchedApt.timeSlot})
-                    </div>
-                    <p className="text-xs text-slate-700">{matchedApt.reason}</p>
-                    {matchedApt.officeNote && (
-                      <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-                        {matchedApt.officeNote}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {cleanCode && !matchedTicket && !matchedApt && (
-                  <div className="text-xs text-slate-500">
-                    በዚህ ኮድ የተመዘገበ ጉዳይ አልተገኘም (ለሙከራ CMP-3011፣ TIP-5022 ወይም APT-7012 ይሞክሩ)።
-                  </div>
-                )}
-              </div>
-            )}
           </>
         )}
+
+        {/* ALWAYS-PRESENT STATUS TRACKER (ሁኔታ ተከታተል) ON EVERY PAGE */}
+        <div className="rounded-xl bg-white border border-slate-200 p-6 space-y-4">
+          <div>
+            <h2 className="text-sm font-semibold text-slate-900">
+              ሁኔታ ተከታተል (Track Status)
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              የተሰጠዎትን ኮድ በማስገባት የቅሬታ፣ የጥቆማ ወይም የቀጠሮ ምላሽዎን ይመልከቱ
+            </p>
+          </div>
+          <input
+            type="text"
+            value={trackCode}
+            onChange={(e) => setTrackCode(e.target.value)}
+            placeholder={
+              mode === 'COMPLAINT'
+                ? 'ለምሳሌ፦ CMP-3011'
+                : mode === 'TIP'
+                ? 'ለምሳሌ፦ TIP-5022'
+                : 'ለምሳሌ፦ APT-7012'
+            }
+            className="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-xs font-mono focus:outline-none focus:border-[#22177a]"
+          />
+
+          {matchedTicket && (
+            <div className="rounded-xl border border-slate-200 p-4 space-y-2.5 bg-slate-50">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-mono font-semibold text-[#22177a]">
+                  {matchedTicket.trackingCode} ({matchedTicket.type})
+                </span>
+                <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-[11px] font-medium">
+                  {matchedTicket.status}
+                </span>
+              </div>
+              <div className="text-xs font-semibold text-slate-900">
+                {matchedTicket.subject}
+              </div>
+              <p className="text-xs text-slate-700">{matchedTicket.details}</p>
+              {matchedTicket.responseNote ? (
+                <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+                  <div className="font-semibold mb-0.5">
+                    ይፋዊ ምላሽ ({matchedTicket.respondedBy} · {matchedTicket.respondedAt})
+                  </div>
+                  {matchedTicket.responseNote}
+                </div>
+              ) : (
+                <div className="text-xs text-amber-700">በመታየት ላይ ነው።</div>
+              )}
+            </div>
+          )}
+
+          {matchedApt && (
+            <div className="rounded-xl border border-slate-200 p-4 space-y-2.5 bg-slate-50">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-mono font-semibold text-[#22177a]">
+                  {matchedApt.trackingCode} · ቀጠሮ
+                </span>
+                <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-[11px] font-medium">
+                  {matchedApt.status}
+                </span>
+              </div>
+              <div className="text-xs font-semibold text-slate-900">
+                {matchedApt.officeTarget} — {matchedApt.requestedDate} ({matchedApt.timeSlot})
+              </div>
+              <p className="text-xs text-slate-700">{matchedApt.reason}</p>
+              {matchedApt.officeNote && (
+                <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+                  {matchedApt.officeNote}
+                </div>
+              )}
+            </div>
+          )}
+
+          {cleanCode && !matchedTicket && !matchedApt && (
+            <div className="text-xs text-slate-500">
+              በዚህ ኮድ የተመዘገበ ጉዳይ አልተገኘም (ለሙከራ CMP-3011፣ TIP-5022 ወይም APT-7012 ይሞክሩ)።
+            </div>
+          )}
+        </div>
       </main>
     </div>
   );

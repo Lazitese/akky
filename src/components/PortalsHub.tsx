@@ -165,15 +165,6 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
       icon: CalendarCheck,
       onClick: () => onEnterServicePortal('APPOINTMENT'),
     },
-    {
-      id: 'public-track',
-      roleTag: 'ለህዝብ ክፍት',
-      title: 'ሁኔታ ተከታተል',
-      subtitle: 'የቅሬታ፣ የሚስጥራዊ ጥቆማ ወይም የቀጠሮ ሁኔታና ምላሽ በኮድ መከታተያ ገጽ',
-      userLabel: 'Status Tracker',
-      icon: Search,
-      onClick: () => onEnterServicePortal('TRACK'),
-    },
   ];
 
   return (
