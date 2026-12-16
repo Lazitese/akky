@@ -64,8 +64,8 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
     },
     {
       id: 'woreda-admin',
-      roleTag: 'ወረዳ 04',
-      title: 'ወረዳ 04 ብልፅግና ፓርቲ ቅ/ጽ/ቤት ፖርታል',
+      roleTag: 'ወረዳ',
+      title: 'የወረዳ ብልፅግና ፓርቲ ቅ/ጽ/ቤት ፖርታል',
       subtitle: 'የወረዳ ሰነዶች፣ የደጋፊና ነባር አባላት ምዝገባ፣ የስብሰባ ማጽደቂያ እና የወረዳ ስምሪት',
       userLabel: woredaAdmin.name,
       icon: MapPin,
@@ -74,7 +74,7 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
     {
       id: 'woreda-political',
       roleTag: 'የወረዳ ፖለቲካ ዘርፍ',
-      title: 'የወረዳ 04 ፖለቲካ ዘርፍ ፖርታል',
+      title: 'የወረዳ ፖለቲካ ዘርፍ ፖርታል',
       subtitle: 'በወረዳ ደረጃ ብቸኛው የአዝማሚያ ሪፖርት መላኪያ፣ የዘርፍ ሰነዶች እና የሀሳብ ባንክ መግቢያ',
       userLabel: woredaPol.name,
       icon: Building2,
@@ -82,7 +82,7 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
     },
     {
       id: 'hibret-leader',
-      roleTag: 'ህብረት 01',
+      roleTag: 'ህብረት',
       title: 'የህብረት አስተባባሪ ፖርታል',
       subtitle: 'የቤተሰብ ሪፖርቶች ማጽደቂያ፣ የሩብ ዓመት ኮንፈረንስ፣ ቋሚ GPS ቦታ እና የመስክ ስምሪት',
       userLabel: hibretLeader.name,
@@ -91,7 +91,7 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
     },
     {
       id: 'family-leader',
-      roleTag: 'ቤተሰብ 01',
+      roleTag: 'ቤተሰብ',
       title: 'የቤተሰብ አስተባባሪ ፖርታል',
       subtitle: 'የ24ኛ ቀን ወርሃዊ ስብሰባ፣ የአባላት PIN አቴንዳንስ፣ ቋሚ GPS ማረጋገጫ እና የስምሪት ሪፖርት',
       userLabel: familyLeader.name,
