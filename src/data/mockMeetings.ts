@@ -195,7 +195,6 @@ export const INITIAL_MEETINGS: MeetingRecord[] = [
     photoTimestamp: '2017-07-24 03:42 ጠዋት',
     hasAudioMinutes: true,
     hasVideoClip: false,
-    digitalSignature: 'ወ/ሮ መሰረት ታደሰ (Verified)',
     minutesSummary:
       'በቀጠና ሀ የገበያ ማረጋጊያ ሱቆች አቅርቦት እንዲጨምር እና የውስጥ ለውስጥ መንገድ መብራት ጥገና በአስቸኳይ እንዲደረግ አባላቱ ጠይቀዋል። የወሩ መዋጮ 100% ተሰብስቧል።',
     keyIssues: ['የገበያ ማረጋጊያ አቅርቦት', 'የመንገድ መብራት ጥገና', 'የውሃ መቆራረጥ'],
@@ -239,7 +238,6 @@ export const INITIAL_MEETINGS: MeetingRecord[] = [
     photoTimestamp: '2017-07-24 04:15 ጠዋት',
     hasAudioMinutes: false,
     hasVideoClip: false,
-    digitalSignature: 'አቶ ዳዊት ሽፈራው',
     minutesSummary:
       'ስብሰባው ተካሂዶ የሰላምና የልማት አጀንዳዎች ላይ ውይይት ተደርጓል። (ማስታወሻ፡ ሪፖርቱ ከተመዘገበው የስብሰባ ቦታ 1.86 ኪ.ሜ ርቀት ላይ ተልኳል)',
     keyIssues: ['የወጣቶች ስራ ዕድል', 'የፍሳሽ ማስወገጃ'],
@@ -284,7 +282,6 @@ export const INITIAL_MEETINGS: MeetingRecord[] = [
     photoTimestamp: '2017-07-24 03:05 ጠዋት',
     hasAudioMinutes: true,
     hasVideoClip: true,
-    digitalSignature: 'ወ/ሮ ትዕግስት ኃይሉ (Verified)',
     minutesSummary:
       'ከፍተኛ የአባላት ተሳትፎ የታየበት ውይይት ነበር። በቃሊቲ መናኸሪያ አካባቢ ያለው የትራፊክ መጨናነቅ እና የንጹህ መጠጥ ውሃ ፈረቃ እንዲስተካከል ተጠይቋል።',
     keyIssues: ['የውሃ መቆራረጥ', 'የትራፊክ መጨናነቅ', 'የመልካም አስተዳደር አገልግሎት'],
@@ -340,7 +337,6 @@ export const INITIAL_MEETINGS: MeetingRecord[] = [
     photoTimestamp: '2017-07-24 03:30 ጠዋት',
     hasAudioMinutes: true,
     hasVideoClip: false,
-    digitalSignature: 'ወ/ሮ ጽጌሬዳ አለማየሁ (Verified)',
     minutesSummary:
       'የአካባቢ የሸማቾች ህብረት ስራ ማህበር የዘይትና የስኳር ስርጭት ፍትሃዊነት ላይ ጠንካራ ግምገማ ተካሂዷል።',
     keyIssues: ['የገበያ ማረጋጊያ አቅርቦት', 'የመልካም አስተዳደር አገልግሎት'],
@@ -388,7 +384,6 @@ export const INITIAL_MEETINGS: MeetingRecord[] = [
     photoTimestamp: '2017-07-26 03:15 ጠዋት',
     hasAudioMinutes: true,
     hasVideoClip: true,
-    digitalSignature: 'አቶ ተስፋዬ ገብሩ (Verified)',
     minutesSummary:
       'በህብረት 01 ስር የሚገኙ 12 ቤተሰቦች የ3ኛ ሩብ ዓመት አፈጻጸም ተገምግሟል። የመንገድ መብራት እና የውሃ ፕሮጀክቶች በ4ኛ ሩብ ዓመት እንዲጠናቀቁ የጋራ አቅጣጫ ተቀምጧል።',
     keyIssues: ['የውሃ መቆራረጥ', 'የመንገድ መብራት ጥገና', 'የገበያ ማረጋጊያ አቅርቦት'],
@@ -430,7 +425,6 @@ export const INITIAL_MEETINGS: MeetingRecord[] = [
     photoTimestamp: '2017-07-25 04:00 ጠዋት',
     hasAudioMinutes: true,
     hasVideoClip: true,
-    digitalSignature: 'አቶ ሳሙኤል ብርሃኑ (Verified)',
     minutesSummary:
       'የኢንዱስትሪ ዞን ሰራተኞች የትራንስፖርት አገልግሎትና የአካባቢ ጽዳት ዘመቻ ላይ ውጤታማ የህብረት ኮንፈረንስ ተካሂዷል።',
     keyIssues: ['የወጣቶች ስራ ዕድል', 'የትራፊክ መጨናነቅ', 'የፍሳሽ ማስወገጃ'],

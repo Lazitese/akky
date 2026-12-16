@@ -375,7 +375,7 @@ export const HrmsDashboard: React.FC<HrmsDashboardProps> = ({
                     </span>
                   </div>
                   <div className="text-xs text-slate-500">
-                    {app.phone} · ፊርማ: {app.digitalSignature}
+                    {app.phone}
                   </div>
                 </div>
 

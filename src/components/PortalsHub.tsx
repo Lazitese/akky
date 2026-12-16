@@ -92,7 +92,7 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
       id: 'public-supporter',
       roleTag: 'ለህዝብ ክፍት',
       title: 'የደጋፊ አባልነት ማመልከቻ ቅጽ',
-      subtitle: 'አዲስ ደጋፊ አባላት በራሳቸው የሚሞሉትና በዲጂታል ፊርማ ወደ ወረዳ የሚልኩበት ቅጽ',
+      subtitle: 'አዲስ ደጋፊ አባላት በራሳቸው የሚሞሉትና በቀጥታ ወደ ወረዳ የሚልኩበት ቅጽ',
       userLabel: 'Public Self-Service Form',
       icon: UserPlus,
       onClick: onEnterPublicForm,

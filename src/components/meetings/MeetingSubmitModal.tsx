@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   Mic,
   Video,
-  PenTool,
   AlertTriangle,
   LocateFixed,
 } from 'lucide-react';
@@ -74,7 +73,6 @@ export const MeetingSubmitModal: React.FC<MeetingSubmitModalProps> = ({
   const [selectedIssues, setSelectedIssues] = useState<string[]>(['የገበያ ማረጋጊያ አቅርቦት']);
   const [hasAudioMinutes, setHasAudioMinutes] = useState(true);
   const [hasVideoClip, setHasVideoClip] = useState(false);
-  const [digitalSignature, setDigitalSignature] = useState(currentUser.name);
 
   // Compute live attendance & 50%+ Quorum Lock
   const attendedCount = members.filter((m) => m.attended).length;
@@ -166,8 +164,7 @@ export const MeetingSubmitModal: React.FC<MeetingSubmitModalProps> = ({
     Boolean(registeredVenue) &&
     quorumPassed &&
     livePhotoCaptured &&
-    minutesSummary.trim().length >= 10 &&
-    digitalSignature.trim().length > 0;
+    minutesSummary.trim().length >= 10;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -216,7 +213,6 @@ export const MeetingSubmitModal: React.FC<MeetingSubmitModalProps> = ({
       photoTimestamp,
       hasAudioMinutes,
       hasVideoClip,
-      digitalSignature: `${digitalSignature.trim()} (Verified)`,
       minutesSummary: minutesSummary.trim(),
       keyIssues: selectedIssues,
       status: initialStatus,
@@ -481,7 +477,7 @@ export const MeetingSubmitModal: React.FC<MeetingSubmitModalProps> = ({
             </button>
           </div>
 
-          {/* Step 4: Minutes, Key Public Issues, Media & Signature */}
+          {/* Step 4: Minutes, Key Public Issues, Media */}
           <div className="space-y-3">
             <div>
               <label className="block text-xs font-black text-slate-800 mb-1">
@@ -549,18 +545,6 @@ export const MeetingSubmitModal: React.FC<MeetingSubmitModalProps> = ({
                   <Video className="w-3.5 h-3.5" />
                   <span>አጭር ቪዲዮ {hasVideoClip ? '✓' : ''}</span>
                 </button>
-              </div>
-
-              <div className="relative">
-                <PenTool className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  required
-                  value={digitalSignature}
-                  onChange={(e) => setDigitalSignature(e.target.value)}
-                  placeholder="የአስተባባሪ ዲጂታል ፊርማ"
-                  className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:border-[#22177a]"
-                />
               </div>
             </div>
           </div>

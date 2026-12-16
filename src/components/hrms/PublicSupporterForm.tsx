@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   CheckCircle2,
   ShieldAlert,
-  PenTool,
   UserPlus,
   Send,
 } from 'lucide-react';
@@ -39,7 +38,6 @@ export const PublicSupporterForm: React.FC<PublicSupporterFormProps> = ({
   const [woredaId, setWoredaId] = useState(woredas[3]?.id || 'wor-04');
   const [socialBase, setSocialBase] = useState<SocialBaseType>('ወጣቶች');
   const [educationLevel, setEducationLevel] = useState('ባችለር ዲግሪ');
-  const [digitalSignature, setDigitalSignature] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
   const duplicateMember = useMemo(() => {
@@ -66,7 +64,6 @@ export const PublicSupporterForm: React.FC<PublicSupporterFormProps> = ({
       woredaId: selectedWoreda?.id || 'wor-04',
       woredaName: selectedWoreda?.name || 'ወረዳ 04',
       source: 'በራስ ማመልከቻ (Self-Service)',
-      digitalSignature: digitalSignature.trim() || fullName.trim(),
       submittedAt: new Date().toISOString().split('T')[0],
       status: 'በማጣራት ላይ',
     };
@@ -124,7 +121,6 @@ export const PublicSupporterForm: React.FC<PublicSupporterFormProps> = ({
                 onClick={() => {
                   setFullName('');
                   setPhone('');
-                  setDigitalSignature('');
                   setSubmitted(false);
                 }}
                 className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50"
@@ -153,7 +149,7 @@ export const PublicSupporterForm: React.FC<PublicSupporterFormProps> = ({
                 የብልፅግና ፓርቲ ደጋፊ አባልነት ማመልከቻ
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                እባክዎ መረጃዎን በትክክል ሞልተው በዲጂታል ፊርማዎ ያረጋግጡ። ማመልከቻዎ በቀጥታ ለመረጡት ወረዳ ይደርሳል።
+                እባክዎ መረጃዎን በትክክል ሞልተው ይላኩ። ማመልከቻዎ በቀጥታ ለመረጡት ወረዳ ይደርሳል።
               </p>
             </div>
 
@@ -255,23 +251,6 @@ export const PublicSupporterForm: React.FC<PublicSupporterFormProps> = ({
                   value={educationLevel}
                   onChange={(e) => setEducationLevel(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                የአመልካች ዲጂታል ፊርማ *
-              </label>
-              <div className="relative">
-                <PenTool className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  required
-                  value={digitalSignature}
-                  onChange={(e) => setDigitalSignature(e.target.value)}
-                  placeholder="ሙሉ ስምዎን በመጻፍ ማመልከቻዎን ይፈርሙ"
-                  className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:border-[#22177a]"
                 />
               </div>
             </div>

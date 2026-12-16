@@ -49,7 +49,6 @@ export interface SupporterApplication {
   woredaId: string;
   woredaName: string;
   source: 'በራስ ማመልከቻ (Self-Service)' | 'በወረዳ ማስገቢያ';
-  digitalSignature: string;
   submittedAt: string;
   status: 'በማጣራት ላይ' | 'ጸድቆ ነባር አባል ሆኗል' | 'ውድቅ የተደረገ';
 }

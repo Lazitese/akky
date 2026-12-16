@@ -15,7 +15,6 @@ import {
   UserPlus,
   Mic,
   Video,
-  PenTool,
   AlertTriangle,
   Eye,
   Building2,
@@ -177,7 +176,6 @@ export const LeaderPortal: React.FC<LeaderPortalProps> = ({
   const [selectedIssues, setSelectedIssues] = useState<string[]>(['የገበያ ማረጋጊያ አቅርቦት']);
   const [hasAudio, setHasAudio] = useState(true);
   const [hasVideo, setHasVideo] = useState(false);
-  const [signature, setSignature] = useState(currentUnit.leaderName);
 
   // ---- GPS Venue Registration Form State ----
   const [venueName, setVenueName] = useState(unitVenue?.venueName || '');
@@ -218,7 +216,6 @@ export const LeaderPortal: React.FC<LeaderPortalProps> = ({
     setVerifiedAttendanceIds([]);
     setLivePhotoCaptured(false);
     setMinutesSummary('');
-    setSignature(nextUnit.leaderName);
     setActiveTab('HOME');
   };
 
@@ -229,7 +226,6 @@ export const LeaderPortal: React.FC<LeaderPortalProps> = ({
     setVerifiedAttendanceIds([]);
     setLivePhotoCaptured(false);
     setMinutesSummary('');
-    setSignature(currentUnit.leaderName);
     setActiveTab('WIZARD');
   };
 
@@ -430,7 +426,6 @@ export const LeaderPortal: React.FC<LeaderPortalProps> = ({
       photoTimestamp: fallbackTimestamp,
       hasAudioMinutes: hasAudio,
       hasVideoClip: hasVideo,
-      digitalSignature: `${(signature || currentUnit.leaderName).trim()} (Verified)`,
       minutesSummary:
         minutesSummary.trim() ||
         'በወቅቱ የውይይት አጀንዳ ላይ አባላቱ በስፋት ተወያይተው የጋራ ስምምነት ላይ ደርሰዋል።',
@@ -1177,16 +1172,6 @@ export const LeaderPortal: React.FC<LeaderPortalProps> = ({
                     >
                       <Video className="w-3.5 h-3.5" /> አጭር ቪዲዮ {hasVideo ? '✓' : ''}
                     </button>
-                  </div>
-                  <div className="relative">
-                    <PenTool className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={signature}
-                      onChange={(e) => setSignature(e.target.value)}
-                      placeholder="የአስተባባሪ ዲጂታል ፊርማ"
-                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
-                    />
                   </div>
                 </div>
 

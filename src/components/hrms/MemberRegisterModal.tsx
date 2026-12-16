@@ -94,7 +94,6 @@ export const MemberRegisterModal: React.FC<MemberRegisterModalProps> = ({
         woredaId,
         woredaName,
         source: 'በወረዳ ማስገቢያ',
-        digitalSignature: `${fullName.trim()} (በ${woredaName} የገባ)`,
         submittedAt: today,
         status: 'በማጣራት ላይ',
       };

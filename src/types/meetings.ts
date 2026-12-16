@@ -103,7 +103,6 @@ export interface MeetingRecord {
   photoTimestamp: string;
   hasAudioMinutes: boolean;
   hasVideoClip: boolean;
-  digitalSignature: string;
 
   // Content & Approval Chain
   minutesSummary: string;
