@@ -91,7 +91,7 @@ import { INITIAL_PUBLIC_OPINIONS, INITIAL_COMPETITIONS } from './data/mockPublic
 
 // Module 8: Complaints, Anonymous Tips & Appointment Booking
 import { ServiceComplaintsDashboard } from './components/complaints/ServiceComplaintsDashboard';
-import { PublicServicePortal } from './components/complaints/PublicServicePortal';
+import { PublicServiceMode, PublicServicePortal } from './components/complaints/PublicServicePortal';
 import {
   AppointmentRequest,
   AppointmentStatus,
@@ -135,7 +135,7 @@ export const App: React.FC = () => {
   const [isPortalsHubOpen, setIsPortalsHubOpen] = useState<boolean>(true);
   const [isPublicOpinionPortalOpen, setIsPublicOpinionPortalOpen] = useState<boolean>(false);
   const [activePublicQuizId, setActivePublicQuizId] = useState<string | null>(null);
-  const [isServicePortalOpen, setIsServicePortalOpen] = useState<boolean>(false);
+  const [servicePortalMode, setServicePortalMode] = useState<PublicServiceMode | null>(null);
   const [isLeaderPortalOpen, setIsLeaderPortalOpen] = useState<boolean>(false);
   const [leaderPortalUnitId, setLeaderPortalUnitId] = useState<string>('unit-fam-04-01');
 
@@ -607,16 +607,16 @@ export const App: React.FC = () => {
           setIsLeaderPortalOpen(false);
           setIsPublicSupporterFormOpen(false);
           setIsPublicOpinionPortalOpen(false);
-          setIsServicePortalOpen(false);
+          setServicePortalMode(null);
           setActivePublicQuizId(competitions[0]?.id || 'cmp-1');
         }}
-        onEnterServicePortal={() => {
+        onEnterServicePortal={(mode) => {
           setIsPortalsHubOpen(false);
           setIsLeaderPortalOpen(false);
           setIsPublicSupporterFormOpen(false);
           setIsPublicOpinionPortalOpen(false);
           setActivePublicQuizId(null);
-          setIsServicePortalOpen(true);
+          setServicePortalMode(mode);
         }}
         onBack={() => setIsPortalsHubOpen(false)}
       />
@@ -696,17 +696,19 @@ export const App: React.FC = () => {
     );
   };
 
-  // Standalone Public Service Portal (Complaints, Anonymous Tips & Appointments)
-  if (isServicePortalOpen) {
+  // Standalone Public Service Pages (Complaint / Anonymous Tip / Appointment / Status Track)
+  if (servicePortalMode) {
     return (
       <PublicServicePortal
+        mode={servicePortalMode}
         woredas={woredas}
         tickets={serviceTickets}
         appointments={appointments}
         onSubmitTicket={handleSubmitServiceTicket}
         onSubmitAppointment={handleSubmitAppointment}
+        onSwitchMode={(nextMode) => setServicePortalMode(nextMode)}
         onExit={() => {
-          setIsServicePortalOpen(false);
+          setServicePortalMode(null);
           setIsPortalsHubOpen(true);
         }}
       />
@@ -1006,7 +1008,7 @@ export const App: React.FC = () => {
               appointments={appointments}
               onUpdateTicket={handleUpdateServiceTicket}
               onUpdateAppointment={handleUpdateAppointment}
-              onOpenPublicPortal={() => setIsServicePortalOpen(true)}
+              onOpenPublicPortal={(mode) => setServicePortalMode(mode)}
             />
           )}
         </main>

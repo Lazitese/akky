@@ -22,6 +22,7 @@ import {
 } from '../../types/complaints';
 import { PageHero } from '../ui/PageHero';
 import { StatCard } from '../ui/StatCard';
+import { PublicServiceMode } from './PublicServicePortal';
 
 interface ServiceComplaintsDashboardProps {
   currentUser: User;
@@ -34,7 +35,7 @@ interface ServiceComplaintsDashboardProps {
     officeNote: string,
     newDate?: string
   ) => void;
-  onOpenPublicPortal: () => void;
+  onOpenPublicPortal: (mode: PublicServiceMode) => void;
 }
 
 export const ServiceComplaintsDashboard: React.FC<ServiceComplaintsDashboardProps> = ({
@@ -63,10 +64,17 @@ export const ServiceComplaintsDashboard: React.FC<ServiceComplaintsDashboardProp
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [copied, setCopied] = useState(false);
 
+  const currentPublicMode: PublicServiceMode =
+    activeTab === 'COMPLAINTS'
+      ? 'COMPLAINT'
+      : activeTab === 'TIPS'
+      ? 'TIP'
+      : 'APPOINTMENT';
+
   const publicUrl =
     typeof window !== 'undefined'
-      ? `${window.location.origin}/?portal=service-desk`
-      : 'https://akaki-kality-pp.et/?portal=service-desk';
+      ? `${window.location.origin}/?portal=${currentPublicMode.toLowerCase()}`
+      : `https://akaki-kality-pp.et/?portal=${currentPublicMode.toLowerCase()}`;
 
   useEffect(() => {
     if (isQrOpen) {
@@ -115,7 +123,7 @@ export const ServiceComplaintsDashboard: React.FC<ServiceComplaintsDashboardProp
             </button>
             <button
               type="button"
-              onClick={onOpenPublicPortal}
+              onClick={() => onOpenPublicPortal(currentPublicMode)}
               className="px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#22177a] text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -505,7 +513,7 @@ export const ServiceComplaintsDashboard: React.FC<ServiceComplaintsDashboardProp
                 type="button"
                 onClick={() => {
                   setIsQrOpen(false);
-                  onOpenPublicPortal();
+                  onOpenPublicPortal(currentPublicMode);
                 }}
                 className="w-full py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#22177a] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
               >

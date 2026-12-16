@@ -9,11 +9,15 @@ import {
   MessageCircle,
   Trophy,
   MessageSquareWarning,
+  ShieldAlert,
+  CalendarCheck,
+  Search,
   ArrowRight,
   ArrowLeft,
 } from 'lucide-react';
 import { User, PRESET_USERS } from '../types/auth';
 import { ActiveModuleType } from './Sidebar';
+import { PublicServiceMode } from './complaints/PublicServicePortal';
 
 interface PortalsHubProps {
   onEnterAdminPortal: (user: User, module?: ActiveModuleType) => void;
@@ -21,7 +25,7 @@ interface PortalsHubProps {
   onEnterPublicForm: () => void;
   onEnterPublicOpinion: () => void;
   onEnterPublicQuiz: () => void;
-  onEnterServicePortal: () => void;
+  onEnterServicePortal: (mode: PublicServiceMode) => void;
   onBack?: () => void;
 }
 
@@ -135,13 +139,40 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
       onClick: onEnterPublicQuiz,
     },
     {
-      id: 'public-service',
+      id: 'public-complaint',
       roleTag: 'ለህዝብ ክፍት',
-      title: 'ቅሬታ፣ ሚስጥራዊ ጥቆማ እና ቀጠሮ ማስያዣ',
-      subtitle: 'ቅሬታ ማቅረቢያ፣ ማንነት ሳይገለጽ (Anonymous) ጥቆማ መላኪያ እና የቅ/ጽ/ቤት ኃላፊ ቀጠሮ ማስያዣ',
-      userLabel: 'Service & Complaints Desk',
+      title: 'ቅሬታ አቅርብ',
+      subtitle: 'የህዝብና የአባላት ቅሬታ ማቅረቢያ ገጽ (በመከታተያ ኮድ ምላሽ የሚገኝበት)',
+      userLabel: 'Complaint Form',
       icon: MessageSquareWarning,
-      onClick: onEnterServicePortal,
+      onClick: () => onEnterServicePortal('COMPLAINT'),
+    },
+    {
+      id: 'public-tip',
+      roleTag: 'ለህዝብ ክፍት (ሚስጥራዊ)',
+      title: 'ጥቆማ ላክ (Anonymous)',
+      subtitle: 'ማንነት ሳይገለጽ በሚስጥር ጥቆማ ለአመራሩ የሚላክበት ገጽ',
+      userLabel: 'Anonymous Tip Form',
+      icon: ShieldAlert,
+      onClick: () => onEnterServicePortal('TIP'),
+    },
+    {
+      id: 'public-appointment',
+      roleTag: 'ለህዝብ ክፍት',
+      title: 'ቀጠሮ አስይዝ',
+      subtitle: 'የክፍለ ከተማ ወይም የወረዳ ቅ/ጽ/ቤት ኃላፊን ለማግኘት ቀጠሮ ማስያዣ ገጽ',
+      userLabel: 'Appointment Booking',
+      icon: CalendarCheck,
+      onClick: () => onEnterServicePortal('APPOINTMENT'),
+    },
+    {
+      id: 'public-track',
+      roleTag: 'ለህዝብ ክፍት',
+      title: 'ሁኔታ ተከታተል',
+      subtitle: 'የቅሬታ፣ የሚስጥራዊ ጥቆማ ወይም የቀጠሮ ሁኔታና ምላሽ በኮድ መከታተያ ገጽ',
+      userLabel: 'Status Tracker',
+      icon: Search,
+      onClick: () => onEnterServicePortal('TRACK'),
     },
   ];
 

@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
 import {
   ArrowLeft,
-  MessageSquareWarning,
-  ShieldAlert,
   CalendarCheck,
-  Search,
   Send,
   CheckCircle2,
   EyeOff,
@@ -13,26 +10,52 @@ import { Woreda } from '../../types/dms';
 import { AppointmentRequest, ServiceTicket } from '../../types/complaints';
 import { APPOINTMENT_TIME_SLOTS } from '../../data/mockComplaints';
 
+export type PublicServiceMode = 'COMPLAINT' | 'TIP' | 'APPOINTMENT' | 'TRACK';
+
 interface PublicServicePortalProps {
+  mode: PublicServiceMode;
   woredas: Woreda[];
   tickets: ServiceTicket[];
   appointments: AppointmentRequest[];
   onSubmitTicket: (ticket: ServiceTicket) => void;
   onSubmitAppointment: (apt: AppointmentRequest) => void;
+  onSwitchMode: (mode: PublicServiceMode) => void;
   onExit: () => void;
 }
 
+const MODE_META: Record<PublicServiceMode, { badge: string; title: string; subtitle: string }> = {
+  COMPLAINT: {
+    badge: 'የቅሬታ ማቅረቢያ ገጽ',
+    title: 'የቅሬታ ማቅረቢያ ቅጽ',
+    subtitle: 'ቅሬታዎን በግልጽ ያቅርቡ፤ በመከታተያ ኮድዎ ምላሹን ማየት ይችላሉ።',
+  },
+  TIP: {
+    badge: 'የሚስጥራዊ ጥቆማ ገጽ (Anonymous)',
+    title: 'የጥቆማ ማቅረቢያ ቅጽ',
+    subtitle: 'ማንነትዎ ሳይገለጽ (በሚስጥር) ጥቆማዎን በቀጥታ ለአመራሩ ማድረስ ይችላሉ።',
+  },
+  APPOINTMENT: {
+    badge: 'የቀጠሮ ማስያዣ ገጽ',
+    title: 'የቅ/ጽ/ቤት ኃላፊ ቀጠሮ ማስያዣ ቅጽ',
+    subtitle: 'የቅ/ጽ/ቤት ኃላፊውን ለማግኘት ቀንና ሰዓት ይምረጡ፤ ሲጸድቅ በኮድዎ ማረጋገጥ ይችላሉ።',
+  },
+  TRACK: {
+    badge: 'የጉዳይ ሁኔታ መከታተያ ገጽ',
+    title: 'የቅሬታ፣ ጥቆማ ወይም ቀጠሮ ሁኔታ መከታተያ',
+    subtitle: 'የተሰጠዎትን የመከታተያ ኮድ በማስገባት የጉዳይዎን ወቅታዊ ሁኔታና ምላሽ ይመልከቱ።',
+  },
+};
+
 export const PublicServicePortal: React.FC<PublicServicePortalProps> = ({
+  mode,
   woredas,
   tickets,
   appointments,
   onSubmitTicket,
   onSubmitAppointment,
+  onSwitchMode,
   onExit,
 }) => {
-  const [tab, setTab] = useState<'COMPLAINT' | 'TIP' | 'APPOINTMENT' | 'TRACK'>('COMPLAINT');
-
-  // Shared ticket form state
   const [isAnonymous, setIsAnonymous] = useState(true);
   const [submitterName, setSubmitterName] = useState('');
   const [phone, setPhone] = useState('');
@@ -41,7 +64,6 @@ export const PublicServicePortal: React.FC<PublicServicePortalProps> = ({
   const [details, setDetails] = useState('');
   const [createdCode, setCreatedCode] = useState<string | null>(null);
 
-  // Appointment form state
   const [aptName, setAptName] = useState('');
   const [aptPhone, setAptPhone] = useState('');
   const [aptWoredaId, setAptWoredaId] = useState(woredas[0]?.id || 'wor-01');
@@ -52,8 +74,9 @@ export const PublicServicePortal: React.FC<PublicServicePortalProps> = ({
   const [timeSlot, setTimeSlot] = useState(APPOINTMENT_TIME_SLOTS[0]);
   const [reason, setReason] = useState('');
 
-  // Tracking lookup
   const [trackCode, setTrackCode] = useState('');
+
+  const meta = MODE_META[mode];
 
   const handleTicketSubmit = (e: React.FormEvent, type: 'ቅሬታ' | 'ጥቆማ') => {
     e.preventDefault();
@@ -122,7 +145,7 @@ export const PublicServicePortal: React.FC<PublicServicePortalProps> = ({
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
-        <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <img
               src="/prosperity-logo.png"
@@ -130,9 +153,7 @@ export const PublicServicePortal: React.FC<PublicServicePortalProps> = ({
               className="w-9 h-9 object-contain rounded-full border border-slate-200 bg-white shrink-0"
             />
             <div className="min-w-0">
-              <div className="text-[10px] font-semibold text-[#22177a]">
-                ቅሬታ፣ ሚስጥራዊ ጥቆማ እና ቀጠሮ ማስያዣ
-              </div>
+              <div className="text-[10px] font-semibold text-[#22177a]">{meta.badge}</div>
               <h1 className="text-xs sm:text-sm font-semibold text-slate-900 truncate">
                 የአቃቂ ቃሊቲ ክፍለ ከተማ ብልፅግና ፓርቲ ቅርንጫፍ ጽሕፈት ቤት
               </h1>
@@ -149,38 +170,8 @@ export const PublicServicePortal: React.FC<PublicServicePortalProps> = ({
         </div>
       </header>
 
-      <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-6 space-y-5">
-        <div className="flex flex-wrap gap-2">
-          {[
-            { id: 'COMPLAINT', label: 'ቅሬታ አቅርብ', icon: MessageSquareWarning },
-            { id: 'TIP', label: 'ጥቆማ ላክ (ሚስጥራዊ)', icon: ShieldAlert },
-            { id: 'APPOINTMENT', label: 'ቀጠሮ አስይዝ', icon: CalendarCheck },
-            { id: 'TRACK', label: 'ሁኔታ ተከታተል', icon: Search },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setTab(item.id as typeof tab);
-                  setCreatedCode(null);
-                }}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 border ${
-                  tab === item.id
-                    ? 'bg-[#22177a] text-white border-[#22177a]'
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Success Confirmation Card */}
-        {createdCode && tab !== 'TRACK' ? (
+      <main className="flex-1 max-w-2xl w-full mx-auto px-4 py-8">
+        {createdCode && mode !== 'TRACK' ? (
           <div className="rounded-xl bg-white border border-slate-200 p-8 text-center space-y-3">
             <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
             <h2 className="text-base font-semibold text-slate-900">
@@ -205,7 +196,7 @@ export const PublicServicePortal: React.FC<PublicServicePortalProps> = ({
                 onClick={() => {
                   setTrackCode(createdCode);
                   setCreatedCode(null);
-                  setTab('TRACK');
+                  onSwitchMode('TRACK');
                 }}
                 className="px-4 py-2 rounded-lg bg-[#22177a] text-white text-xs font-semibold"
               >
@@ -215,24 +206,17 @@ export const PublicServicePortal: React.FC<PublicServicePortalProps> = ({
           </div>
         ) : (
           <>
-            {/* COMPLAINT OR ANONYMOUS TIP FORM */}
-            {(tab === 'COMPLAINT' || tab === 'TIP') && (
+            {(mode === 'COMPLAINT' || mode === 'TIP') && (
               <form
-                onSubmit={(e) => handleTicketSubmit(e, tab === 'COMPLAINT' ? 'ቅሬታ' : 'ጥቆማ')}
+                onSubmit={(e) => handleTicketSubmit(e, mode === 'COMPLAINT' ? 'ቅሬታ' : 'ጥቆማ')}
                 className="rounded-xl bg-white border border-slate-200 p-6 space-y-4"
               >
                 <div>
-                  <h2 className="text-sm font-semibold text-slate-900">
-                    {tab === 'COMPLAINT' ? 'የቅሬታ ማቅረቢያ ቅጽ' : 'የጥቆማ ማቅረቢያ ቅጽ (Anonymous)'}
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    {tab === 'COMPLAINT'
-                      ? 'ቅሬታዎን በግልጽ ያቅርቡ፤ በመከታተያ ኮድዎ ምላሹን ማየት ይችላሉ።'
-                      : 'ማንነትዎ ሳይገለጽ (በሚስጥር) ጥቆማዎን በቀጥታ ለአመራሩ ማድረስ ይችላሉ።'}
-                  </p>
+                  <h2 className="text-base font-semibold text-slate-900">{meta.title}</h2>
+                  <p className="text-xs text-slate-500 mt-0.5">{meta.subtitle}</p>
                 </div>
 
-                {tab === 'TIP' && (
+                {mode === 'TIP' && (
                   <label className="flex items-center gap-2.5 p-3 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer">
                     <input
                       type="checkbox"
@@ -247,15 +231,15 @@ export const PublicServicePortal: React.FC<PublicServicePortalProps> = ({
                   </label>
                 )}
 
-                {(tab === 'COMPLAINT' || !isAnonymous) && (
+                {(mode === 'COMPLAINT' || !isAnonymous) && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-medium text-slate-700 mb-1">
-                        ሙሉ ስም {tab === 'COMPLAINT' ? '*' : ''}
+                        ሙሉ ስም {mode === 'COMPLAINT' ? '*' : ''}
                       </label>
                       <input
                         type="text"
-                        required={tab === 'COMPLAINT'}
+                        required={mode === 'COMPLAINT'}
                         value={submitterName}
                         onChange={(e) => setSubmitterName(e.target.value)}
                         placeholder="ሙሉ ስምዎን ያስገቡ"
@@ -264,11 +248,11 @@ export const PublicServicePortal: React.FC<PublicServicePortalProps> = ({
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-slate-700 mb-1">
-                        ስልክ ቁጥር {tab === 'COMPLAINT' ? '*' : '(አማራጭ)'}
+                        ስልክ ቁጥር {mode === 'COMPLAINT' ? '*' : '(አማራጭ)'}
                       </label>
                       <input
                         type="text"
-                        required={tab === 'COMPLAINT'}
+                        required={mode === 'COMPLAINT'}
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="09..."
@@ -330,25 +314,20 @@ export const PublicServicePortal: React.FC<PublicServicePortalProps> = ({
                     className="px-5 py-2.5 rounded-lg bg-[#22177a] hover:bg-[#1a1163] text-white text-xs font-semibold inline-flex items-center gap-1.5"
                   >
                     <Send className="w-3.5 h-3.5 text-amber-400" />
-                    <span>{tab === 'COMPLAINT' ? 'ቅሬታውን ላክ' : 'ጥቆማውን ላክ'}</span>
+                    <span>{mode === 'COMPLAINT' ? 'ቅሬታውን ላክ' : 'ጥቆማውን ላክ'}</span>
                   </button>
                 </div>
               </form>
             )}
 
-            {/* APPOINTMENT BOOKING FORM */}
-            {tab === 'APPOINTMENT' && (
+            {mode === 'APPOINTMENT' && (
               <form
                 onSubmit={handleAptSubmit}
                 className="rounded-xl bg-white border border-slate-200 p-6 space-y-4"
               >
                 <div>
-                  <h2 className="text-sm font-semibold text-slate-900">
-                    የቅ/ጽ/ቤት ኃላፊ ቀጠሮ ማስያዣ ቅጽ
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    የቅ/ጽ/ቤት ኃላፊውን ለማግኘት ቀንና ሰዓት ይምረጡ፤ ሲጸድቅ በኮድዎ ማረጋገጥ ይችላሉ።
-                  </p>
+                  <h2 className="text-base font-semibold text-slate-900">{meta.title}</h2>
+                  <p className="text-xs text-slate-500 mt-0.5">{meta.subtitle}</p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -473,18 +452,18 @@ export const PublicServicePortal: React.FC<PublicServicePortalProps> = ({
               </form>
             )}
 
-            {/* TRACK STATUS */}
-            {tab === 'TRACK' && (
+            {mode === 'TRACK' && (
               <div className="rounded-xl bg-white border border-slate-200 p-6 space-y-4">
-                <h2 className="text-sm font-semibold text-slate-900">
-                  የቅሬታ፣ ጥቆማ ወይም ቀጠሮ ሁኔታ በኮድ ይከታተሉ
-                </h2>
+                <div>
+                  <h2 className="text-base font-semibold text-slate-900">{meta.title}</h2>
+                  <p className="text-xs text-slate-500 mt-0.5">{meta.subtitle}</p>
+                </div>
                 <input
                   type="text"
                   value={trackCode}
                   onChange={(e) => setTrackCode(e.target.value)}
                   placeholder="ለምሳሌ፦ CMP-3011፣ TIP-5022 ወይም APT-7012"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono"
+                  className="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-xs font-mono"
                 />
 
                 {matchedTicket && (
