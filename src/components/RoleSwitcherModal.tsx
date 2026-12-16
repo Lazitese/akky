@@ -18,59 +18,61 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-      <div className="bg-white border-2 border-black max-w-sm w-full shadow-2xl p-4 space-y-3">
-        <div className="flex items-center justify-between border-b-2 border-black pb-2">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-black">
-            <UserCheck className="w-4 h-4" />
+    <div className="fixed inset-0 bg-slate-950/50 z-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-xl border border-slate-200 max-w-md w-full shadow-lg overflow-hidden animate-fadeIn">
+        <div className="px-5 py-4 bg-[#22177a] text-white flex items-center justify-between">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <UserCheck className="w-4 h-4 text-amber-300" />
             <span>የተጠቃሚ ሚና ቀይር</span>
           </div>
           <button
             onClick={onClose}
-            className="p-1 border border-black hover:bg-neutral-200"
+            className="p-1.5 rounded-lg hover:bg-white/10 text-white transition-colors"
             aria-label="ዝጋ"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <p className="text-xs text-neutral-600">
-          የተለያዩ የመዋቅር እርከኖችን (ክፍለ ከተማ፣ ዘርፎች፣ ወረዳዎች) አሰራር ለመመልከት ሚና ይምረጡ፦
-        </p>
+        <div className="p-5 space-y-3">
+          <p className="text-xs text-slate-500">
+            የተለያዩ የመዋቅር እርከኖችን ለመመልከት ሚና ይምረጡ
+          </p>
 
-        <div className="space-y-1.5">
-          {PRESET_USERS.map((u) => {
-            const isSelected = u.id === currentUser.id;
-            return (
-              <button
-                key={u.id}
-                onClick={() => {
-                  onSelectUser(u);
-                  onClose();
-                }}
-                className={`w-full p-2.5 text-left border text-xs flex items-center justify-between transition-colors ${
-                  isSelected
-                    ? 'border-2 border-black bg-neutral-100 font-bold'
-                    : 'border-neutral-300 hover:border-black hover:bg-neutral-50'
-                }`}
-              >
-                <div>
-                  <div className="text-black">{u.roleTitleAmharic}</div>
-                  <div className="text-[10px] text-neutral-500">{u.name}</div>
-                </div>
-                {isSelected && <CheckCircle2 className="w-4 h-4 text-black" />}
-              </button>
-            );
-          })}
-        </div>
+          <div className="space-y-1.5">
+            {PRESET_USERS.map((u) => {
+              const isSelected = u.id === currentUser.id;
+              return (
+                <button
+                  key={u.id}
+                  onClick={() => {
+                    onSelectUser(u);
+                    onClose();
+                  }}
+                  className={`w-full px-3.5 py-2.5 rounded-lg text-left border text-xs flex items-center justify-between transition-colors ${
+                    isSelected
+                      ? 'border-[#22177a] bg-slate-50 font-semibold text-slate-900'
+                      : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="text-slate-900 truncate">{u.roleTitleAmharic}</div>
+                    <div className="text-[11px] text-slate-500 font-normal">{u.name}</div>
+                  </div>
+                  {isSelected && <CheckCircle2 className="w-4 h-4 text-[#22177a] shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
 
-        <div className="pt-2 border-t border-neutral-300 flex justify-end">
-          <button
-            onClick={onClose}
-            className="px-3 py-1 border border-black text-xs font-bold hover:bg-neutral-100"
-          >
-            ዝጋ
-          </button>
+          <div className="pt-3 border-t border-slate-100 flex justify-end">
+            <button
+              onClick={onClose}
+              className="px-4 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+            >
+              ዝጋ
+            </button>
+          </div>
         </div>
       </div>
     </div>

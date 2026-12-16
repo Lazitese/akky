@@ -3,13 +3,13 @@
 import React, { useState } from 'react';
 import { Sidebar, ActiveModuleType } from './components/Sidebar';
 import { Header } from './components/Header';
-import { MobileBottomNav } from './components/MobileBottomNav';
 import { UploadModal } from './components/UploadModal';
 import { QRCodeModal } from './components/QRCodeModal';
 import { QRVerifierModal } from './components/QRVerifierModal';
 import { FeedbackModal } from './components/FeedbackModal';
 import { LoginScreen } from './components/LoginScreen';
 import { RoleSwitcherModal } from './components/RoleSwitcherModal';
+import { PortalsHub } from './components/PortalsHub';
 
 // Dedicated Dashboards for DMS
 import { SubcitySuperAdminDashboard } from './components/dashboards/SubcitySuperAdminDashboard';
@@ -40,6 +40,49 @@ import { ELibraryUploadModal } from './components/elibrary/ELibraryUploadModal';
 import { LibraryItem } from './types/elibrary';
 import { INITIAL_LIBRARY_ITEMS } from './data/mockELibrary';
 
+// Module 3: Meeting & Conference Management (የስብሰባ አስተዳደር)
+import { MeetingsDashboard } from './components/meetings/MeetingsDashboard';
+import { LeaderPortal } from './components/meetings/LeaderPortal';
+import { VenueRegistrationModal } from './components/meetings/VenueRegistrationModal';
+import { MeetingSubmitModal } from './components/meetings/MeetingSubmitModal';
+import { MeetingDetailModal } from './components/meetings/MeetingDetailModal';
+import { AgendaBroadcastModal } from './components/meetings/AgendaBroadcastModal';
+import {
+  LeaderUnitProfile,
+  MeetingAgenda,
+  MeetingMember,
+  MeetingRecord,
+  MeetingStatus,
+  MeetingType,
+  RegisteredVenue,
+} from './types/meetings';
+import {
+  INITIAL_AGENDAS,
+  INITIAL_LEADER_UNITS,
+  INITIAL_MEETINGS,
+  INITIAL_VENUES,
+} from './data/mockMeetings';
+
+// Module 3: Cadre & Membership Database + Task Assignment (HRMS)
+import { HrmsDashboard } from './components/hrms/HrmsDashboard';
+import { PublicSupporterForm } from './components/hrms/PublicSupporterForm';
+import { MemberRegisterModal } from './components/hrms/MemberRegisterModal';
+import { CadreNominationModal } from './components/hrms/CadreNominationModal';
+import { TaskAssignModal } from './components/hrms/TaskAssignModal';
+import { TaskDetailModal } from './components/hrms/TaskDetailModal';
+import {
+  MemberProfile,
+  MemberTier,
+  SupporterApplication,
+  TaskAssignment,
+  VerificationMethod,
+} from './types/hrms';
+import {
+  INITIAL_HRMS_MEMBERS,
+  INITIAL_SUPPORTER_APPS,
+  INITIAL_TASKS,
+} from './data/mockHrms';
+
 import { DocumentItem, FeedbackEntry, LevelType, Sector, Woreda } from './types/dms';
 import { User, PRESET_USERS } from './types/auth';
 import { INITIAL_DOCUMENTS, SECTORS as INITIAL_SECTORS, WOREDAS as INITIAL_WOREDAS } from './data/mockData';
@@ -59,6 +102,18 @@ export const App: React.FC = () => {
   const [trends, setTrends] = useState<TrendItem[]>(INITIAL_TRENDS);
   const [ideas, setIdeas] = useState<IdeaItem[]>(INITIAL_IDEAS);
   const [libraryItems, setLibraryItems] = useState<LibraryItem[]>(INITIAL_LIBRARY_ITEMS);
+  const [meetings, setMeetings] = useState<MeetingRecord[]>(INITIAL_MEETINGS);
+  const [venues, setVenues] = useState<RegisteredVenue[]>(INITIAL_VENUES);
+  const [agendas, setAgendas] = useState<MeetingAgenda[]>(INITIAL_AGENDAS);
+  const [leaderUnits, setLeaderUnits] = useState<LeaderUnitProfile[]>(INITIAL_LEADER_UNITS);
+  const [hrmsMembers, setHrmsMembers] = useState<MemberProfile[]>(INITIAL_HRMS_MEMBERS);
+  const [supporterApps, setSupporterApps] = useState<SupporterApplication[]>(INITIAL_SUPPORTER_APPS);
+  const [tasks, setTasks] = useState<TaskAssignment[]>(INITIAL_TASKS);
+
+  // Standalone Portals Hub & Family/Hibret Leader Portal State
+  const [isPortalsHubOpen, setIsPortalsHubOpen] = useState<boolean>(false);
+  const [isLeaderPortalOpen, setIsLeaderPortalOpen] = useState<boolean>(false);
+  const [leaderPortalUnitId, setLeaderPortalUnitId] = useState<string>('unit-fam-04-01');
 
   // UI Navigation State
   const [activeTab, setActiveTab] = useState<string>('overview');
@@ -106,9 +161,35 @@ export const App: React.FC = () => {
   const [selectedLibraryItemForReader, setSelectedLibraryItemForReader] = useState<LibraryItem | null>(null);
   const [selectedLibraryItemForMedia, setSelectedLibraryItemForMedia] = useState<LibraryItem | null>(null);
 
+  // Meeting Management Modals
+  const [isVenueModalOpen, setIsVenueModalOpen] = useState<boolean>(false);
+  const [submitMeetingType, setSubmitMeetingType] = useState<MeetingType | null>(null);
+  const [selectedMeeting, setSelectedMeeting] = useState<MeetingRecord | null>(null);
+  const [agendaBroadcastType, setAgendaBroadcastType] = useState<MeetingType | null>(null);
+
+  // HRMS Modals
+  const [isRegisterMemberOpen, setIsRegisterMemberOpen] = useState<boolean>(false);
+  const [isPublicSupporterFormOpen, setIsPublicSupporterFormOpen] = useState<boolean>(false);
+  const [nominateMember, setNominateMember] = useState<MemberProfile | null>(null);
+  const [isAssignTaskOpen, setIsAssignTaskOpen] = useState<boolean>(false);
+  const [selectedTask, setSelectedTask] = useState<TaskAssignment | null>(null);
+
   // If user is not logged in, show the official government Login Screen
   if (!currentUser) {
-    return <LoginScreen onLogin={(user) => setCurrentUser(user)} />;
+    return (
+      <LoginScreen
+        onLogin={(user) => {
+          setCurrentUser(user);
+          if (user.role === 'FAMILY_LEADER') {
+            setLeaderPortalUnitId('unit-fam-04-01');
+            setIsLeaderPortalOpen(true);
+          } else if (user.role === 'HIBRET_LEADER') {
+            setLeaderPortalUnitId('unit-hib-04-01');
+            setIsLeaderPortalOpen(true);
+          }
+        }}
+      />
+    );
   }
 
   // Derive role scopes and filter documents accordingly
@@ -249,6 +330,296 @@ export const App: React.FC = () => {
     setLibraryItems((prev) => [newItem, ...prev]);
   };
 
+  // Meeting Management Handlers
+  const handleSaveVenue = (venue: RegisteredVenue) => {
+    setVenues((prev) => {
+      const exists = prev.some((v) => v.id === venue.id);
+      if (exists) {
+        return prev.map((v) => (v.id === venue.id ? venue : v));
+      }
+      return [venue, ...prev];
+    });
+  };
+
+  const handleApproveVenue = (venueId: string) => {
+    setVenues((prev) =>
+      prev.map((v) => (v.id === venueId ? { ...v, status: 'የጸደቀ' } : v))
+    );
+  };
+
+  const handleSubmitMeeting = (record: MeetingRecord) => {
+    setMeetings((prev) => [record, ...prev]);
+  };
+
+  const handleUpdateMeetingStatus = (
+    meetingId: string,
+    nextStatus: MeetingStatus,
+    note: string
+  ) => {
+    const levelLabel =
+      currentUser.role === 'HIBRET_LEADER'
+        ? 'ህብረት'
+        : currentUser.role === 'WOREDA_SUPER_ADMIN' ||
+          currentUser.role === 'WOREDA_SECTOR_ADMIN'
+        ? 'ወረዳ'
+        : 'ክፍለ ከተማ';
+
+    const now = new Date();
+    const stamp = `${now.toISOString().split('T')[0]} ${now.toTimeString().slice(0, 5)}`;
+
+    setMeetings((prev) =>
+      prev.map((m) => {
+        if (m.id !== meetingId) return m;
+        return {
+          ...m,
+          status: nextStatus,
+          reviewComment: note || m.reviewComment,
+          approvalTrail: [
+            ...m.approvalTrail,
+            {
+              level: levelLabel,
+              actorName: currentUser.name,
+              action: `ሁኔታ ወደ "${nextStatus}" ተቀየረ${note ? ` — ${note}` : ''}`,
+              timestamp: stamp,
+            },
+          ],
+        };
+      })
+    );
+  };
+
+  const handlePublishAgenda = (agenda: MeetingAgenda) => {
+    setAgendas((prev) => [agenda, ...prev]);
+  };
+
+  const handleAddMemberToUnit = (unitId: string, member: MeetingMember) => {
+    setLeaderUnits((prev) =>
+      prev.map((u) =>
+        u.id === unitId ? { ...u, members: [...u.members, member] } : u
+      )
+    );
+  };
+
+  const handleUpdateMemberPin = (unitId: string, memberId: string, pin: string) => {
+    setLeaderUnits((prev) =>
+      prev.map((u) =>
+        u.id === unitId
+          ? {
+              ...u,
+              members: u.members.map((m) =>
+                m.id === memberId ? { ...m, attendancePin: pin } : m
+              ),
+            }
+          : u
+      )
+    );
+  };
+
+  // HRMS Module 3 Handlers
+  const handleAddSupporterApp = (app: SupporterApplication) => {
+    setSupporterApps((prev) => [app, ...prev]);
+  };
+
+  const handleAddActiveMember = (member: MemberProfile) => {
+    setHrmsMembers((prev) => [member, ...prev]);
+  };
+
+  const handleApproveSupporter = (appId: string) => {
+    const app = supporterApps.find((a) => a.id === appId);
+    if (!app) return;
+    setSupporterApps((prev) =>
+      prev.map((a) => (a.id === appId ? { ...a, status: 'ጸድቆ ነባር አባል ሆኗል' } : a))
+    );
+    const promoted: MemberProfile = {
+      id: `hrms-${Date.now()}`,
+      partyMemberId: `PP-AK-${Math.floor(5000 + Math.random() * 4000)}`,
+      nationalId: app.nationalId,
+      fullName: app.fullName,
+      gender: app.gender,
+      age: app.age,
+      phone: app.phone,
+      educationLevel: app.educationLevel,
+      socialBase: app.socialBase,
+      woredaId: app.woredaId,
+      woredaName: app.woredaName,
+      hibretName: 'ህብረት 01',
+      familyName: 'ብልፅግና ቤተሰብ 01',
+      tier: 'ነባር አባል',
+      joinedDate: new Date().toISOString().split('T')[0],
+      attendanceRate: 100,
+      duesPaidPercent: 100,
+      status: 'ንቁ',
+    };
+    setHrmsMembers((prev) => [promoted, ...prev]);
+  };
+
+  const handleRejectSupporter = (appId: string) => {
+    setSupporterApps((prev) =>
+      prev.map((a) => (a.id === appId ? { ...a, status: 'ውድቅ የተደረገ' } : a))
+    );
+  };
+
+  const handleNominateCadre = (
+    memberId: string,
+    tier: MemberTier,
+    verificationMethod: VerificationMethod,
+    recognitionNote: string
+  ) => {
+    setHrmsMembers((prev) =>
+      prev.map((m) =>
+        m.id === memberId
+          ? {
+              ...m,
+              tier,
+              verificationMethod,
+              verifiedBy: currentUser.name,
+              verifiedAt: new Date().toISOString().split('T')[0],
+              recognitionNote,
+            }
+          : m
+      )
+    );
+  };
+
+  const handleCreateTask = (task: TaskAssignment) => {
+    setTasks((prev) => [task, ...prev]);
+  };
+
+  const handleSubmitTaskGpsReport = (
+    taskId: string,
+    lat: number,
+    lng: number,
+    reportSummary: string
+  ) => {
+    const now = new Date();
+    const stamp = `${now.toISOString().split('T')[0]} ${now.toTimeString().slice(0, 5)}`;
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === taskId
+          ? {
+              ...t,
+              status: 'ሪፖርት ተልኳል',
+              fieldReportSummary: reportSummary,
+              gpsCheckIn: {
+                lat,
+                lng,
+                timestamp: stamp,
+                locationNote: t.targetLocationName,
+              },
+            }
+          : t
+      )
+    );
+  };
+
+  const handleAddTaskFeedback = (taskId: string, feedback: string) => {
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === taskId
+          ? { ...t, status: 'ተጠናቋል', leadershipFeedback: feedback }
+          : t
+      )
+    );
+  };
+
+  const currentUserVenue =
+    currentUser.role === 'FAMILY_LEADER'
+      ? venues.find((v) => v.entityType === 'FAMILY' && v.entityId === currentUser.familyId)
+      : currentUser.role === 'HIBRET_LEADER'
+      ? venues.find((v) => v.entityType === 'HIBRET' && v.entityId === currentUser.hibretId)
+      : undefined;
+
+  // Standalone 1-Page All Portals Hub for Clients
+  if (isPortalsHubOpen) {
+    return (
+      <PortalsHub
+        onEnterAdminPortal={(user, mod) => {
+          setCurrentUser(user);
+          if (mod) setActiveModule(mod);
+          setIsLeaderPortalOpen(false);
+          setIsPublicSupporterFormOpen(false);
+          setIsPortalsHubOpen(false);
+        }}
+        onEnterLeaderPortal={(unitId) => {
+          setLeaderPortalUnitId(unitId);
+          setIsPortalsHubOpen(false);
+          setIsPublicSupporterFormOpen(false);
+          setIsLeaderPortalOpen(true);
+        }}
+        onEnterPublicForm={() => {
+          setIsPortalsHubOpen(false);
+          setIsLeaderPortalOpen(false);
+          setIsPublicSupporterFormOpen(true);
+        }}
+        onBack={() => setIsPortalsHubOpen(false)}
+      />
+    );
+  }
+
+  // Standalone Public Supporter Self-Application Form (አባሉ የሚያመለክትበት)
+  if (isPublicSupporterFormOpen) {
+    return (
+      <PublicSupporterForm
+        woredas={woredas}
+        existingMembers={hrmsMembers}
+        onSubmitApplication={handleAddSupporterApp}
+        onExit={() => {
+          setIsPublicSupporterFormOpen(false);
+          setActiveModule('hrms');
+        }}
+      />
+    );
+  }
+
+  // Standalone Dedicated Portal for Each Family & Hibret Leader
+  if (isLeaderPortalOpen) {
+    return (
+      <>
+        <LeaderPortal
+          units={leaderUnits}
+          initialUnitId={leaderPortalUnitId}
+          venues={venues}
+          meetings={meetings}
+          agendas={agendas}
+          tasks={tasks}
+          onSaveVenue={handleSaveVenue}
+          onSubmitMeeting={handleSubmitMeeting}
+          onAddMemberToUnit={handleAddMemberToUnit}
+          onUpdateMemberPin={handleUpdateMemberPin}
+          onOpenMeetingDetail={(meeting) => setSelectedMeeting(meeting)}
+          onOpenTaskDetail={(task) => setSelectedTask(task)}
+          onExitPortal={() => {
+            setIsLeaderPortalOpen(false);
+            if (currentUser.role === 'FAMILY_LEADER' || currentUser.role === 'HIBRET_LEADER') {
+              setCurrentUser(PRESET_USERS[0]);
+            }
+            setActiveModule('meetings');
+          }}
+        />
+        <MeetingDetailModal
+          isOpen={selectedMeeting !== null}
+          onClose={() => setSelectedMeeting(null)}
+          meeting={selectedMeeting}
+          currentUser={
+            currentUser.role === 'FAMILY_LEADER' || currentUser.role === 'HIBRET_LEADER'
+              ? currentUser
+              : PRESET_USERS[4]
+          }
+          onUpdateStatus={handleUpdateMeetingStatus}
+        />
+        <TaskDetailModal
+          isOpen={selectedTask !== null}
+          onClose={() => setSelectedTask(null)}
+          task={selectedTask}
+          canSubmitReport={true}
+          canGiveFeedback={false}
+          onSubmitGpsReport={handleSubmitTaskGpsReport}
+          onAddFeedback={handleAddTaskFeedback}
+        />
+      </>
+    );
+  }
+
   // Render role-appropriate main overview dashboard
   const renderDashboard = () => {
     if (isSuperAdmin) {
@@ -313,8 +684,8 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-100 text-black flex flex-col md:flex-row font-sans">
-      {/* Desktop & Mobile Drawer Sidebar with Azmamya Huneta Option */}
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col md:flex-row font-sans">
+      {/* Desktop & Mobile Drawer Sidebar */}
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -326,19 +697,22 @@ export const App: React.FC = () => {
         trendCount={trends.length}
         ideaCount={ideas.length}
         libraryCount={libraryItems.length}
+        meetingCount={meetings.length}
+        memberCount={hrmsMembers.length}
         revisionCount={revisionCount}
         activeModule={activeModule}
         onSelectModule={(mod) => setActiveModule(mod)}
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-h-screen pb-16 md:pb-6">
-        {/* Simplified Government Header displaying current module */}
+      <div className="flex-1 flex flex-col min-h-screen pb-8">
+        {/* Unified Quiet Header */}
         <Header
           onOpenSidebar={() => setIsSidebarOpen(true)}
           currentUser={currentUser}
           onOpenSwitchRole={() => setIsRoleSwitcherOpen(true)}
           activeModule={activeModule}
+          onOpenPortalsHub={() => setIsPortalsHubOpen(true)}
         />
 
         {/* Active Page Body - Modern Full-Width SaaS Workspace */}
@@ -358,6 +732,37 @@ export const App: React.FC = () => {
               }}
               onOpenDetail={(trend) => setSelectedTrend(trend)}
               onOpenExecutiveReport={() => setIsExecutiveReportOpen(true)}
+            />
+          )}
+
+          {activeModule === 'meetings' && (
+            <MeetingsDashboard
+              currentUser={currentUser}
+              meetings={meetings}
+              venues={venues}
+              agendas={agendas}
+              onOpenRegisterVenue={() => setIsVenueModalOpen(true)}
+              onOpenSubmitMeeting={(type) => setSubmitMeetingType(type)}
+              onOpenMeetingDetail={(meeting) => setSelectedMeeting(meeting)}
+              onOpenAgendaBroadcast={(type) => setAgendaBroadcastType(type)}
+              onApproveVenue={handleApproveVenue}
+              onOpenLeaderPortal={() => setIsLeaderPortalOpen(true)}
+            />
+          )}
+
+          {activeModule === 'hrms' && (
+            <HrmsDashboard
+              currentUser={currentUser}
+              members={hrmsMembers}
+              supporterApps={supporterApps}
+              tasks={tasks}
+              onOpenRegisterMember={() => setIsRegisterMemberOpen(true)}
+              onOpenPublicSupporterForm={() => setIsPublicSupporterFormOpen(true)}
+              onOpenNominateCadre={(member) => setNominateMember(member)}
+              onApproveSupporter={handleApproveSupporter}
+              onRejectSupporter={handleRejectSupporter}
+              onOpenAssignTask={() => setIsAssignTaskOpen(true)}
+              onOpenTaskDetail={(task) => setSelectedTask(task)}
             />
           )}
 
@@ -381,14 +786,6 @@ export const App: React.FC = () => {
           )}
         </main>
       </div>
-
-      {/* Mobile Bottom Navigation */}
-      <MobileBottomNav
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        onOpenSidebar={() => setIsSidebarOpen(true)}
-        revisionCount={revisionCount}
-      />
 
       {/* Upload Document Modal */}
       <UploadModal
@@ -464,6 +861,15 @@ export const App: React.FC = () => {
         onSelectUser={(u) => {
           setCurrentUser(u);
           setActiveTab('overview');
+          if (u.role === 'FAMILY_LEADER') {
+            setLeaderPortalUnitId('unit-fam-04-01');
+            setIsLeaderPortalOpen(true);
+          } else if (u.role === 'HIBRET_LEADER') {
+            setLeaderPortalUnitId('unit-hib-04-01');
+            setIsLeaderPortalOpen(true);
+          } else {
+            setIsLeaderPortalOpen(false);
+          }
         }}
       />
 
@@ -505,6 +911,81 @@ export const App: React.FC = () => {
         onClose={() => setIsLibraryUploadOpen(false)}
         currentUser={currentUser}
         onAddItem={handleAddLibraryItem}
+      />
+
+      {/* Meeting Management Modals */}
+      <VenueRegistrationModal
+        isOpen={isVenueModalOpen}
+        onClose={() => setIsVenueModalOpen(false)}
+        currentUser={currentUser}
+        existingVenue={currentUserVenue}
+        onSaveVenue={handleSaveVenue}
+      />
+
+      <MeetingSubmitModal
+        isOpen={submitMeetingType !== null}
+        onClose={() => setSubmitMeetingType(null)}
+        currentUser={currentUser}
+        meetingType={submitMeetingType || 'FAMILY_MONTHLY'}
+        registeredVenue={currentUserVenue}
+        activeAgenda={agendas.find(
+          (a) => a.meetingType === (submitMeetingType || 'FAMILY_MONTHLY')
+        )}
+        onOpenRegisterVenue={() => setIsVenueModalOpen(true)}
+        onSubmitMeeting={handleSubmitMeeting}
+      />
+
+      <MeetingDetailModal
+        isOpen={selectedMeeting !== null}
+        onClose={() => setSelectedMeeting(null)}
+        meeting={selectedMeeting}
+        currentUser={currentUser}
+        onUpdateStatus={handleUpdateMeetingStatus}
+      />
+
+      <AgendaBroadcastModal
+        isOpen={agendaBroadcastType !== null}
+        onClose={() => setAgendaBroadcastType(null)}
+        currentUser={currentUser}
+        defaultType={agendaBroadcastType || 'FAMILY_MONTHLY'}
+        onPublishAgenda={handlePublishAgenda}
+      />
+
+      {/* HRMS Module 3 Modals */}
+      <MemberRegisterModal
+        isOpen={isRegisterMemberOpen}
+        onClose={() => setIsRegisterMemberOpen(false)}
+        currentUser={currentUser}
+        woredas={woredas}
+        existingMembers={hrmsMembers}
+        onAddSupporterApp={handleAddSupporterApp}
+        onAddActiveMember={handleAddActiveMember}
+      />
+
+      <CadreNominationModal
+        isOpen={nominateMember !== null}
+        onClose={() => setNominateMember(null)}
+        member={nominateMember}
+        onNominate={handleNominateCadre}
+      />
+
+      <TaskAssignModal
+        isOpen={isAssignTaskOpen}
+        onClose={() => setIsAssignTaskOpen(false)}
+        currentUser={currentUser}
+        members={hrmsMembers}
+        woredas={woredas}
+        onCreateTask={handleCreateTask}
+      />
+
+      <TaskDetailModal
+        isOpen={selectedTask !== null}
+        onClose={() => setSelectedTask(null)}
+        task={selectedTask}
+        canSubmitReport={isWoredaSuper || isWoredaSector}
+        canGiveFeedback={true}
+        onSubmitGpsReport={handleSubmitTaskGpsReport}
+        onAddFeedback={handleAddTaskFeedback}
       />
     </div>
   );

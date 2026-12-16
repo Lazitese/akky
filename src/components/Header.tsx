@@ -1,15 +1,14 @@
 import React from 'react';
-import { Menu, UserCheck } from 'lucide-react';
+import { Menu, LayoutGrid } from 'lucide-react';
 import { User } from '../types/auth';
-
 import { ActiveModuleType } from './Sidebar';
-import { PartyFlameRibbon } from './brand/PartyFlameAccent';
 
 interface HeaderProps {
   onOpenSidebar: () => void;
   currentUser: User;
   onOpenSwitchRole: () => void;
   activeModule: ActiveModuleType;
+  onOpenPortalsHub?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -17,6 +16,7 @@ export const Header: React.FC<HeaderProps> = ({
   currentUser,
   onOpenSwitchRole,
   activeModule,
+  onOpenPortalsHub,
 }) => {
   const getModuleTitle = () => {
     switch (activeModule) {
@@ -28,19 +28,23 @@ export const Header: React.FC<HeaderProps> = ({
         return 'የእውቀትና የሀሳብ ባንክ';
       case 'elibrary':
         return 'ዲጂታል ቤተ-መጽሐፍት';
+      case 'meetings':
+        return 'የስብሰባ እና ኮንፈረንስ አስተዳደር';
+      case 'hrms':
+        return 'የአመራርና አባላት መረጃ ቋት እና ስምሪት';
       default:
         return 'አቃቂ ቃሊቲ ቅርንጫፍ ፅ/ቤት';
     }
   };
 
   return (
-    <header className="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 flex flex-col shadow-xs">
-      <div className="px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
+    <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div className="px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
         {/* Left: Mobile Menu + Active Module Title */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={onOpenSidebar}
-            className="md:hidden p-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 transition-colors"
+            className="md:hidden p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors"
             aria-label="ሜኑ"
           >
             <Menu className="w-4 h-4 text-slate-700" />
@@ -49,37 +53,45 @@ export const Header: React.FC<HeaderProps> = ({
           <img
             src="/prosperity-logo.png"
             alt="ብልፅግና ፓርቲ"
-            className="w-8 h-8 object-contain rounded-full border border-slate-200 md:hidden shadow-xs"
+            className="w-7 h-7 object-contain rounded-full border border-slate-200 md:hidden shrink-0"
           />
 
-          <div>
-            <h1 className="font-bold text-sm tracking-tight text-slate-900">
+          <div className="min-w-0">
+            <h1 className="font-semibold text-sm text-slate-900 truncate">
               {getModuleTitle()}
             </h1>
-            <p className="text-[10px] text-slate-500 font-medium flex items-center gap-1.5">
-              <span>አቃቂ ቃሊቲ ቅርንጫፍ ፅ/ቤት</span>
-              <span className="w-1 h-1 rounded-full bg-slate-300"></span>
-              <span className="text-[#22177a] font-bold">ብልፅግና ፓርቲ</span>
+            <p className="text-[11px] text-slate-500 truncate">
+              አቃቂ ቃሊቲ ቅርንጫፍ ፅ/ቤት · ብልፅግና ፓርቲ
             </p>
           </div>
         </div>
 
-        {/* Right: Modern SaaS User / Role Switcher Pill */}
-        <button
-          onClick={onOpenSwitchRole}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-xs font-semibold transition-all shadow-xs group"
-          title="ተጠቃሚ ለመቀየር ይጫኑ"
-        >
-          <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
-          <span className="text-slate-800 group-hover:text-white">{currentUser.name}</span>
-          <span className="text-slate-500 group-hover:text-white/80 font-normal hidden sm:inline text-[11px]">
-            • {currentUser.roleTitleAmharic}
-          </span>
-        </button>
-      </div>
+        {/* Right: All Portals Hub + User Role Switcher */}
+        <div className="flex items-center gap-2 shrink-0">
+          {onOpenPortalsHub && (
+            <button
+              onClick={onOpenPortalsHub}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#22177a] hover:bg-[#1a1163] text-white text-xs font-medium transition-colors"
+              title="ሁሉንም ፖርታሎች በአንድ ገጽ ይመልከቱ"
+            >
+              <LayoutGrid className="w-3.5 h-3.5 text-amber-300" />
+              <span className="hidden sm:inline">ሁሉም ፖርታሎች</span>
+            </button>
+          )}
 
-      {/* Official Prosperity Party Flame Gradient Ribbon */}
-      <PartyFlameRibbon />
+          <button
+            onClick={onOpenSwitchRole}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 hover:border-slate-300 text-xs font-medium text-slate-800 transition-colors"
+            title="ተጠቃሚ ለመቀየር ይጫኑ"
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+            <span className="truncate max-w-[120px] sm:max-w-none">{currentUser.name}</span>
+            <span className="text-slate-500 hidden lg:inline text-[11px]">
+              · {currentUser.roleTitleAmharic}
+            </span>
+          </button>
+        </div>
+      </div>
     </header>
   );
 };

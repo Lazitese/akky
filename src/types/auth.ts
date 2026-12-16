@@ -2,7 +2,9 @@ export type UserRole =
   | 'SUBCITY_SUPER_ADMIN'   // የክ/ከተማ ዋና አስተዳዳሪ (Super Admin)
   | 'SUBCITY_SECTOR_ADMIN'  // የክ/ከተማ ዘርፍ ኃላፊ (Sector Admin)
   | 'WOREDA_SUPER_ADMIN'    // የወረዳ ዋና አስተዳዳሪ (Woreda Super Admin)
-  | 'WOREDA_SECTOR_ADMIN';  // የወረዳ ዘርፍ ኃላፊ (Woreda Sector Admin)
+  | 'WOREDA_SECTOR_ADMIN'   // የወረዳ ዘርፍ ኃላፊ (Woreda Sector Admin)
+  | 'HIBRET_LEADER'         // የህብረት አስተባባሪ (Hibret / Union Leader)
+  | 'FAMILY_LEADER';        // የቤተሰብ አስተባባሪ (Family Leader)
 
 export interface User {
   id: string;
@@ -14,6 +16,10 @@ export interface User {
   sectorName?: string;
   woredaId?: string;
   woredaName?: string;
+  hibretId?: string;
+  hibretName?: string;
+  familyId?: string;
+  familyName?: string;
 }
 
 export const PRESET_USERS: User[] = [
@@ -52,5 +58,29 @@ export const PRESET_USERS: User[] = [
     sectorName: 'የፖለቲካ ዘርፍ',
     woredaId: 'wor-04',
     woredaName: 'ወረዳ 04',
+  },
+  {
+    id: 'usr-5',
+    name: 'አቶ ተስፋዬ ገብሩ',
+    username: 'hibret04_01',
+    role: 'HIBRET_LEADER',
+    roleTitleAmharic: 'የህብረት አስተባባሪ (ወረዳ 04 - ህብረት 01)',
+    woredaId: 'wor-04',
+    woredaName: 'ወረዳ 04',
+    hibretId: 'hib-04-01',
+    hibretName: 'ህብረት 01 (ቀጠና ሀ)',
+  },
+  {
+    id: 'usr-6',
+    name: 'ወ/ሮ መሰረት ታደሰ',
+    username: 'family04_01',
+    role: 'FAMILY_LEADER',
+    roleTitleAmharic: 'የቤተሰብ አስተባባሪ (ወረዳ 04 - ብልፅግና ቤተሰብ 01)',
+    woredaId: 'wor-04',
+    woredaName: 'ወረዳ 04',
+    hibretId: 'hib-04-01',
+    hibretName: 'ህብረት 01 (ቀጠና ሀ)',
+    familyId: 'fam-04-01',
+    familyName: 'ብልፅግና ቤተሰብ 01',
   },
 ];

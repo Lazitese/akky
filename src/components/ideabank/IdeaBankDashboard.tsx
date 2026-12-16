@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PageHero } from '../ui/PageHero';
 import { 
   BookOpen, 
   Plus, 
@@ -11,7 +12,6 @@ import {
   User, 
   Calendar,
   Layers,
-  Sparkles,
   TrendingUp,
   Landmark,
   Cpu,
@@ -22,7 +22,6 @@ import {
 } from 'lucide-react';
 import { IdeaCategory, IdeaItem } from '../../types/ideabank';
 import { User as AuthUser } from '../../types/auth';
-import { PartyFlameSwoosh, PartyMottoBanner } from '../brand/PartyFlameAccent';
 import { ChartPieDonutActive } from '../charts/ChartPieDonutActive';
 import { ChartBarMultiple } from '../charts/ChartBarMultiple';
 
@@ -65,7 +64,7 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
       key: 'የማህበራዊና ህዝብ ግንኙነት ጥናቶች',
       title: 'የማህበራዊና ህዝብ ግንኙነት ጥናቶች',
       description: 'የህዝብ ተሳትፎ፣ የከተማ ግብርና፣ የሴቶችና ወጣቶች ንቅናቄ እና የማህበረሰብ አንድነት ጥናታዊ ሰነዶች',
-      icon: Sparkles,
+      icon: BookOpen,
     },
     {
       key: 'የመልካም አስተዳደርና አመራር ጥበብ',
@@ -109,37 +108,17 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
   return (
     <div className="space-y-6">
       
-      {/* Top Header Card: Dignified Executive Card */}
-      <div className="relative overflow-hidden rounded-2xl bg-[#18134b] text-white p-7 lg:p-8 border border-[#2e267d] shadow-sm">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          {/* Left Column: Clean, uncluttered executive header */}
-          <div className="flex-1 max-w-2xl">
-            {/* Element 1: Status Module Pill */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-semibold mb-3">
-              <span className="w-2 h-2 rounded-full bg-amber-400"></span>
-              <span>ሞጁል 2.4 • የእውቀትና ሀሳብ ባንክ</span>
-            </div>
-
-            {/* Element 2: Commanding Title with Branded Icon Box */}
-            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 text-amber-300 flex items-center justify-center shrink-0">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <span>የእውቀትና ሀሳብ ባንክ</span>
-            </h1>
-
-            {/* Element 3: Purpose Subtitle */}
-            <p className="text-sm text-slate-200 mt-2 font-normal leading-relaxed">
-              የአመራሮችና አባላት የፖሊሲ፣ ኢኮኖሚና ማህበራዊ ሀሳቦች መጋሪያ
-            </p>
-          </div>
-
-          {/* Right Column: Purposeful Action Buttons */}
-          <div className="flex items-center gap-3 shrink-0">
+      {/* Unified Brand Hero */}
+      <PageHero
+        meta="ሞጁል 2.4 · የእውቀትና ሀሳብ ባንክ"
+        title="የእውቀትና ሀሳብ ባንክ"
+        subtitle="የአመራሮችና አባላት የፖሊሲ፣ ኢኮኖሚና ማህበራዊ ሀሳቦች መጋሪያ"
+        actions={
+          <>
             {selectedCategory !== null && (
               <button
                 onClick={() => setSelectedCategory(null)}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-white/20 bg-white/10 text-white text-xs sm:text-sm font-bold hover:bg-white/20 transition-colors shadow-xs"
+                className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>ወደ ማውጫ</span>
@@ -147,14 +126,14 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
             )}
             <button
               onClick={onOpenShareModal}
-              className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm transition-colors shadow-sm"
+              className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs inline-flex items-center gap-1.5 transition-colors"
             >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>አዲስ ሀሳብ / ፅሁፍ አጋራ</span>
+              <Plus className="w-4 h-4" />
+              <span>አዲስ ሀሳብ አጋራ</span>
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Search Bar */}
       <div className="relative">
@@ -164,12 +143,12 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="በርዕስ፣ በፀሐፊ፣ በወረዳ ወይም በቁልፍ ቃል እዚህ ፈልግ..."
-          className="w-full pl-10 pr-16 py-3 rounded-2xl border border-slate-200 bg-white text-xs font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#22177a]/20 focus:border-[#22177a] shadow-xs transition-all"
+          className="w-full pl-10 pr-16 py-3 rounded-2xl border border-slate-200 bg-white text-xs font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#22177a]/20 focus:border-[#22177a] shadow-xs transition-colors"
         />
         {searchQuery && (
           <button
             onClick={() => setSearchQuery('')}
-            className="absolute right-3.5 top-3 text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-0.5 rounded-lg hover:bg-slate-100 transition-all"
+            className="absolute right-3.5 top-3 text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-0.5 rounded-lg hover:bg-slate-100 transition-colors"
           >
             አጽዳ
           </button>
@@ -180,7 +159,6 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
       {selectedCategory === null && !searchQuery ? (
         <div className="space-y-5">
           {/* Prosperity Party Motto Banner */}
-          <PartyMottoBanner />
 
           <div className="flex items-center justify-between">
             <h2 className="font-extrabold text-xs sm:text-sm text-slate-900 flex items-center gap-2 uppercase tracking-wider">
@@ -188,7 +166,7 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
             </h2>
             <button
               onClick={() => setSelectedCategory('all')}
-              className="px-3.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 rounded-xl text-xs font-bold shadow-xs transition-all"
+              className="px-3.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 rounded-xl text-xs font-bold shadow-xs transition-colors"
             >
               ሁሉንም ፅሁፎች እይ ({ideas.length})
             </button>
@@ -205,18 +183,18 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
                 <button
                   key={cat.key}
                   onClick={() => setSelectedCategory(cat.key)}
-                  className={`p-4 text-left transition-all group flex items-center justify-between rounded-2xl shadow-xs relative overflow-hidden ${
+                  className={`p-4 text-left transition-colors group flex items-center justify-between rounded-2xl shadow-xs relative overflow-hidden ${
                     isDarkBrand
-                      ? 'bg-gradient-to-br from-[#22177a] via-[#1a1163] to-[#120947] text-white border border-amber-400/40 hover:shadow-xl hover:shadow-[#22177a]/25 hover:-translate-y-1'
-                      : 'bg-white text-slate-800 border border-slate-200 hover:bg-slate-50 hover:shadow-md hover:border-slate-300 hover:-translate-y-1'
+                      ? 'bg-[#22177a] text-white border border-amber-400/40   '
+                      : 'bg-white text-slate-800 border border-slate-200 hover:bg-slate-50 hover:shadow-md hover:border-slate-300 '
                   }`}
                 >
                   <div className="flex items-center gap-3.5 relative z-10">
                     <div
-                      className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-all shrink-0 ${
+                      className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-colors shrink-0 ${
                         isDarkBrand
-                          ? 'border-amber-400/40 bg-[#140d4f] text-amber-400 shadow-inner group-hover:scale-105'
-                          : 'border-slate-200 bg-slate-50 text-[#22177a] group-hover:bg-[#22177a] group-hover:text-white group-hover:scale-105'
+                          ? 'border-amber-400/40 bg-[#140d4f] text-amber-400 shadow-inner '
+                          : 'border-slate-200 bg-slate-50 text-[#22177a] group-hover:bg-[#22177a] group-hover:text-white '
                       }`}
                     >
                       <Icon className="w-5 h-5" />
@@ -247,8 +225,7 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
                   </span>
 
                   {isDarkBrand && (
-                    <div className="absolute -right-3 -bottom-3 opacity-30 pointer-events-none group-hover:scale-110 transition-transform">
-                      <PartyFlameSwoosh size="sm" />
+                    <div className="absolute -right-3 -bottom-3 opacity-30 pointer-events-none  transition-transform">
                     </div>
                   )}
                 </button>
@@ -277,7 +254,7 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
 
             {/* 4 Modern Metric Tiles */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-all flex items-center justify-between">
+              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-colors flex items-center justify-between">
                 <div>
                   <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">ጠቅላላ ፅሁፎች</div>
                   <div className="text-2xl font-mono font-extrabold text-slate-900 mt-0.5">{ideas.length}</div>
@@ -287,7 +264,7 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-all flex items-center justify-between">
+              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-colors flex items-center justify-between">
                 <div>
                   <div className="text-[10px] font-bold text-[#22177a] uppercase tracking-wider flex items-center gap-1">
                     <span>ጠቅላላ አንባቢዎች</span>
@@ -300,7 +277,7 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-all flex items-center justify-between">
+              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-colors flex items-center justify-between">
                 <div>
                   <div className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider flex items-center gap-1">
                     <span>የአመራር ድጋፍ</span>
@@ -313,7 +290,7 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-all flex items-center justify-between">
+              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-colors flex items-center justify-between">
                 <div>
                   <div className="text-[10px] font-bold text-amber-700 uppercase tracking-wider flex items-center gap-1">
                     <span>የውይይት አስተያየት</span>
@@ -430,7 +407,7 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
                       <td className="p-3 whitespace-nowrap text-right">
                         <button
                           onClick={() => onOpenReader(idea)}
-                          className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700 text-[11px] font-bold inline-flex items-center gap-1 transition-all shadow-xs"
+                          className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700 text-[11px] font-bold inline-flex items-center gap-1 transition-colors shadow-xs"
                         >
                           <span>አንብብ →</span>
                         </button>
@@ -453,7 +430,7 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
                 setSelectedCategory(null);
                 setSearchQuery('');
               }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition-all shadow-xs"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition-colors shadow-xs"
             >
               <ArrowLeft className="w-3.5 h-3.5 text-slate-500" />
               <span>← ወደ ምድቦች ተመለስ</span>
@@ -478,7 +455,7 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
               </p>
               <button
                 onClick={onOpenShareModal}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#22177a] via-[#1a1163] to-[#311b92] text-white text-xs font-bold hover:shadow-lg transition-all shadow-xs inline-flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-[#22177a] text-white text-xs font-bold  transition-colors shadow-xs inline-flex items-center gap-1.5"
               >
                 <Plus className="w-4 h-4 text-amber-400" />
                 <span>+ አዲስ ሀሳብ አጋራ</span>
@@ -489,7 +466,7 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
               {filteredIdeas.map((idea) => (
                 <div
                   key={idea.id}
-                  className="rounded-2xl border border-slate-200/90 bg-white p-5 hover:shadow-xl hover:border-slate-300 transition-all duration-300 shadow-xs flex flex-col justify-between group relative overflow-hidden"
+                  className="rounded-2xl border border-slate-200/90 bg-white p-5  hover:border-slate-300 transition-colors duration-300 shadow-xs flex flex-col justify-between group relative overflow-hidden"
                 >
                   <div>
                     {/* Header Row */}
@@ -573,7 +550,7 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
                       {idea.attachmentName && (
                         <button
                           onClick={() => alert(`ሰነድ «${idea.attachmentName}» በማውረድ ላይ ነው...`)}
-                          className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1.5 text-slate-700 shadow-xs transition-all"
+                          className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1.5 text-slate-700 shadow-xs transition-colors"
                           title="የተያያዘውን ሰነድ አውርድ"
                         >
                           <Download className="w-3.5 h-3.5 text-[#22177a]" />
@@ -583,7 +560,7 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
 
                       <button
                         onClick={() => onOpenReader(idea)}
-                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#22177a] via-[#1a1163] to-[#311b92] text-white hover:shadow-lg hover:shadow-[#22177a]/25 text-xs font-bold inline-flex items-center gap-1.5 shadow-xs hover:-translate-y-0.5 transition-all"
+                        className="px-4 py-2 rounded-xl bg-[#22177a] text-white   text-xs font-bold inline-flex items-center gap-1.5 shadow-xs  transition-colors"
                       >
                         <BookOpen className="w-3.5 h-3.5 text-amber-400" />
                         <span>ሙሉ ፅሁፉን አንብብ →</span>

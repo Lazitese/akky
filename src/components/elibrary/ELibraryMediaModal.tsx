@@ -93,7 +93,7 @@ export const ELibraryMediaModal: React.FC<ELibraryMediaModalProps> = ({
               </div>
 
               {/* Video Controls Bar */}
-              <div className="absolute bottom-0 inset-x-0 p-3 bg-gradient-to-t from-black via-black/80 to-transparent flex items-center justify-between text-white text-xs z-10">
+              <div className="absolute bottom-0 inset-x-0 p-3 bg-slate-950/90 flex items-center justify-between text-white text-xs z-10">
                 <div className="flex items-center gap-2">
                   <button onClick={() => setIsPlaying(!isPlaying)} className="hover:text-neutral-300">
                     {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -128,7 +128,7 @@ export const ELibraryMediaModal: React.FC<ELibraryMediaModalProps> = ({
                   <div
                     key={i}
                     style={{ height: isPlaying ? `${Math.max(20, Math.round(h * Math.random()))}%` : `${h}%` }}
-                    className={`w-1.5 transition-all duration-150 ${isPlaying ? 'bg-white' : 'bg-neutral-600'}`}
+                    className={`w-1.5 transition-colors duration-150 ${isPlaying ? 'bg-white' : 'bg-neutral-600'}`}
                   />
                 ))}
               </div>

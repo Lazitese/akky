@@ -81,7 +81,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-all"
+            className="p-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors"
             aria-label="ዝጋ"
           >
             <X className="w-4 h-4" />
@@ -165,7 +165,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                   onClose();
                   onReuploadRevised(document);
                 }}
-                className="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-all shadow-xs"
+                className="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-colors shadow-xs"
               >
                 የተሻሻለ ሰነድ አሁን ጫን (Re-upload)
               </button>
@@ -186,7 +186,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setDecision('ማሻሻያ')}
-                  className={`py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
+                  className={`py-1.5 rounded-xl text-xs font-bold border transition-colors flex items-center justify-center gap-1.5 ${
                     decision === 'ማሻሻያ'
                       ? 'border-amber-400 bg-amber-50 text-amber-900 shadow-xs ring-1 ring-amber-400'
                       : 'border-slate-200 hover:bg-slate-50 text-slate-700'
@@ -199,7 +199,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setDecision('ማጽደቅ')}
-                  className={`py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
+                  className={`py-1.5 rounded-xl text-xs font-bold border transition-colors flex items-center justify-center gap-1.5 ${
                     decision === 'ማጽደቅ'
                       ? 'border-emerald-400 bg-emerald-50 text-emerald-900 shadow-xs ring-1 ring-emerald-400'
                       : 'border-slate-200 hover:bg-slate-50 text-slate-700'
@@ -212,7 +212,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setDecision('አስተያየት')}
-                  className={`py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
+                  className={`py-1.5 rounded-xl text-xs font-bold border transition-colors flex items-center justify-center gap-1.5 ${
                     decision === 'አስተያየት'
                       ? 'border-blue-400 bg-blue-50 text-blue-900 shadow-xs ring-1 ring-blue-400'
                       : 'border-slate-200 hover:bg-slate-50 text-slate-700'
@@ -259,7 +259,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             />
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-bold bg-gradient-to-r from-[#22177a] via-[#1a1163] to-[#311b92] text-white hover:shadow-lg hover:shadow-[#22177a]/25 rounded-xl flex items-center gap-1.5 shrink-0 transition-all shadow-xs"
+              className="px-4 py-2 text-xs font-bold bg-[#22177a] text-white hover:bg-[#1a1163] rounded-xl flex items-center gap-1.5 shrink-0 transition-colors shadow-xs"
             >
               <Send className="w-3.5 h-3.5 text-amber-400" />
               <span>{isApprover ? 'ውሳኔ ላክ' : 'ምላሽ ላክ'}</span>

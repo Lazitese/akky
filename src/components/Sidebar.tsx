@@ -16,9 +16,8 @@ import {
   ShieldAlert
 } from 'lucide-react';
 import { User } from '../types/auth';
-import { PartyFlameRibbon } from './brand/PartyFlameAccent';
 
-export type ActiveModuleType = 'dms' | 'trends' | 'ideabank' | 'elibrary';
+export type ActiveModuleType = 'dms' | 'trends' | 'ideabank' | 'elibrary' | 'meetings' | 'hrms';
 
 interface SidebarProps {
   activeTab: string;
@@ -31,6 +30,8 @@ interface SidebarProps {
   trendCount: number;
   ideaCount?: number;
   libraryCount?: number;
+  meetingCount?: number;
+  memberCount?: number;
   revisionCount: number;
   activeModule: ActiveModuleType;
   onSelectModule: (module: ActiveModuleType) => void;
@@ -47,13 +48,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
   trendCount,
   ideaCount = 4,
   libraryCount = 13,
+  meetingCount = 6,
+  memberCount = 8,
   revisionCount,
   activeModule,
   onSelectModule,
 }) => {
   const isSuperAdmin = currentUser.role === 'SUBCITY_SUPER_ADMIN';
+  const isGrassrootsLeader =
+    currentUser.role === 'FAMILY_LEADER' || currentUser.role === 'HIBRET_LEADER';
 
-  const menuItems = [
+  const allMenuItems = [
     {
       id: 'dms',
       label: 'የሰነድ ማህደር',
@@ -69,6 +74,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
       badge: `${trendCount}`,
     },
     {
+      id: 'meetings',
+      label: 'የስብሰባ አስተዳደር',
+      icon: Users,
+      active: true,
+      badge: `${meetingCount}`,
+    },
+    {
+      id: 'hrms',
+      label: 'የአባላት መረጃ ቋት',
+      icon: UserCheck,
+      active: true,
+      badge: `${memberCount}`,
+    },
+    {
       id: 'ideabank',
       label: 'የእውቀትና ሀሳብ ባንክ',
       icon: BookOpen,
@@ -81,20 +100,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: GraduationCap,
       active: true,
       badge: `${libraryCount}`,
-    },
-    {
-      id: 'meetings',
-      label: 'የስብሰባ አስተዳደር',
-      icon: Users,
-      active: false,
-      tag: 'በቅርቡ',
-    },
-    {
-      id: 'hrms',
-      label: 'የአባላት መረጃ ቋት',
-      icon: UserCheck,
-      active: false,
-      tag: 'በቅርቡ',
     },
     {
       id: 'finance',
@@ -132,6 +137,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       tag: 'በቅርቡ',
     },
   ];
+
+  const menuItems = isGrassrootsLeader
+    ? allMenuItems.filter((item) =>
+        ['meetings', 'ideabank', 'elibrary'].includes(item.id)
+      )
+    : allMenuItems;
 
   return (
     <>
@@ -175,7 +186,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <X className="w-5 h-5 text-slate-700" />
             </button>
           </div>
-          <PartyFlameRibbon />
 
           {/* Current Logged-in User Badge */}
           <div className="p-3.5 bg-slate-50/80 border-b border-slate-200">
@@ -209,7 +219,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   disabled={!item.active}
                   onClick={() => {
                     if (item.active) {
-                      if (item.id === 'dms' || item.id === 'trends' || item.id === 'ideabank' || item.id === 'elibrary') {
+                      if (
+                        item.id === 'dms' ||
+                        item.id === 'trends' ||
+                        item.id === 'ideabank' ||
+                        item.id === 'elibrary' ||
+                        item.id === 'meetings' ||
+                        item.id === 'hrms'
+                      ) {
                         onSelectModule(item.id);
                       }
                       setActiveTab('overview');

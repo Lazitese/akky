@@ -55,7 +55,7 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-all"
+            className="p-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors"
             aria-label="ዝጋ"
           >
             <X className="w-4 h-4" />
@@ -164,14 +164,14 @@ export const TrendDetailModal: React.FC<TrendDetailModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSaveFeedback('እርምጃ የተወሰደበት')}
-                  className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold transition-all shadow-xs"
+                  className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold transition-colors shadow-xs"
                 >
                   እርምጃ ተወስዷል በል
                 </button>
                 <button
                   type="button"
                   onClick={() => handleSaveFeedback('ተገምግሟል')}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#22177a] via-[#1a1163] to-[#311b92] text-white hover:shadow-lg hover:shadow-[#22177a]/25 font-bold flex items-center gap-1.5 transition-all shadow-xs"
+                  className="px-4 py-2 rounded-xl bg-[#22177a] text-white hover:bg-[#1a1163] font-bold flex items-center gap-1.5 transition-colors shadow-xs"
                 >
                   <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
                   <span>ተገምግሟል & መመሪያ ላክ</span>

@@ -18,7 +18,6 @@ import {
 import { TrendCategory, TrendAnalysisType, TrendItem } from '../../types/trends';
 import { Sector, Woreda } from '../../types/dms';
 import { User } from '../../types/auth';
-import { PartyFlameSwoosh, PartyMottoBanner } from '../brand/PartyFlameAccent';
 import { ChartPieDonutActive } from '../charts/ChartPieDonutActive';
 import { ChartRadialGrid } from '../charts/ChartRadialGrid';
 
@@ -232,11 +231,11 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
         </div>
       ) : (
         /* Subview Context Bar: Sleek Branded Header */
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#22177a] via-[#1a1163] to-[#11094b] text-white p-4 sm:p-5 shadow-md border border-[#3b2c9e]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative overflow-hidden rounded-2xl bg-[#22177a] text-white p-4 sm:p-5 shadow-md border border-[#3b2c9e]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
               onClick={handleBack}
-              className="px-3.5 py-2 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md text-white text-xs font-bold hover:bg-white/20 transition-all flex items-center gap-1.5 shadow-xs"
+              className="px-3.5 py-2 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md text-white text-xs font-bold hover:bg-white/20 transition-colors flex items-center gap-1.5 shadow-xs"
               title="ተመለስ"
             >
               <ArrowLeft className="w-4 h-4 text-amber-300" />
@@ -274,7 +273,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
           <div className="flex items-center gap-2">
             <button
               onClick={onOpenExecutiveReport}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md text-xs font-bold text-white hover:bg-white/20 transition-all"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md text-xs font-bold text-white hover:bg-white/20 transition-colors"
             >
               <FileText className="w-4 h-4 text-amber-300" />
               <span>ጥቅል ሪፖርት</span>
@@ -292,7 +291,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                   onOpenRegister();
                 }
               }}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 text-xs font-black hover:shadow-lg hover:shadow-amber-400/25 hover:-translate-y-0.5 active:translate-y-0 transition-all shadow-xs"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black     transition-colors shadow-xs"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               <span>+ መረጃ መዝግብ</span>
@@ -307,17 +306,16 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
       {navState.view === 'home' && (
         <div className="space-y-5 pt-1">
           {/* Official Prosperity Party Motto Banner */}
-          <PartyMottoBanner />
 
           {/* Top 2 Main Action Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Box 1: Subcity Sectors Trends - Official Party Dark Blue */}
             <div
               onClick={() => setNavState({ view: 'subcity-sectors' })}
-              className="border border-amber-400/40 bg-gradient-to-br from-[#22177a] via-[#1a1163] to-[#120947] text-white rounded-2xl p-5 cursor-pointer hover:shadow-2xl hover:shadow-[#22177a]/30 hover:-translate-y-1 transition-all duration-300 flex items-center justify-between group relative overflow-hidden"
+              className="border border-amber-400/40 bg-[#22177a] text-white rounded-2xl p-5 cursor-pointer    transition-colors duration-300 flex items-center justify-between group relative overflow-hidden"
             >
               <div className="flex items-center gap-3.5 relative z-10">
-                <div className="w-12 h-12 rounded-xl border border-amber-400/40 bg-[#140d4f] text-amber-400 flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform">
+                <div className="w-12 h-12 rounded-xl border border-amber-400/40 bg-[#140d4f] text-amber-400 flex items-center justify-center shadow-inner  transition-transform">
                   <Building2 className="w-6 h-6" />
                 </div>
                 <div>
@@ -334,18 +332,17 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
               </div>
 
               {/* Decorative Flame Swoosh */}
-              <div className="absolute -right-3 -bottom-3 opacity-30 pointer-events-none group-hover:scale-110 transition-transform">
-                <PartyFlameSwoosh size="md" />
+              <div className="absolute -right-3 -bottom-3 opacity-30 pointer-events-none  transition-transform">
               </div>
             </div>
 
             {/* Box 2: Woredas Trends - Modern Crisp White */}
             <div
               onClick={() => setNavState({ view: 'woredas' })}
-              className="border border-slate-200 bg-white text-slate-800 rounded-2xl p-5 cursor-pointer hover:shadow-xl hover:border-slate-300 hover:-translate-y-1 transition-all duration-300 flex items-center justify-between group"
+              className="border border-slate-200 bg-white text-slate-800 rounded-2xl p-5 cursor-pointer  hover:border-slate-300  transition-colors duration-300 flex items-center justify-between group"
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-xl border border-slate-200 bg-slate-50 text-[#22177a] flex items-center justify-center shadow-inner group-hover:bg-[#22177a] group-hover:text-white transition-all group-hover:scale-105">
+                <div className="w-12 h-12 rounded-xl border border-slate-200 bg-slate-50 text-[#22177a] flex items-center justify-center shadow-inner group-hover:bg-[#22177a] group-hover:text-white transition-colors ">
                   <MapPin className="w-6 h-6" />
                 </div>
                 <div>
@@ -384,7 +381,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
 
             {/* 4 Modern Metric Tiles */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-all flex items-center justify-between">
+              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-colors flex items-center justify-between">
                 <div>
                   <div className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider flex items-center gap-1">
                     <span>በአዎንታዊ የሚታይ</span>
@@ -401,7 +398,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-all flex items-center justify-between">
+              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-colors flex items-center justify-between">
                 <div>
                   <div className="text-[10px] font-bold text-rose-700 uppercase tracking-wider flex items-center gap-1">
                     <span>ትኩረት የሚሻ</span>
@@ -418,7 +415,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-all flex items-center justify-between">
+              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-colors flex items-center justify-between">
                 <div>
                   <div className="text-[10px] font-bold text-amber-700 uppercase tracking-wider flex items-center gap-1">
                     <span>በአሉታዊ የሚታይ</span>
@@ -435,7 +432,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-all flex items-center justify-between">
+              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:bg-white hover:shadow-sm hover:border-slate-300 transition-colors flex items-center justify-between">
                 <div>
                   <div className="text-[10px] font-bold text-[#22177a] uppercase tracking-wider flex items-center gap-1">
                     <span>የፎቶ ማስረጃዎች</span>
@@ -522,7 +519,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                           </span>
                           {t.photoUrl && (
                             <span className="text-[9.5px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold border border-slate-200 inline-flex items-center gap-1">
-                              📷 ፎቶ
+                              ፎቶ
                             </span>
                           )}
                         </div>
@@ -610,19 +607,19 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
               return (
                 <div
                   key={sec.id}
-                  className={`rounded-2xl p-5 flex flex-col justify-between space-y-4 transition-all duration-300 relative overflow-hidden group ${
+                  className={`rounded-2xl p-5 flex flex-col justify-between space-y-4 transition-colors duration-300 relative overflow-hidden group ${
                     isFirst
-                      ? 'bg-gradient-to-br from-[#22177a] via-[#1a1163] to-[#120947] text-white border border-amber-400/40 shadow-md hover:shadow-2xl hover:shadow-[#22177a]/30 hover:-translate-y-1'
-                      : 'bg-white text-slate-800 border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-slate-300 hover:-translate-y-1'
+                      ? 'bg-[#22177a] text-white border border-amber-400/40 shadow-md   '
+                      : 'bg-white text-slate-800 border border-slate-200/90 shadow-xs  hover:border-slate-300 '
                   }`}
                 >
                   <div className="flex items-start justify-between relative z-10">
                     <div className="flex items-center gap-3">
                       <div
-                        className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-all ${
+                        className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-colors ${
                           isFirst
-                            ? 'border-amber-400/40 bg-[#140d4f] text-amber-400 group-hover:scale-105'
-                            : 'border-slate-200 bg-slate-50 text-[#22177a] group-hover:bg-[#22177a] group-hover:text-white group-hover:scale-105'
+                            ? 'border-amber-400/40 bg-[#140d4f] text-amber-400 '
+                            : 'border-slate-200 bg-slate-50 text-[#22177a] group-hover:bg-[#22177a] group-hover:text-white '
                         }`}
                       >
                         <Folder className="w-5 h-5" />
@@ -668,10 +665,10 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                         typeFilter: 'ሁሉም',
                       })
                     }
-                    className={`w-full py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 relative z-10 shadow-xs ${
+                    className={`w-full py-2.5 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 relative z-10 shadow-xs ${
                       isFirst
-                        ? 'bg-amber-400 text-slate-950 hover:bg-amber-300 hover:shadow-lg'
-                        : 'bg-gradient-to-r from-[#22177a] to-[#311b92] text-white hover:shadow-lg hover:shadow-[#22177a]/20'
+                        ? 'bg-amber-400 text-slate-950 hover:bg-amber-300 '
+                        : 'bg-[#22177a] text-white  '
                     }`}
                   >
                     <span>ሁነቶችን ክፈት</span>
@@ -679,8 +676,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                   </button>
 
                   {isFirst && (
-                    <div className="absolute -right-3 -bottom-3 opacity-25 pointer-events-none group-hover:scale-110 transition-transform">
-                      <PartyFlameSwoosh size="md" />
+                    <div className="absolute -right-3 -bottom-3 opacity-25 pointer-events-none  transition-transform">
                     </div>
                   )}
                 </div>
@@ -701,7 +697,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
               onClick={() =>
                 onOpenRegister({ level: 'ክፍለ ከተማ', sector: navState.sector.name })
               }
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#22177a] via-[#1a1163] to-[#311b92] text-white text-xs font-bold hover:shadow-lg hover:shadow-[#22177a]/25 hover:-translate-y-0.5 transition-all self-start shadow-xs"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#22177a] text-white text-xs font-bold    transition-colors self-start shadow-xs"
             >
               <Plus className="w-4 h-4 text-amber-400" />
               <span>መረጃዎችን ለመመዝገብ ይህንን ይጫኑ</span>
@@ -717,7 +713,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                     typeFilter: e.target.value as TrendAnalysisType | 'ሁሉም',
                   })
                 }
-                className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#22177a]/20 focus:bg-white transition-all"
+                className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#22177a]/20 focus:bg-white transition-colors"
               >
                 <option value="ሁሉም">ሁሉም የትንተና አይነቶች</option>
                 <option value="በአዎንታዊ የሚታይ ዝንባሌ">በአዎንታዊ የሚታይ</option>
@@ -732,7 +728,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                   placeholder="ፈልግ..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#22177a]/20 focus:bg-white transition-all"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#22177a]/20 focus:bg-white transition-colors"
                 />
               </div>
             </div>
@@ -788,7 +784,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                               <span>{item.title}</span>
                               {item.photoUrl && (
                                 <span className="text-[9.5px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold border border-slate-200 inline-flex items-center gap-1">
-                                  📷 ፎቶ
+                                  ፎቶ
                                 </span>
                               )}
                             </div>
@@ -827,7 +823,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                           <td className="p-3 text-right whitespace-nowrap">
                             <button
                               onClick={() => onOpenDetail(item)}
-                              className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700 text-[11px] font-bold inline-flex items-center gap-1 transition-all shadow-xs"
+                              className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700 text-[11px] font-bold inline-flex items-center gap-1 transition-colors shadow-xs"
                             >
                               <Edit className="w-3.5 h-3.5" />
                               <span>ዝርዝር</span>
@@ -864,7 +860,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
               return (
                 <div
                   key={w.id}
-                  className={`rounded-2xl p-4 flex flex-col justify-between space-y-3.5 transition-all duration-300 bg-white shadow-xs hover:shadow-xl hover:-translate-y-1 ${
+                  className={`rounded-2xl p-4 flex flex-col justify-between space-y-3.5 transition-colors duration-300 bg-white shadow-xs   ${
                     hasUrgent ? 'border-2 border-rose-300 ring-2 ring-rose-100' : 'border border-slate-200/90 hover:border-slate-300'
                   }`}
                 >
@@ -891,7 +887,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
 
                   <button
                     onClick={() => setNavState({ view: 'woreda-sectors', woreda: w })}
-                    className="w-full py-2 rounded-xl bg-gradient-to-r from-[#22177a] to-[#311b92] text-white hover:shadow-md hover:shadow-[#22177a]/20 text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-xs"
+                    className="w-full py-2 rounded-xl bg-[#22177a] text-white hover:shadow-md  text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-xs"
                   >
                     <span>ዘርፎችን ክፈት</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -940,19 +936,19 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
               return (
                 <div
                   key={sec.id}
-                  className={`rounded-2xl p-5 flex flex-col justify-between space-y-4 transition-all duration-300 relative overflow-hidden group ${
+                  className={`rounded-2xl p-5 flex flex-col justify-between space-y-4 transition-colors duration-300 relative overflow-hidden group ${
                     isFirst
-                      ? 'bg-gradient-to-br from-[#22177a] via-[#1a1163] to-[#120947] text-white border border-amber-400/40 shadow-md hover:shadow-2xl hover:shadow-[#22177a]/30 hover:-translate-y-1'
-                      : 'bg-white text-slate-800 border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-slate-300 hover:-translate-y-1'
+                      ? 'bg-[#22177a] text-white border border-amber-400/40 shadow-md   '
+                      : 'bg-white text-slate-800 border border-slate-200/90 shadow-xs  hover:border-slate-300 '
                   }`}
                 >
                   <div className="flex items-start justify-between relative z-10">
                     <div className="flex items-center gap-3">
                       <div
-                        className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-all ${
+                        className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-colors ${
                           isFirst
-                            ? 'border-amber-400/40 bg-[#140d4f] text-amber-400 group-hover:scale-105'
-                            : 'border-slate-200 bg-slate-50 text-[#22177a] group-hover:bg-[#22177a] group-hover:text-white group-hover:scale-105'
+                            ? 'border-amber-400/40 bg-[#140d4f] text-amber-400 '
+                            : 'border-slate-200 bg-slate-50 text-[#22177a] group-hover:bg-[#22177a] group-hover:text-white '
                         }`}
                       >
                         <Folder className="w-5 h-5" />
@@ -999,10 +995,10 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                         typeFilter: 'ሁሉም',
                       })
                     }
-                    className={`w-full py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 relative z-10 shadow-xs ${
+                    className={`w-full py-2.5 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 relative z-10 shadow-xs ${
                       isFirst
-                        ? 'bg-amber-400 text-slate-950 hover:bg-amber-300 hover:shadow-lg'
-                        : 'bg-gradient-to-r from-[#22177a] to-[#311b92] text-white hover:shadow-lg hover:shadow-[#22177a]/20'
+                        ? 'bg-amber-400 text-slate-950 hover:bg-amber-300 '
+                        : 'bg-[#22177a] text-white  '
                     }`}
                   >
                     <span>ሁነቶችን ክፈት</span>
@@ -1010,8 +1006,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                   </button>
 
                   {isFirst && (
-                    <div className="absolute -right-3 -bottom-3 opacity-25 pointer-events-none group-hover:scale-110 transition-transform">
-                      <PartyFlameSwoosh size="md" />
+                    <div className="absolute -right-3 -bottom-3 opacity-25 pointer-events-none  transition-transform">
                     </div>
                   )}
                 </div>
@@ -1036,7 +1031,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                   sector: navState.sector.name,
                 })
               }
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#22177a] via-[#1a1163] to-[#311b92] text-white text-xs font-bold hover:shadow-lg hover:shadow-[#22177a]/25 hover:-translate-y-0.5 transition-all self-start shadow-xs"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#22177a] text-white text-xs font-bold    transition-colors self-start shadow-xs"
             >
               <Plus className="w-4 h-4 text-amber-400" />
               <span>መረጃዎችን ለመመዝገብ ይህንን ይጫኑ</span>
@@ -1052,7 +1047,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                     typeFilter: e.target.value as TrendAnalysisType | 'ሁሉም',
                   })
                 }
-                className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#22177a]/20 focus:bg-white transition-all"
+                className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#22177a]/20 focus:bg-white transition-colors"
               >
                 <option value="ሁሉም">ሁሉም የትንተና አይነቶች</option>
                 <option value="በአዎንታዊ የሚታይ ዝንባሌ">በአዎንታዊ የሚታይ</option>
@@ -1067,7 +1062,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                   placeholder="ፈልግ..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#22177a]/20 focus:bg-white transition-all"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#22177a]/20 focus:bg-white transition-colors"
                 />
               </div>
             </div>
@@ -1123,7 +1118,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                               <span>{item.title}</span>
                               {item.photoUrl && (
                                 <span className="text-[9.5px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold border border-slate-200 inline-flex items-center gap-1">
-                                  📷 ፎቶ
+                                  ፎቶ
                                 </span>
                               )}
                             </div>
@@ -1162,7 +1157,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                           <td className="p-3 text-right whitespace-nowrap">
                             <button
                               onClick={() => onOpenDetail(item)}
-                              className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700 text-[11px] font-bold inline-flex items-center gap-1 transition-all shadow-xs"
+                              className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700 text-[11px] font-bold inline-flex items-center gap-1 transition-colors shadow-xs"
                             >
                               <Edit className="w-3.5 h-3.5" />
                               <span>ዝርዝር</span>

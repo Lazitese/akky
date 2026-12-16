@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { ShieldCheck, LogIn, Key, UserCheck, ArrowRight } from 'lucide-react';
 import { User, PRESET_USERS } from '../types/auth';
-import { PartyFlameRibbon } from './brand/PartyFlameAccent';
 
 interface LoginScreenProps {
   onLogin: (user: User) => void;
@@ -36,7 +35,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
     <div className="min-h-screen bg-neutral-100 flex items-center justify-center p-4 font-sans text-black">
       <div className="bg-white border-2 border-black max-w-md w-full shadow-2xl overflow-hidden">
         {/* Official Flame Gradient Ribbon */}
-        <PartyFlameRibbon />
 
         <div className="p-6 space-y-5">
           {/* Emblem & Title */}

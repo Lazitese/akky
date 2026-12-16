@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import { DocumentItem, DocumentCategory } from '../../types/dms';
 import { User } from '../../types/auth';
-import { PartyFlameSwoosh } from '../brand/PartyFlameAccent';
 import { ChartBarMultiple } from '../charts/ChartBarMultiple';
 import { ChartPieDonutActive } from '../charts/ChartPieDonutActive';
 
@@ -94,11 +93,11 @@ export const SubcitySectorDashboard: React.FC<SubcitySectorDashboardProps> = ({
         </div>
       ) : (
         /* Subview Context Bar: Sleek Branded Header */
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#22177a] via-[#1a1163] to-[#11094b] text-white p-4 sm:p-5 shadow-md border border-[#3b2c9e]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative overflow-hidden rounded-2xl bg-[#22177a] text-white p-4 sm:p-5 shadow-md border border-[#3b2c9e]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setCurrentView('home')}
-              className="px-3.5 py-2 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md text-white text-xs font-bold hover:bg-white/20 transition-all flex items-center gap-1.5 shadow-xs"
+              className="px-3.5 py-2 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md text-white text-xs font-bold hover:bg-white/20 transition-colors flex items-center gap-1.5 shadow-xs"
               title="ወደ ዋናው ተመለስ"
             >
               <ArrowLeft className="w-4 h-4 text-amber-300" />
@@ -123,7 +122,7 @@ export const SubcitySectorDashboard: React.FC<SubcitySectorDashboardProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={onOpenUpload}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 text-xs font-black hover:shadow-lg hover:shadow-amber-400/25 hover:-translate-y-0.5 active:translate-y-0 transition-all shadow-xs"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black     transition-colors shadow-xs"
             >
               <Upload className="w-4 h-4 stroke-[2.5]" />
               <span>+ ሰርኩላር ላክ</span>
@@ -145,7 +144,7 @@ export const SubcitySectorDashboard: React.FC<SubcitySectorDashboardProps> = ({
             {/* Box 1: Incoming Woreda Review Desk */}
             <div
               onClick={() => setCurrentView('review')}
-              className="border-2 border-black bg-white p-6 cursor-pointer hover:bg-neutral-50 transition-all hover:shadow-md flex flex-col justify-between space-y-4 group active:scale-[0.99]"
+              className="border-2 border-black bg-white p-6 cursor-pointer hover:bg-neutral-50 transition-colors hover:shadow-md flex flex-col justify-between space-y-4 group active:scale-[0.99]"
             >
               <div className="flex items-start justify-between">
                 <div className="w-12 h-12 border-2 border-black bg-neutral-100 flex items-center justify-center group-hover:bg-black group-hover:text-white transition-colors">
@@ -172,7 +171,7 @@ export const SubcitySectorDashboard: React.FC<SubcitySectorDashboardProps> = ({
             {/* Box 2: Central Sector Cabinet */}
             <div
               onClick={() => setCurrentView('cabinet')}
-              className="border-2 border-black bg-white p-6 cursor-pointer hover:bg-neutral-50 transition-all hover:shadow-md flex flex-col justify-between space-y-4 group active:scale-[0.99]"
+              className="border-2 border-black bg-white p-6 cursor-pointer hover:bg-neutral-50 transition-colors hover:shadow-md flex flex-col justify-between space-y-4 group active:scale-[0.99]"
             >
               <div className="flex items-start justify-between">
                 <div className="w-12 h-12 border-2 border-black bg-neutral-100 flex items-center justify-center group-hover:bg-black group-hover:text-white transition-colors">
@@ -199,7 +198,7 @@ export const SubcitySectorDashboard: React.FC<SubcitySectorDashboardProps> = ({
             {/* Box 3: Dispatched Circulars */}
             <div
               onClick={() => setCurrentView('circulars')}
-              className="border-2 border-black bg-white p-6 cursor-pointer hover:bg-neutral-50 transition-all hover:shadow-md flex flex-col justify-between space-y-4 group active:scale-[0.99]"
+              className="border-2 border-black bg-white p-6 cursor-pointer hover:bg-neutral-50 transition-colors hover:shadow-md flex flex-col justify-between space-y-4 group active:scale-[0.99]"
             >
               <div className="flex items-start justify-between">
                 <div className="w-12 h-12 border-2 border-black bg-neutral-100 flex items-center justify-center group-hover:bg-black group-hover:text-white transition-colors">
@@ -226,7 +225,7 @@ export const SubcitySectorDashboard: React.FC<SubcitySectorDashboardProps> = ({
             {/* Box 4: Revision Demands */}
             <div
               onClick={() => setCurrentView('revisions')}
-              className="border-2 border-black bg-white p-6 cursor-pointer hover:bg-neutral-50 transition-all hover:shadow-md flex flex-col justify-between space-y-4 group active:scale-[0.99]"
+              className="border-2 border-black bg-white p-6 cursor-pointer hover:bg-neutral-50 transition-colors hover:shadow-md flex flex-col justify-between space-y-4 group active:scale-[0.99]"
             >
               <div className="flex items-start justify-between">
                 <div className="w-12 h-12 border-2 border-black bg-neutral-100 flex items-center justify-center group-hover:bg-black group-hover:text-white transition-colors">

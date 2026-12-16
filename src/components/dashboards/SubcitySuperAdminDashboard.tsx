@@ -21,9 +21,9 @@ import {
 } from 'lucide-react';
 import { DocumentCategory, DocumentItem, Sector, Woreda } from '../../types/dms';
 import { User } from '../../types/auth';
-import { PartyFlameSwoosh, PartyMottoBanner } from '../brand/PartyFlameAccent';
 import { ChartAreaInteractive } from '../charts/ChartAreaInteractive';
 import { ChartBarMultiple } from '../charts/ChartBarMultiple';
+import { StatCard } from '../ui/StatCard';
 
 interface SubcitySuperAdminDashboardProps {
   currentUser: User;
@@ -173,11 +173,11 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
         </div>
       ) : (
         /* Subview Context Bar: Sleek Branded Header */
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#22177a] via-[#1a1163] to-[#11094b] text-white p-4 sm:p-5 shadow-md border border-[#3b2c9e]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative overflow-hidden rounded-2xl bg-[#22177a] text-white p-4 sm:p-5 shadow-md border border-[#3b2c9e]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
               onClick={handleBack}
-              className="px-3.5 py-2 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md text-white text-xs font-bold hover:bg-white/20 transition-all flex items-center gap-1.5 shadow-xs"
+              className="px-3.5 py-2 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md text-white text-xs font-bold hover:bg-white/20 transition-colors flex items-center gap-1.5 shadow-xs"
               title="ተመለስ"
             >
               <ArrowLeft className="w-4 h-4 text-amber-300" />
@@ -228,7 +228,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                   onOpenUpload();
                 }
               }}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 text-xs font-black hover:shadow-lg hover:shadow-amber-400/25 hover:-translate-y-0.5 active:translate-y-0 transition-all shadow-xs"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black     transition-colors shadow-xs"
             >
               <Upload className="w-4 h-4 stroke-[2.5]" />
               <span>+ ሰነድ መዝግብ</span>
@@ -243,17 +243,16 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
       {navState.view === 'home' && (
         <div className="space-y-5 pt-1">
           {/* Official Prosperity Party Motto Banner */}
-          <PartyMottoBanner />
 
           {/* Top 2 Main Minimal Action Cards: Box 1 Dark Blue Brand, Box 2 White */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Box 1: Subcity Sectors - Official Party Dark Blue */}
             <div
               onClick={() => setNavState({ view: 'subcity-sectors' })}
-              className="border border-amber-400/40 bg-gradient-to-br from-[#22177a] via-[#1a1163] to-[#120947] text-white rounded-2xl p-5 cursor-pointer hover:shadow-2xl hover:shadow-[#22177a]/30 hover:-translate-y-1 transition-all duration-300 flex items-center justify-between group relative overflow-hidden"
+              className="border border-amber-400/40 bg-[#22177a] text-white rounded-2xl p-5 cursor-pointer    transition-colors duration-300 flex items-center justify-between group relative overflow-hidden"
             >
               <div className="flex items-center gap-3.5 relative z-10">
-                <div className="w-12 h-12 rounded-xl border border-amber-400/40 bg-[#140d4f] text-amber-400 flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform">
+                <div className="w-12 h-12 rounded-xl border border-amber-400/40 bg-[#140d4f] text-amber-400 flex items-center justify-center shadow-inner  transition-transform">
                   <Building2 className="w-6 h-6" />
                 </div>
                 <div>
@@ -272,18 +271,17 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
               </div>
 
               {/* Decorative Flame Swoosh */}
-              <div className="absolute -right-3 -bottom-3 opacity-30 pointer-events-none group-hover:scale-110 transition-transform">
-                <PartyFlameSwoosh size="md" />
+              <div className="absolute -right-3 -bottom-3 opacity-30 pointer-events-none  transition-transform">
               </div>
             </div>
 
             {/* Box 2: Woredas - Modern Crisp White */}
             <div
               onClick={() => setNavState({ view: 'woredas' })}
-              className="border border-slate-200 bg-white text-slate-800 rounded-2xl p-5 cursor-pointer hover:shadow-xl hover:border-slate-300 hover:-translate-y-1 transition-all duration-300 flex items-center justify-between group"
+              className="border border-slate-200 bg-white text-slate-800 rounded-2xl p-5 cursor-pointer  hover:border-slate-300  transition-colors duration-300 flex items-center justify-between group"
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-xl border border-slate-200 bg-slate-50 text-[#22177a] flex items-center justify-center shadow-inner group-hover:bg-[#22177a] group-hover:text-white transition-all group-hover:scale-105">
+                <div className="w-12 h-12 rounded-xl border border-slate-200 bg-slate-50 text-[#22177a] flex items-center justify-center shadow-inner group-hover:bg-[#22177a] group-hover:text-white transition-colors ">
                   <MapPin className="w-6 h-6" />
                 </div>
                 <div>
@@ -306,7 +304,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
             {/* Header Bar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#22177a] to-[#3b82f6] text-white flex items-center justify-center shadow-md shadow-[#22177a]/20">
+                <div className="w-10 h-10 rounded-xl bg-[#22177a] text-white flex items-center justify-center shadow-md ">
                   <BarChart3 className="w-5 h-5 text-amber-400" />
                 </div>
                 <div>
@@ -331,135 +329,32 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
               </div>
             </div>
 
-            {/* 4 Modern SaaS Metric Tiles with Micro-Progress Tracks */}
+            {/* 4 Clean Unslopped KPI Stat Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {/* Card 1: Total Docs */}
-              <div className="group rounded-2xl p-5 bg-white border border-slate-200/90 shadow-sm hover:border-slate-300 hover:shadow-md transition-all duration-300 flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
-                    ጠቅላላ ሰነዶች
-                  </span>
-                  <div className="w-9 h-9 rounded-xl bg-slate-100 text-[#22177a] flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
-                    <FileText className="w-4 h-4" />
-                  </div>
-                </div>
-                <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-3xl font-black font-mono tracking-tight text-slate-900">
-                    {documents.length}
-                  </span>
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-[#22177a] border border-slate-200">
-                    100% ዲጂታላይዝድ
-                  </span>
-                </div>
-                <div className="mt-4 pt-2">
-                  <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                    <div 
-                      style={{ width: '100%' }} 
-                      className="h-full bg-gradient-to-r from-[#22177a] to-[#3b82f6] rounded-full transition-all duration-1000"
-                    />
-                  </div>
-                  <div className="mt-2 flex items-center justify-between text-[10.5px] text-slate-400">
-                    <span>HQ + 14 ወረዳዎች</span>
-                    <span className="text-[#22177a] font-bold">ሙሉ ዳታቤዝ</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 2: Approved Docs */}
-              <div className="group rounded-2xl p-5 bg-white border border-slate-200/90 shadow-sm hover:border-emerald-200 hover:shadow-md transition-all duration-300 flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
-                    የጸደቁ ፋይሎች
-                  </span>
-                  <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
-                    <CheckCircle2 className="w-4 h-4" />
-                  </div>
-                </div>
-                <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-3xl font-black font-mono tracking-tight text-emerald-950">
-                    {approvedDocsCount}
-                  </span>
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    {Math.round((approvedDocsCount / Math.max(1, documents.length)) * 100)}% ተረጋግጧል
-                  </span>
-                </div>
-                <div className="mt-4 pt-2">
-                  <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                    <div 
-                      style={{ width: `${Math.round((approvedDocsCount / Math.max(1, documents.length)) * 100)}%` }} 
-                      className="h-full bg-gradient-to-r from-emerald-400 to-emerald-600 rounded-full transition-all duration-1000"
-                    />
-                  </div>
-                  <div className="mt-2 flex items-center justify-between text-[10.5px] text-slate-400">
-                    <span>{approvedDocsCount} ከ {documents.length} ጸድቀዋል</span>
-                    <span className="text-emerald-700 font-bold">ንቁ ሰነዶች</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 3: Revision Required */}
-              <div className="group rounded-2xl p-5 bg-white border border-slate-200/90 shadow-sm hover:border-amber-200 hover:shadow-md transition-all duration-300 flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
-                    ክለሳ / ማሻሻያ
-                  </span>
-                  <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/60 flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
-                    <AlertCircle className="w-4 h-4" />
-                  </div>
-                </div>
-                <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-3xl font-black font-mono tracking-tight text-amber-950">
-                    {revisionDocsCount}
-                  </span>
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-                    {Math.round((revisionDocsCount / Math.max(1, documents.length)) * 100)}% ክለሳ
-                  </span>
-                </div>
-                <div className="mt-4 pt-2">
-                  <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                    <div 
-                      style={{ width: `${Math.round((revisionDocsCount / Math.max(1, documents.length)) * 100)}%` }} 
-                      className="h-full bg-gradient-to-r from-amber-400 to-amber-500 rounded-full transition-all duration-1000"
-                    />
-                  </div>
-                  <div className="mt-2 flex items-center justify-between text-[10.5px] text-slate-400">
-                    <span>{revisionDocsCount} ሰነዶች ማሻሻያ ይጠይቃሉ</span>
-                    <span className="text-amber-700 font-bold">ቅድሚያ</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 4: QR Secured */}
-              <div className="group rounded-2xl p-5 bg-white border border-slate-200/90 shadow-sm hover:border-[#22177a]/30 hover:shadow-md transition-all duration-300 flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
-                    QR የተመሰጠረ
-                  </span>
-                  <div className="w-9 h-9 rounded-xl bg-[#22177a]/10 text-[#22177a] border border-[#22177a]/20 flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
-                    <ShieldCheck className="w-4 h-4" />
-                  </div>
-                </div>
-                <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-3xl font-black font-mono tracking-tight text-slate-900">
-                    {documents.length}
-                  </span>
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#22177a] border border-blue-200">
-                    100% ደህንነት
-                  </span>
-                </div>
-                <div className="mt-4 pt-2">
-                  <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                    <div 
-                      style={{ width: '100%' }} 
-                      className="h-full bg-gradient-to-r from-[#22177a] to-[#3b82f6] rounded-full transition-all duration-1000"
-                    />
-                  </div>
-                  <div className="mt-2 flex items-center justify-between text-[10.5px] text-slate-400">
-                    <span>{documents.length} ሰነዶች በQR ተረጋግጠዋል</span>
-                    <span className="text-[#22177a] font-bold">ተቆልፏል</span>
-                  </div>
-                </div>
-              </div>
+              <StatCard
+                label="ጠቅላላ ሰነዶች"
+                value={documents.length}
+                meta="HQ + 14 ወረዳዎች"
+                tone="brand"
+              />
+              <StatCard
+                label="የጸደቁ ፋይሎች"
+                value={approvedDocsCount}
+                meta={`${Math.round((approvedDocsCount / Math.max(1, documents.length)) * 100)}% ተረጋግጧል`}
+                tone="success"
+              />
+              <StatCard
+                label="ክለሳ / ማሻሻያ"
+                value={revisionDocsCount}
+                meta={`${Math.round((revisionDocsCount / Math.max(1, documents.length)) * 100)}% ማሻሻያ ይጠይቃሉ`}
+                tone="warning"
+              />
+              <StatCard
+                label="QR የተመሰጠረ"
+                value={documents.length}
+                meta="100% በQR ተረጋግጠዋል"
+                tone="default"
+              />
             </div>
 
 
@@ -615,19 +510,19 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
               return (
                 <div
                   key={sec.id}
-                  className={`rounded-2xl p-5 flex flex-col justify-between space-y-4 transition-all duration-300 relative overflow-hidden group ${
+                  className={`rounded-2xl p-5 flex flex-col justify-between space-y-4 transition-colors duration-300 relative overflow-hidden group ${
                     isFirst
-                      ? 'bg-gradient-to-br from-[#22177a] via-[#1a1163] to-[#120947] text-white border border-amber-400/40 shadow-md hover:shadow-2xl hover:shadow-[#22177a]/30 hover:-translate-y-1'
-                      : 'bg-white text-slate-800 border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-slate-300 hover:-translate-y-1'
+                      ? 'bg-[#22177a] text-white border border-amber-400/40 shadow-md   '
+                      : 'bg-white text-slate-800 border border-slate-200/90 shadow-xs  hover:border-slate-300 '
                   }`}
                 >
                   <div className="flex items-start justify-between relative z-10">
                     <div className="flex items-center gap-3">
                       <div
-                        className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-all ${
+                        className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-colors ${
                           isFirst
-                            ? 'border-amber-400/40 bg-[#140d4f] text-amber-400 group-hover:scale-105'
-                            : 'border-slate-200 bg-slate-50 text-[#22177a] group-hover:bg-[#22177a] group-hover:text-white group-hover:scale-105'
+                            ? 'border-amber-400/40 bg-[#140d4f] text-amber-400 '
+                            : 'border-slate-200 bg-slate-50 text-[#22177a] group-hover:bg-[#22177a] group-hover:text-white '
                         }`}
                       >
                         <Folder className="w-5 h-5" />
@@ -662,7 +557,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                           }
                         )
                       }
-                      className={`p-2 rounded-xl transition-all ${
+                      className={`p-2 rounded-xl transition-colors ${
                         isFirst
                           ? 'border border-white/20 bg-white/10 hover:bg-white hover:text-[#22177a] text-white'
                           : 'border border-slate-200 bg-slate-50 hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700'
@@ -690,10 +585,10 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                         categoryFilter: 'ሁሉም',
                       })
                     }
-                    className={`w-full py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 relative z-10 shadow-xs ${
+                    className={`w-full py-2.5 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 relative z-10 shadow-xs ${
                       isFirst
-                        ? 'bg-amber-400 text-slate-950 hover:bg-amber-300 hover:shadow-lg'
-                        : 'bg-gradient-to-r from-[#22177a] to-[#311b92] text-white hover:shadow-lg hover:shadow-[#22177a]/20'
+                        ? 'bg-amber-400 text-slate-950 hover:bg-amber-300 '
+                        : 'bg-[#22177a] text-white  '
                     }`}
                   >
                     <span>ፋይሎችን ክፈት</span>
@@ -701,8 +596,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                   </button>
 
                   {isFirst && (
-                    <div className="absolute -right-3 -bottom-3 opacity-25 pointer-events-none group-hover:scale-110 transition-transform">
-                      <PartyFlameSwoosh size="md" />
+                    <div className="absolute -right-3 -bottom-3 opacity-25 pointer-events-none  transition-transform">
                     </div>
                   )}
                 </div>
@@ -730,7 +624,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                       categoryFilter: cat,
                     })
                   }
-                  className={`px-3.5 py-1.5 rounded-full font-bold text-xs transition-all whitespace-nowrap ${
+                  className={`px-3.5 py-1.5 rounded-full font-bold text-xs transition-colors whitespace-nowrap ${
                     navState.categoryFilter === cat
                       ? 'bg-[#22177a] text-white shadow-xs scale-[1.02]'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/60'
@@ -749,7 +643,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                 placeholder="በርዕስ ወይም በቁጥር ፈልግ..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#22177a]/20 focus:bg-white transition-all"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#22177a]/20 focus:bg-white transition-colors"
               />
             </div>
           </div>
@@ -782,7 +676,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                     onClick={() =>
                       onOpenUpload({ level: 'ክፍለ ከተማ', sector: navState.sector.name })
                     }
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#22177a] to-[#311b92] text-white text-xs font-bold hover:shadow-md transition-all inline-flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-xl bg-[#22177a] text-white text-xs font-bold hover:shadow-md transition-colors inline-flex items-center gap-1.5"
                   >
                     + ሰነድ አሁን መዝግብ
                   </button>
@@ -795,7 +689,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                 {files.map((doc) => (
                   <div
                     key={doc.id}
-                    className="rounded-2xl border border-slate-200/90 bg-white p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs hover:shadow-md hover:border-slate-300 transition-all"
+                    className="rounded-2xl border border-slate-200/90 bg-white p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs hover:shadow-md hover:border-slate-300 transition-colors"
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -850,7 +744,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                             date: doc.uploadDate,
                           })
                         }
-                        className="p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700 transition-all shadow-xs"
+                        className="p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700 transition-colors shadow-xs"
                         title="QR ኮድ አውጣ"
                       >
                         <QrCode className="w-4 h-4" />
@@ -858,7 +752,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
 
                       <button
                         onClick={() => onOpenFeedback(doc)}
-                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#22177a] to-[#311b92] text-white hover:shadow-md text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all"
+                        className="px-4 py-2 rounded-xl bg-[#22177a] text-white hover:shadow-md text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors"
                       >
                         <FileCheck className="w-4 h-4 text-amber-400" />
                         <span>ገምግም / ውሳኔ ስጥ</span>
@@ -892,10 +786,10 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
               return (
                 <div
                   key={w.id}
-                  className={`rounded-2xl p-5 flex flex-col justify-between space-y-3.5 transition-all duration-300 relative overflow-hidden group ${
+                  className={`rounded-2xl p-5 flex flex-col justify-between space-y-3.5 transition-colors duration-300 relative overflow-hidden group ${
                     isFirstWoreda
-                      ? 'bg-gradient-to-br from-[#22177a] via-[#1a1163] to-[#120947] text-white border border-amber-400/40 shadow-md hover:shadow-xl hover:shadow-[#22177a]/25 hover:-translate-y-1'
-                      : 'bg-white text-slate-800 border border-slate-200/90 shadow-xs hover:shadow-lg hover:border-slate-300 hover:-translate-y-1'
+                      ? 'bg-[#22177a] text-white border border-amber-400/40 shadow-md   '
+                      : 'bg-white text-slate-800 border border-slate-200/90 shadow-xs  hover:border-slate-300 '
                   }`}
                 >
                   <div className="flex items-start justify-between relative z-10">
@@ -922,7 +816,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                           docCount: woredaAllDocs.length,
                         })
                       }
-                      className={`p-1.5 rounded-xl transition-all ${
+                      className={`p-1.5 rounded-xl transition-colors ${
                         isFirstWoreda
                           ? 'border border-white/20 bg-white/10 hover:bg-white hover:text-[#22177a] text-white'
                           : 'border border-slate-200 bg-slate-50 hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700'
@@ -944,10 +838,10 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
 
                   <button
                     onClick={() => setNavState({ view: 'woreda-sectors', woreda: w })}
-                    className={`w-full py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 relative z-10 shadow-xs ${
+                    className={`w-full py-2 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 relative z-10 shadow-xs ${
                       isFirstWoreda
                         ? 'bg-amber-400 text-slate-950 hover:bg-amber-300'
-                        : 'bg-gradient-to-r from-[#22177a] to-[#311b92] text-white hover:shadow-md'
+                        : 'bg-[#22177a] text-white hover:shadow-md'
                     }`}
                   >
                     <span>ዘርፎችን ክፈት</span>
@@ -955,8 +849,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                   </button>
 
                   {isFirstWoreda && (
-                    <div className="absolute -right-2 -bottom-2 opacity-25 pointer-events-none group-hover:scale-110 transition-transform">
-                      <PartyFlameSwoosh size="sm" />
+                    <div className="absolute -right-2 -bottom-2 opacity-25 pointer-events-none  transition-transform">
                     </div>
                   )}
                 </div>
@@ -1000,19 +893,19 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
               return (
                 <div
                   key={sec.id}
-                  className={`rounded-2xl p-5 flex flex-col justify-between space-y-4 transition-all duration-300 relative overflow-hidden group ${
+                  className={`rounded-2xl p-5 flex flex-col justify-between space-y-4 transition-colors duration-300 relative overflow-hidden group ${
                     isFirst
-                      ? 'bg-gradient-to-br from-[#22177a] via-[#1a1163] to-[#120947] text-white border border-amber-400/40 shadow-md hover:shadow-xl hover:shadow-[#22177a]/25 hover:-translate-y-1'
-                      : 'bg-white text-slate-800 border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-slate-300 hover:-translate-y-1'
+                      ? 'bg-[#22177a] text-white border border-amber-400/40 shadow-md   '
+                      : 'bg-white text-slate-800 border border-slate-200/90 shadow-xs  hover:border-slate-300 '
                   }`}
                 >
                   <div className="flex items-start justify-between relative z-10">
                     <div className="flex items-center gap-3">
                       <div
-                        className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-all ${
+                        className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-colors ${
                           isFirst
-                            ? 'border-amber-400/40 bg-[#140d4f] text-amber-400 group-hover:scale-105'
-                            : 'border-slate-200 bg-slate-50 text-[#22177a] group-hover:bg-[#22177a] group-hover:text-white group-hover:scale-105'
+                            ? 'border-amber-400/40 bg-[#140d4f] text-amber-400 '
+                            : 'border-slate-200 bg-slate-50 text-[#22177a] group-hover:bg-[#22177a] group-hover:text-white '
                         }`}
                       >
                         <Folder className="w-5 h-5" />
@@ -1046,7 +939,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                           }
                         )
                       }
-                      className={`p-2 rounded-xl transition-all ${
+                      className={`p-2 rounded-xl transition-colors ${
                         isFirst
                           ? 'border border-white/20 bg-white/10 hover:bg-white hover:text-[#22177a] text-white'
                           : 'border border-slate-200 bg-slate-50 hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700'
@@ -1085,10 +978,10 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                         categoryFilter: 'ሁሉም',
                       })
                     }
-                    className={`w-full py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 relative z-10 shadow-xs ${
+                    className={`w-full py-2.5 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 relative z-10 shadow-xs ${
                       isFirst
                         ? 'bg-amber-400 text-slate-950 hover:bg-amber-300'
-                        : 'bg-gradient-to-r from-[#22177a] to-[#311b92] text-white hover:shadow-md'
+                        : 'bg-[#22177a] text-white hover:shadow-md'
                     }`}
                   >
                     <span>ፋይሎችን ክፈት</span>
@@ -1096,8 +989,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                   </button>
 
                   {isFirst && (
-                    <div className="absolute -right-3 -bottom-3 opacity-25 pointer-events-none group-hover:scale-110 transition-transform">
-                      <PartyFlameSwoosh size="md" />
+                    <div className="absolute -right-3 -bottom-3 opacity-25 pointer-events-none  transition-transform">
                     </div>
                   )}
                 </div>
@@ -1125,7 +1017,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                       categoryFilter: cat,
                     })
                   }
-                  className={`px-3.5 py-1.5 rounded-full font-bold text-xs transition-all whitespace-nowrap ${
+                  className={`px-3.5 py-1.5 rounded-full font-bold text-xs transition-colors whitespace-nowrap ${
                     navState.categoryFilter === cat
                       ? 'bg-[#22177a] text-white shadow-xs scale-[1.02]'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/60'
@@ -1144,7 +1036,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                 placeholder="በርዕስ ወይም በቁጥር ፈልግ..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#22177a]/20 focus:bg-white transition-all"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#22177a]/20 focus:bg-white transition-colors"
               />
             </div>
           </div>
@@ -1181,7 +1073,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                         sector: navState.sector.name,
                       })
                     }
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#22177a] to-[#311b92] text-white text-xs font-bold hover:shadow-md transition-all inline-flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-xl bg-[#22177a] text-white text-xs font-bold hover:shadow-md transition-colors inline-flex items-center gap-1.5"
                   >
                     + ሰነድ አሁን መዝግብ
                   </button>
@@ -1194,7 +1086,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                 {files.map((doc) => (
                   <div
                     key={doc.id}
-                    className="rounded-2xl border border-slate-200/90 bg-white p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs hover:shadow-md hover:border-slate-300 transition-all"
+                    className="rounded-2xl border border-slate-200/90 bg-white p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs hover:shadow-md hover:border-slate-300 transition-colors"
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -1250,7 +1142,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                             date: doc.uploadDate,
                           })
                         }
-                        className="p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700 transition-all shadow-xs"
+                        className="p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700 transition-colors shadow-xs"
                         title="QR ኮድ አውጣ"
                       >
                         <QrCode className="w-4 h-4" />
@@ -1258,7 +1150,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
 
                       <button
                         onClick={() => onOpenFeedback(doc)}
-                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#22177a] to-[#311b92] text-white hover:shadow-md text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all"
+                        className="px-4 py-2 rounded-xl bg-[#22177a] text-white hover:shadow-md text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors"
                       >
                         <FileCheck className="w-4 h-4 text-amber-400" />
                         <span>ገምግም / ውሳኔ ስጥ</span>

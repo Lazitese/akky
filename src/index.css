@@ -2,14 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --chart-1: #22177a;
-  --chart-2: #f59e0b;
-  --chart-3: #10b981;
-  --chart-4: #3b82f6;
-  --chart-5: #e11d48;
-}
-
 @layer base {
   body {
     @apply bg-slate-50 text-slate-900 antialiased selection:bg-[#22177a] selection:text-white;
@@ -17,7 +9,7 @@
   }
 }
 
-/* Modern Sleek Scrollbar */
+/* Subtle Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -33,11 +25,11 @@
   background: #94a3b8;
 }
 
-/* Keyframe animations for Modern SaaS feel */
+/* Single restrained entrance transition */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -45,37 +37,11 @@
   }
 }
 
-@keyframes pulseGlow {
-  0%, 100% {
-    box-shadow: 0 0 15px rgba(245, 158, 11, 0.25);
-  }
-  50% {
-    box-shadow: 0 0 25px rgba(245, 158, 11, 0.45);
-  }
-}
-
-@keyframes flameFloat {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-4px) rotate(1.5deg);
-  }
-}
-
 .animate-fadeIn {
-  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.2s ease-out forwards;
 }
 
-.animate-flameFloat {
-  animation: flameFloat 4s ease-in-out infinite;
-}
-
-.glow-amber {
-  animation: pulseGlow 3s infinite;
-}
-
-/* Modern SaaS card hover utilities */
+/* Unified neutral surface card */
 .saas-card {
-  @apply bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-lg hover:border-slate-300 transition-all duration-300;
+  @apply bg-white rounded-xl border border-slate-200 transition-colors duration-150;
 }
