@@ -134,26 +134,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Pure White Sidebar Column */}
         <div className="flex min-w-0 flex-1 flex-col bg-white">
-          {/* Brand Header with Subtle Architectural Crest Watermark */}
-          <div className="relative flex h-16 shrink-0 items-center justify-between gap-3 overflow-hidden border-b border-slate-200 px-4">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 120 64"
-              fill="none"
-              className="pointer-events-none absolute right-0 top-0 h-16 w-28 text-[#1E3A8A]/[0.05]"
-            >
-              <path
-                d="M44 64L84 8L120 44V64H44Z"
-                fill="currentColor"
-              />
-              <path
-                d="M72 64L98 28L120 50V64H72Z"
-                fill="#D97706"
-                fillOpacity="0.45"
-              />
-            </svg>
-
-            <div className="relative z-10 flex min-w-0 items-center gap-3">
+          {/* Clean Brand Header */}
+          <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4">
+            <div className="flex min-w-0 items-center gap-3">
               <CivicEmblem size="md" tone="light" />
               <div className="min-w-0">
                 <div className="truncate text-[14px] font-semibold leading-tight text-[#1E3A8A]">
@@ -168,7 +151,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors md:hidden"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors md:hidden"
               aria-label="ዝጋ"
             >
               <X className="h-4 w-4" strokeWidth={1.5} />
