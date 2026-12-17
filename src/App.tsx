@@ -92,6 +92,7 @@ import { INITIAL_PUBLIC_OPINIONS, INITIAL_COMPETITIONS } from './data/mockPublic
 
 // Module 8: Complaints, Anonymous Tips & Appointment Booking
 import { ServiceComplaintsDashboard } from './components/complaints/ServiceComplaintsDashboard';
+import { AppointmentsDashboard } from './components/complaints/AppointmentsDashboard';
 import { PublicServiceMode, PublicServicePortal } from './components/complaints/PublicServicePortal';
 import {
   AppointmentRequest,
@@ -1181,10 +1182,16 @@ export const App: React.FC = () => {
             <ServiceComplaintsDashboard
               currentUser={currentUser}
               tickets={serviceTickets}
-              appointments={appointments}
               onUpdateTicket={handleUpdateServiceTicket}
-              onUpdateAppointment={handleUpdateAppointment}
               onOpenPublicPortal={(mode) => setServicePortalMode(mode)}
+            />
+          )}
+          {activeModule === 'appointments' && (
+            <AppointmentsDashboard
+              currentUser={currentUser}
+              appointments={appointments}
+              onUpdateAppointment={handleUpdateAppointment}
+              onOpenPublicAppointmentForm={() => setServicePortalMode('APPOINTMENT')}
             />
           )}
         </main>

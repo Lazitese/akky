@@ -23,6 +23,7 @@ const MODULE_TO_SLUG: Record<ActiveModuleType, string> = {
   hrms: 'members',
   surveys: 'surveys',
   complaints: 'complaints',
+  appointments: 'appointments',
 };
 
 const SLUG_TO_MODULE: Record<string, ActiveModuleType> = {
@@ -41,6 +42,8 @@ const SLUG_TO_MODULE: Record<string, ActiveModuleType> = {
   hrms: 'hrms',
   surveys: 'surveys',
   complaints: 'complaints',
+  appointments: 'appointments',
+  qetero: 'appointments',
 };
 
 export function getRoleBasePath(user: User): string {

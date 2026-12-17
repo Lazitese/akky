@@ -27,7 +27,8 @@ export type ActiveModuleType =
   | 'public_opinion'
   | 'qa_competition'
   | 'surveys'
-  | 'complaints';
+  | 'complaints'
+  | 'appointments';
 
 interface SidebarProps {
   activeTab: string;
@@ -63,6 +64,7 @@ const ACTIVE_MODULE_SET = new Set<string>([
   'qa_competition',
   'surveys',
   'complaints',
+  'appointments',
 ]);
 
 export const Sidebar: React.FC<SidebarProps> = ({
