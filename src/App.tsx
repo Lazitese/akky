@@ -1048,6 +1048,7 @@ export const App: React.FC = () => {
         onClose={() => setIsSidebarOpen(false)}
         currentUser={currentUser}
         onLogout={() => setIsPortalsHubOpen(true)}
+        onOpenSwitchRole={() => setIsRoleSwitcherOpen(true)}
         docCount={roleFilteredDocs.length}
         trendCount={trends.length}
         ideaCount={ideas.length}
