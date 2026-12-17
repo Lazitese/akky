@@ -46,11 +46,11 @@ interface HrmsDashboardProps {
 type HrmsTab = 'DIRECTORY' | 'SUPPORTERS' | 'CADRES' | 'TASKS' | 'ANALYTICS';
 
 const TIER_BADGE: Record<MemberTier, string> = {
-  'ልዩ የኮር እጩ አመራር': 'bg-[#1E3A8A] text-[#FACC15] border-[#1E3A8A]',
-  'ተኪ ዕጩ አመራር': 'bg-[#0284C7]/[0.08] text-[#1E3A8A] border-[#0284C7]/25',
-  'ግንባር ቀደም አባል': 'bg-amber-50 text-amber-800 border-amber-200',
+  'ልዩ የኮር እጩ አመራር': 'bg-[#1E3A8A] text-white border-[#1E3A8A]',
+  'ተኪ ዕጩ አመራር': 'bg-[#0284C7]/10 text-[#0369A1] border-[#0284C7]/25',
+  'ግንባር ቀደም አባል': 'bg-emerald-50 text-emerald-800 border-emerald-200',
   'ነባር አባል': 'bg-slate-100 text-slate-700 border-slate-200',
-  'ደጋፊ አባል': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  'ደጋፊ አባል': 'bg-white text-slate-600 border-slate-300',
 };
 
 export const HrmsDashboard: React.FC<HrmsDashboardProps> = ({
