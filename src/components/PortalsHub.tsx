@@ -11,7 +11,7 @@ import {
   MessageSquareWarning,
   ShieldAlert,
   CalendarCheck,
-  Search,
+  ClipboardList,
   ArrowRight,
   ArrowLeft,
 } from 'lucide-react';
@@ -26,6 +26,7 @@ interface PortalsHubProps {
   onEnterPublicOpinion: () => void;
   onEnterPublicQuiz: () => void;
   onEnterServicePortal: (mode: PublicServiceMode) => void;
+  onEnterPublicSurvey: () => void;
   onBack?: () => void;
 }
 
@@ -36,6 +37,7 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
   onEnterPublicOpinion,
   onEnterPublicQuiz,
   onEnterServicePortal,
+  onEnterPublicSurvey,
   onBack,
 }) => {
   const superAdmin = PRESET_USERS.find((u) => u.role === 'SUBCITY_SUPER_ADMIN') || PRESET_USERS[0];
@@ -164,6 +166,15 @@ export const PortalsHub: React.FC<PortalsHubProps> = ({
       userLabel: 'Appointment Booking',
       icon: CalendarCheck,
       onClick: () => onEnterServicePortal('APPOINTMENT'),
+    },
+    {
+      id: 'public-survey',
+      roleTag: 'ለህዝብ ክፍት (Public Link)',
+      title: 'የዳሰሳ ጥናት መሙያ ቅጽ',
+      subtitle: 'የሶፍትዌር ፍላጎት፣ የስልጠና ፍላጎት እና ሌሎች የዳሰሳ ጥናቶችን በቀጥታ የሚሞሉበት ገጽ',
+      userLabel: 'Public Survey Form',
+      icon: ClipboardList,
+      onClick: onEnterPublicSurvey,
     },
   ];
 

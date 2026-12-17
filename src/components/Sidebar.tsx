@@ -28,6 +28,7 @@ export type ActiveModuleType =
   | 'hrms'
   | 'public_opinion'
   | 'qa_competition'
+  | 'surveys'
   | 'complaints';
 
 interface SidebarProps {
@@ -45,6 +46,7 @@ interface SidebarProps {
   memberCount?: number;
   opinionCount?: number;
   competitionCount?: number;
+  surveysCount?: number;
   complaintsCount?: number;
   revisionCount: number;
   activeModule: ActiveModuleType;
@@ -66,6 +68,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   memberCount = 8,
   opinionCount = 4,
   competitionCount = 2,
+  surveysCount = 2,
   complaintsCount = 6,
   revisionCount,
   activeModule,
@@ -157,8 +160,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
       id: 'surveys',
       label: 'የዳሰሳ ጥናት',
       icon: ClipboardList,
-      active: false,
-      tag: 'በቅርቡ',
+      active: true,
+      badge: `${surveysCount}`,
     },
     {
       id: 'complaints',
@@ -267,6 +270,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         item.id === 'hrms' ||
                         item.id === 'public_opinion' ||
                         item.id === 'qa_competition' ||
+                        item.id === 'surveys' ||
                         item.id === 'complaints'
                       ) {
                         onSelectModule(item.id);

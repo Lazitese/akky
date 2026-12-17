@@ -100,6 +100,12 @@ import {
 } from './types/complaints';
 import { INITIAL_APPOINTMENTS, INITIAL_SERVICE_TICKETS } from './data/mockComplaints';
 
+// Module 7: Surveys Platform (Sletena-structured)
+import { SurveysDashboard } from './components/surveys/SurveysDashboard';
+import { PublicSurveyFormPage } from './components/surveys/PublicSurveyFormPage';
+import { SurveyForm, SurveySubmission } from './types/surveys';
+import { INITIAL_SURVEYS, INITIAL_SURVEY_SUBMISSIONS } from './data/mockSurveys';
+
 import { DocumentItem, FeedbackEntry, LevelType, Sector, Woreda } from './types/dms';
 import { User, PRESET_USERS } from './types/auth';
 import { INITIAL_DOCUMENTS, SECTORS as INITIAL_SECTORS, WOREDAS as INITIAL_WOREDAS } from './data/mockData';
@@ -130,12 +136,17 @@ export const App: React.FC = () => {
   const [competitions, setCompetitions] = useState<QuizCompetition[]>(INITIAL_COMPETITIONS);
   const [serviceTickets, setServiceTickets] = useState<ServiceTicket[]>(INITIAL_SERVICE_TICKETS);
   const [appointments, setAppointments] = useState<AppointmentRequest[]>(INITIAL_APPOINTMENTS);
+  const [surveys, setSurveys] = useState<SurveyForm[]>(INITIAL_SURVEYS);
+  const [surveySubmissions, setSurveySubmissions] = useState<SurveySubmission[]>(
+    INITIAL_SURVEY_SUBMISSIONS
+  );
 
   // Standalone Portals Hub & Public Pages State
   const [isPortalsHubOpen, setIsPortalsHubOpen] = useState<boolean>(true);
   const [isPublicOpinionPortalOpen, setIsPublicOpinionPortalOpen] = useState<boolean>(false);
   const [activePublicQuizId, setActivePublicQuizId] = useState<string | null>(null);
   const [servicePortalMode, setServicePortalMode] = useState<PublicServiceMode | null>(null);
+  const [activePublicSurveyId, setActivePublicSurveyId] = useState<string | null>(null);
   const [isLeaderPortalOpen, setIsLeaderPortalOpen] = useState<boolean>(false);
   const [leaderPortalUnitId, setLeaderPortalUnitId] = useState<string>('unit-fam-04-01');
 
@@ -616,11 +627,63 @@ export const App: React.FC = () => {
           setIsPublicSupporterFormOpen(false);
           setIsPublicOpinionPortalOpen(false);
           setActivePublicQuizId(null);
+          setActivePublicSurveyId(null);
           setServicePortalMode(mode);
+        }}
+        onEnterPublicSurvey={() => {
+          setIsPortalsHubOpen(false);
+          setIsLeaderPortalOpen(false);
+          setIsPublicSupporterFormOpen(false);
+          setIsPublicOpinionPortalOpen(false);
+          setActivePublicQuizId(null);
+          setServicePortalMode(null);
+          setActivePublicSurveyId(surveys[0]?.id || 'srv-1');
         }}
         onBack={() => setIsPortalsHubOpen(false)}
       />
     );
+  }
+
+  const handleSaveSurvey = (saved: SurveyForm) => {
+    setSurveys((prev) => {
+      const exists = prev.some((s) => s.id === saved.id);
+      return exists ? prev.map((s) => (s.id === saved.id ? saved : s)) : [saved, ...prev];
+    });
+  };
+
+  const handleDeleteSurvey = (id: string) => {
+    setSurveys((prev) => prev.filter((s) => s.id !== id));
+  };
+
+  const handleToggleSurveyActive = (id: string) => {
+    setSurveys((prev) =>
+      prev.map((s) => (s.id === id ? { ...s, isActive: !s.isActive } : s))
+    );
+  };
+
+  const handleSubmitSurvey = (submission: SurveySubmission) => {
+    setSurveySubmissions((prev) => [submission, ...prev]);
+  };
+
+  // Standalone Public Survey Form Page
+  if (activePublicSurveyId) {
+    const activeSurvey =
+      surveys.find((s) => s.id === activePublicSurveyId) || surveys[0];
+    if (activeSurvey) {
+      return (
+        <PublicSurveyFormPage
+          survey={activeSurvey}
+          allSurveys={surveys}
+          woredas={woredas}
+          onSelectSurvey={(id) => setActivePublicSurveyId(id)}
+          onSubmitSurvey={handleSubmitSurvey}
+          onExit={() => {
+            setActivePublicSurveyId(null);
+            setIsPortalsHubOpen(true);
+          }}
+        />
+      );
+    }
   }
 
   const handleSubmitPublicOpinion = (item: PublicOpinionItem) => {
@@ -894,6 +957,7 @@ export const App: React.FC = () => {
         memberCount={hrmsMembers.length}
         opinionCount={publicOpinions.length}
         competitionCount={competitions.length}
+        surveysCount={surveys.length}
         complaintsCount={serviceTickets.length + appointments.length}
         revisionCount={revisionCount}
         activeModule={activeModule}
@@ -998,6 +1062,18 @@ export const App: React.FC = () => {
               competitions={competitions}
               onCreateCompetition={handleCreateCompetition}
               onOpenPublicQuiz={(compId) => setActivePublicQuizId(compId)}
+            />
+          )}
+
+          {activeModule === 'surveys' && (
+            <SurveysDashboard
+              currentUser={currentUser}
+              surveys={surveys}
+              submissions={surveySubmissions}
+              onSaveSurvey={handleSaveSurvey}
+              onDeleteSurvey={handleDeleteSurvey}
+              onToggleSurveyActive={handleToggleSurveyActive}
+              onOpenPublicSurvey={(id) => setActivePublicSurveyId(id)}
             />
           )}
 
