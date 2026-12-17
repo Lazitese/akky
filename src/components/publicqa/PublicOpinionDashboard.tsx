@@ -8,11 +8,14 @@ import {
   X,
   Search,
   MessagesSquare,
+  CheckCircle2,
+  Clock,
 } from 'lucide-react';
 import { User } from '../../types/auth';
 import { PublicOpinionItem } from '../../types/publicQa';
 import { PageHero } from '../ui/PageHero';
 import { StatCard } from '../ui/StatCard';
+import { ProsperityCardShell } from '../ui/ProsperityCardShell';
 
 interface PublicOpinionDashboardProps {
   currentUser: User;
@@ -111,22 +114,32 @@ export const PublicOpinionDashboard: React.FC<PublicOpinionDashboardProps> = ({
           label="ጠቅላላ የህዝብ አተያዮች"
           value={opinions.length}
           meta="በQR / Link የገቡ"
+          tone="brand"
+          icon={MessagesSquare}
+          sparkVariant="rise"
+          index={0}
         />
         <StatCard
           label="ምላሽ የተሰጠባቸው"
           value={repliedCount}
           meta="ይፋዊ ምላሽ የተላከላቸው"
-          tone="success"
+          tone="sky"
+          icon={CheckCircle2}
+          sparkVariant="climb"
+          index={1}
         />
         <StatCard
           label="አዲስ በመጠባበቅ ላይ"
           value={pendingCount}
           meta="ምላሽ የሚፈልጉ"
           tone="warning"
+          icon={Clock}
+          sparkVariant="dip"
+          index={2}
         />
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-sm">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -135,7 +148,7 @@ export const PublicOpinionDashboard: React.FC<PublicOpinionDashboardProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="በኮድ፣ ርዕስ ወይም ሀሳብ ይፈልጉ..."
-              className="w-full pl-8 pr-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#22177a]"
+              className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50/60 text-xs focus:bg-white focus:outline-none focus:border-[#1E3A8A]"
             />
           </div>
           <div className="flex items-center gap-1.5">
@@ -144,9 +157,9 @@ export const PublicOpinionDashboard: React.FC<PublicOpinionDashboardProps> = ({
                 key={st}
                 type="button"
                 onClick={() => setStatusFilter(st)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
                   statusFilter === st
-                    ? 'bg-[#22177a] text-white border-[#22177a]'
+                    ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]'
                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                 }`}
               >
@@ -161,59 +174,65 @@ export const PublicOpinionDashboard: React.FC<PublicOpinionDashboardProps> = ({
             የተገኘ የህዝብ አተያይ የለም
           </div>
         ) : (
-          <div className="space-y-3">
-            {scopedOpinions.map((op) => (
-              <div
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {scopedOpinions.map((op, idx) => (
+              <ProsperityCardShell
                 key={op.id}
-                className="rounded-xl border border-slate-200 p-4 space-y-3 bg-white"
+                index={idx}
+                accentColor={op.status === 'ምላሽ የተሰጠበት' ? '#0284C7' : '#F59E0B'}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-[#22177a]">
-                      {op.trackingCode}
-                    </span>
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">
-                      {op.topic}
-                    </span>
-                    <span
-                      className={`text-[11px] font-medium px-2 py-0.5 rounded border ${
-                        op.status === 'ምላሽ የተሰጠበት'
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          : 'bg-amber-50 text-amber-700 border-amber-200'
-                      }`}
-                    >
-                      {op.status}
-                    </span>
-                  </div>
-                  <span className="text-[11px] font-mono text-slate-400">{op.submittedAt}</span>
-                </div>
-
-                <p className="text-sm text-slate-800 leading-relaxed">{op.message}</p>
-
-                <div className="text-xs text-slate-500 flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span>አቅራቢ: {op.submitterName}</span>
-                  {op.phone && <span>· {op.phone}</span>}
-                  <span>· {op.woredaName}</span>
-                </div>
-
-                {op.replyText && replyingId !== op.id && (
-                  <div className="rounded-lg bg-emerald-50/70 border border-emerald-200 p-3 space-y-1">
-                    <div className="text-[11px] font-semibold text-emerald-800 flex items-center justify-between">
-                      <span>የተሰጠ ምላሽ ({op.repliedBy})</span>
-                      <span className="font-mono text-emerald-700">{op.repliedAt}</span>
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#1E3A8A]/[0.07] text-[#1E3A8A]">
+                        {op.trackingCode}
+                      </span>
+                      <span
+                        className={`text-[11px] font-medium px-2 py-0.5 rounded-md border ${
+                          op.status === 'ምላሽ የተሰጠበት'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-amber-50 text-amber-700 border-amber-200'
+                        }`}
+                      >
+                        {op.status}
+                      </span>
                     </div>
-                    <p className="text-xs text-emerald-900 leading-relaxed">{op.replyText}</p>
+                    <span className="text-[11px] font-mono tabular-nums text-slate-400">
+                      {op.submittedAt}
+                    </span>
                   </div>
-                )}
+
+                  <div className="text-[11px] font-medium text-[#0284C7] truncate">
+                    {op.topic}
+                  </div>
+
+                  <p className={`text-xs text-slate-700 leading-relaxed ${replyingId === op.id ? '' : 'line-clamp-3'}`}>
+                    {op.message}
+                  </p>
+
+                  <div className="text-[11px] text-slate-500 truncate">
+                    {op.submitterName} · {op.woredaName}
+                  </div>
+
+                  {op.replyText && replyingId !== op.id && (
+                    <div className="rounded-lg bg-emerald-50/70 border border-emerald-200 p-2.5 space-y-1">
+                      <div className="text-[10.5px] font-semibold text-emerald-800 flex items-center justify-between">
+                        <span>የተሰጠ ምላሽ ({op.repliedBy})</span>
+                        <span className="font-mono text-emerald-700">{op.repliedAt}</span>
+                      </div>
+                      <p className="text-[11px] text-emerald-900 line-clamp-2">{op.replyText}</p>
+                    </div>
+                  )}
+                </div>
 
                 {replyingId === op.id ? (
-                  <div className="space-y-2 pt-2 border-t border-slate-100">
+                  <div className="space-y-2 pt-3 border-t border-slate-100">
                     <textarea
                       rows={2}
                       value={replyDraft}
                       onChange={(e) => setReplyDraft(e.target.value)}
                       placeholder="ለህዝብ አተያዩ የሚሰጠውን ይፋዊ ምላሽ እዚህ ይጻፉ..."
-                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-[#22177a]"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-[#1E3A8A]"
                     />
                     <div className="flex items-center justify-end gap-2">
                       <button
@@ -229,28 +248,28 @@ export const PublicOpinionDashboard: React.FC<PublicOpinionDashboardProps> = ({
                       <button
                         type="button"
                         onClick={() => handleSaveReply(op.id)}
-                        className="px-3.5 py-1.5 rounded-lg bg-[#22177a] text-white text-xs font-medium inline-flex items-center gap-1.5"
+                        className="px-3.5 py-1.5 rounded-lg bg-[#1E3A8A] text-white text-xs font-medium inline-flex items-center gap-1.5"
                       >
-                        <Send className="w-3.5 h-3.5 text-amber-400" />
+                        <Send className="w-3.5 h-3.5 text-[#FACC15]" />
                         <span>ምላሽ ላክ</span>
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <div className="pt-2 border-t border-slate-100 flex justify-end">
+                  <div className="pt-3 border-t border-slate-100 flex justify-end">
                     <button
                       type="button"
                       onClick={() => {
                         setReplyingId(op.id);
                         setReplyDraft(op.replyText || '');
                       }}
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700 text-xs font-medium transition-colors"
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-[#1E3A8A] hover:text-white hover:border-[#1E3A8A] text-slate-700 text-xs font-medium transition-colors"
                     >
                       {op.replyText ? 'ምላሽ አስተካክል' : 'ምላሽ ስጥ'}
                     </button>
                   </div>
                 )}
-              </div>
+              </ProsperityCardShell>
             ))}
           </div>
         )}

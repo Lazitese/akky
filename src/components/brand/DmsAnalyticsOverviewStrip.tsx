@@ -1,11 +1,13 @@
 import React from 'react';
 import {
-  ArrowDownRight,
-  ArrowUpRight,
   BarChart3,
+  FileCheck2,
+  FileEdit,
+  FileStack,
   HardDrive,
-  MoreVertical,
+  QrCode,
 } from 'lucide-react';
+import { StatCard } from '../ui/StatCard';
 
 interface DmsAnalyticsOverviewStripProps {
   totalDocs: number;
@@ -16,115 +18,9 @@ interface DmsAnalyticsOverviewStripProps {
   revisionDocsCount: number;
 }
 
-interface SparklineCardProps {
-  title: string;
-  value: number;
-  trendDirection: 'up' | 'down';
-  trendText: string;
-  compareText: string;
-  strokeColor: string;
-  accentTextClass: string;
-  linePath: string;
-  areaPath: string;
-  dotX: number;
-  dotY: number;
-}
-
-const MiniSparkline: React.FC<{
-  strokeColor: string;
-  linePath: string;
-  areaPath: string;
-  dotX: number;
-  dotY: number;
-}> = ({ strokeColor, linePath, areaPath, dotX, dotY }) => {
-  return (
-    <svg
-      viewBox="0 0 96 44"
-      fill="none"
-      aria-hidden="true"
-      className="h-10 w-20 shrink-0 overflow-visible"
-    >
-      <path d={areaPath} fill={strokeColor} fillOpacity="0.11" />
-      <path
-        d={linePath}
-        stroke={strokeColor}
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx={dotX} cy={dotY} r="5.5" fill={strokeColor} fillOpacity="0.16" />
-      <circle
-        cx={dotX}
-        cy={dotY}
-        r="2.75"
-        fill="#FFFFFF"
-        stroke={strokeColor}
-        strokeWidth="1.9"
-      />
-    </svg>
-  );
-};
-
-const SparklineKpiCard: React.FC<SparklineCardProps> = ({
-  title,
-  value,
-  trendDirection,
-  trendText,
-  compareText,
-  strokeColor,
-  accentTextClass,
-  linePath,
-  areaPath,
-  dotX,
-  dotY,
-}) => {
-  const TrendIcon = trendDirection === 'up' ? ArrowUpRight : ArrowDownRight;
-
-  return (
-    <div className="group flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 xl:p-5 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-slate-300">
-      {/* Top Row: Clean Title + Menu Trigger */}
-      <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-xs font-medium text-slate-600">
-          {title}
-        </span>
-        <MoreVertical
-          className="size-4 shrink-0 text-slate-400 transition-colors group-hover:text-slate-600"
-          strokeWidth={1.6}
-        />
-      </div>
-
-      {/* Bottom Split: Left Metric + Delta | Right Brand Sparkline */}
-      <div className="flex items-end justify-between gap-2">
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <div className="font-mono text-2xl font-semibold leading-none tracking-tight text-slate-900 tabular-nums sm:text-3xl">
-            {value}
-          </div>
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-tight">
-            <span
-              className={`inline-flex items-center gap-0.5 font-mono font-semibold tabular-nums ${accentTextClass}`}
-            >
-              <TrendIcon className="size-3.5 shrink-0" strokeWidth={2} />
-              <span>{trendText}</span>
-            </span>
-            <span className="whitespace-nowrap text-slate-500">{compareText}</span>
-          </div>
-        </div>
-
-        <MiniSparkline
-          strokeColor={strokeColor}
-          linePath={linePath}
-          areaPath={areaPath}
-          dotX={dotX}
-          dotY={dotY}
-        />
-      </div>
-    </div>
-  );
-};
-
 /**
  * Light-mode executive Analytics strip combining Storage telemetry header
- * with 4 crisp Prosperity-branded sparkline KPI cards.
+ * with 4 unified Prosperity KPI StatCards.
  */
 export const DmsAnalyticsOverviewStrip: React.FC<DmsAnalyticsOverviewStripProps> = ({
   totalDocs,
@@ -183,62 +79,54 @@ export const DmsAnalyticsOverviewStrip: React.FC<DmsAnalyticsOverviewStripProps>
         </div>
       </div>
 
-      {/* 4 Light-Mode Sparkline KPI Cards in Prosperity Brand Spectrum */}
+      {/* 4 Unified Animated Prosperity KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <SparklineKpiCard
-          title="ጠቅላላ ሰነዶች"
+        <StatCard
+          label="ጠቅላላ ሰነዶች"
           value={totalDocs}
           trendDirection="up"
           trendText={`${subcityDocsCount}+${woredaDocsCount}`}
           compareText="HQ + ወረዳ"
-          strokeColor="#1E3A8A"
-          accentTextClass="text-[#1E3A8A]"
-          linePath="M2 36 L14 29 L24 32 L34 21 L44 24 L54 14 L64 17 L76 8 L88 12 L94 7"
-          areaPath="M2 36 L14 29 L24 32 L34 21 L44 24 L54 14 L64 17 L76 8 L88 12 L94 7 L94 42 L2 42 Z"
-          dotX={64}
-          dotY={17}
+          tone="brand"
+          icon={FileStack}
+          sparkVariant="rise"
+          index={0}
         />
 
-        <SparklineKpiCard
-          title="የጸደቁ ፋይሎች"
+        <StatCard
+          label="የጸደቁ ፋይሎች"
           value={approvedDocsCount}
           trendDirection="up"
           trendText={`${approvedPct}%`}
           compareText="ተረጋግጧል"
-          strokeColor="#0284C7"
-          accentTextClass="text-[#0284C7]"
-          linePath="M2 37 C16 34 26 24 40 25 C52 26 60 15 74 13 C82 12 88 8 94 11"
-          areaPath="M2 37 C16 34 26 24 40 25 C52 26 60 15 74 13 C82 12 88 8 94 11 L94 42 L2 42 Z"
-          dotX={74}
-          dotY={13}
+          tone="sky"
+          icon={FileCheck2}
+          sparkVariant="climb"
+          index={1}
         />
 
-        <SparklineKpiCard
-          title="ክለሳ / ማሻሻያ"
+        <StatCard
+          label="ክለሳ / ማሻሻያ"
           value={revisionDocsCount}
           trendDirection="down"
           trendText={`${revisionPct}%`}
           compareText={`${inReviewDocsCount} በግምገማ`}
-          strokeColor="#F59E0B"
-          accentTextClass="text-[#D97706]"
-          linePath="M2 11 L16 17 L26 14 L38 22 L48 19 L62 28 L72 26 L84 34 L94 37"
-          areaPath="M2 11 L16 17 L26 14 L38 22 L48 19 L62 28 L72 26 L84 34 L94 37 L94 42 L2 42 Z"
-          dotX={62}
-          dotY={28}
+          tone="warning"
+          icon={FileEdit}
+          sparkVariant="dip"
+          index={2}
         />
 
-        <SparklineKpiCard
-          title="QR የተመሰጠረ"
+        <StatCard
+          label="QR የተመሰጠረ"
           value={totalDocs}
           trendDirection="up"
           trendText="100%"
           compareText="QR የተረጋገጠ"
-          strokeColor="#1E3A8A"
-          accentTextClass="text-[#1E3A8A]"
-          linePath="M2 35 C18 33 28 28 42 22 C54 17 64 20 76 11 C84 7 90 9 94 6"
-          areaPath="M2 35 C18 33 28 28 42 22 C54 17 64 20 76 11 C84 7 90 9 94 6 L94 42 L2 42 Z"
-          dotX={76}
-          dotY={11}
+          tone="brand"
+          icon={QrCode}
+          sparkVariant="surge"
+          index={3}
         />
       </div>
     </div>

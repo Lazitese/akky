@@ -15,6 +15,7 @@ import { User } from '../../types/auth';
 import { QuizCompetition, QuizQuestion } from '../../types/publicQa';
 import { PageHero } from '../ui/PageHero';
 import { StatCard } from '../ui/StatCard';
+import { ProsperityCardShell } from '../ui/ProsperityCardShell';
 
 interface QaCompetitionDashboardProps {
   currentUser: User;
@@ -159,25 +160,36 @@ export const QaCompetitionDashboard: React.FC<QaCompetitionDashboardProps> = ({
           value={competitions.length}
           meta="በጽሁፍ (Text-only)"
           tone="brand"
+          icon={Trophy}
+          sparkVariant="rise"
+          index={0}
         />
         <StatCard
           label="ጠቅላላ ጥያቄዎች"
           value={totalQuestions}
           meta="ከማሳያ ጥያቄ ውጪ"
+          tone="sky"
+          icon={Award}
+          sparkVariant="climb"
+          index={1}
         />
         <StatCard
           label="በመካሄድ ላይ ያሉ"
           value={competitions.filter((c) => c.status === 'በመካሄድ ላይ').length}
           meta="በPublic Link ክፍት"
-          tone="success"
+          tone="brand"
+          icon={Clock}
+          sparkVariant="surge"
+          index={2}
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {competitions.map((comp) => (
-          <div
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        {competitions.map((comp, idx) => (
+          <ProsperityCardShell
             key={comp.id}
-            className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between gap-4"
+            index={idx}
+            accentColor={comp.status === 'በመካሄድ ላይ' ? '#0284C7' : '#FACC15'}
           >
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -190,26 +202,26 @@ export const QaCompetitionDashboard: React.FC<QaCompetitionDashboardProps> = ({
                 >
                   {comp.status}
                 </span>
-                <span className="text-[11px] font-mono text-slate-500 inline-flex items-center gap-1">
-                  <Clock className="w-3 h-3" />
+                <span className="text-[11px] font-mono tabular-nums text-slate-500 inline-flex items-center gap-1">
+                  <Clock className="w-3 h-3 text-[#0284C7]" />
                   {comp.scheduledDate}
                 </span>
               </div>
 
-              <h3 className="text-sm font-semibold text-slate-900">{comp.title}</h3>
-              <p className="text-xs text-slate-500 leading-relaxed">{comp.description}</p>
+              <h3 className="text-sm font-semibold text-slate-900 line-clamp-2">{comp.title}</h3>
+              <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">{comp.description}</p>
 
               <div className="flex items-center gap-2 text-[11px] text-slate-600 pt-1">
-                <span className="px-2 py-0.5 rounded bg-slate-100">
-                  {comp.questions.length} ጥያቄዎች + 1 ማሳያ
+                <span className="px-2 py-0.5 rounded-md bg-slate-100 font-medium text-[#1E3A8A]">
+                  {comp.questions.length} ጥያቄዎች
                 </span>
-                <span className="px-2 py-0.5 rounded bg-slate-100">
-                  ያለ ምዝገባ (Public Link)
+                <span className="px-2 py-0.5 rounded-md bg-slate-100">
+                  Public Link
                 </span>
               </div>
 
               {/* Shareable Public Link Bar */}
-              <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2">
+              <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
                 <input
                   type="text"
                   readOnly
@@ -219,10 +231,10 @@ export const QaCompetitionDashboard: React.FC<QaCompetitionDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => handleCopyLink(comp.id)}
-                  className="px-2.5 py-1 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-medium inline-flex items-center gap-1 shrink-0"
+                  className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-medium inline-flex items-center gap-1 shrink-0"
                 >
                   <Copy className="w-3 h-3" />
-                  <span>{copiedId === comp.id ? 'ተቀድቷል' : 'ሊንክ ቅዳ'}</span>
+                  <span>{copiedId === comp.id ? 'ተቀድቷል' : 'ቅዳ'}</span>
                 </button>
               </div>
             </div>
@@ -233,19 +245,19 @@ export const QaCompetitionDashboard: React.FC<QaCompetitionDashboardProps> = ({
                 onClick={() => setQrComp(comp)}
                 className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1.5"
               >
-                <QrCode className="w-3.5 h-3.5 text-[#22177a]" />
-                <span>QR Code</span>
+                <QrCode className="w-3.5 h-3.5 text-[#1E3A8A]" />
+                <span>QR</span>
               </button>
               <button
                 type="button"
                 onClick={() => onOpenPublicQuiz(comp.id)}
-                className="px-4 py-1.5 rounded-lg bg-[#22177a] hover:bg-[#1a1163] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                className="px-3.5 py-1.5 rounded-lg bg-[#1E3A8A] hover:bg-[#172E6E] text-white text-xs font-semibold inline-flex items-center gap-1.5"
               >
-                <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
-                <span>የውድድር ሊንክ ክፈት</span>
+                <ExternalLink className="w-3.5 h-3.5 text-[#FACC15]" />
+                <span>ውድድር ክፈት</span>
               </button>
             </div>
-          </div>
+          </ProsperityCardShell>
         ))}
       </div>
 

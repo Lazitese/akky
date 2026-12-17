@@ -9,6 +9,8 @@ import {
   Building2,
   LocateFixed,
   CalendarRange,
+  Clock,
+  AlertTriangle,
 } from 'lucide-react';
 import { User } from '../../types/auth';
 import {
@@ -22,6 +24,7 @@ import { WOREDA_COMPLETION_STATS } from '../../data/mockMeetings';
 import { ChartPieDonutActive } from '../charts/ChartPieDonutActive';
 import { PageHero } from '../ui/PageHero';
 import { StatCard } from '../ui/StatCard';
+import { ProsperityCardShell } from '../ui/ProsperityCardShell';
 
 interface MeetingsDashboardProps {
   currentUser: User;
@@ -118,63 +121,79 @@ export const MeetingsDashboard: React.FC<MeetingsDashboardProps> = ({
       .slice(0, 5);
   }, [scopedMeetings]);
 
-  const renderMeetingRow = (m: MeetingRecord) => (
-    <div
+  const renderMeetingRow = (m: MeetingRecord, idx = 0) => (
+    <ProsperityCardShell
       key={m.id}
+      index={idx}
+      accentColor={m.gpsStatus === 'VERIFIED' ? '#0284C7' : '#E11D48'}
       onClick={() => onOpenMeetingDetail(m)}
-      className="rounded-xl border border-slate-200 bg-white p-4 hover:border-[#22177a] transition-colors cursor-pointer flex flex-col lg:flex-row lg:items-center justify-between gap-3"
     >
-      <div className="space-y-1.5 flex-1 min-w-0">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span
-            className={`px-2 py-0.5 rounded-md text-[11px] font-medium border ${STATUS_BADGE[m.status]}`}
-          >
-            {m.status}
-          </span>
-          <span
-            className={`inline-flex items-center gap-1 text-[11px] font-medium ${
-              m.gpsStatus === 'VERIFIED' ? 'text-emerald-700' : 'text-rose-700'
-            }`}
-          >
-            <MapPin className="w-3.5 h-3.5" />
-            {m.gpsStatus === 'VERIFIED'
-              ? `GPS ${m.distanceMeters}m`
-              : `ከቦታው ውጭ (${m.distanceMeters}m)`}
-          </span>
-          <span className="text-[11px] font-mono tabular-nums text-slate-400">
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span
+              className={`px-2 py-0.5 rounded-md text-[11px] font-medium border ${STATUS_BADGE[m.status]}`}
+            >
+              {m.status}
+            </span>
+            <span
+              className={`inline-flex items-center gap-1 text-[11px] font-medium ${
+                m.gpsStatus === 'VERIFIED' ? 'text-emerald-700' : 'text-rose-700'
+              }`}
+            >
+              <MapPin className="w-3.5 h-3.5" />
+              {m.gpsStatus === 'VERIFIED'
+                ? `GPS ${m.distanceMeters}m`
+                : `ከቦታው ውጭ (${m.distanceMeters}m)`}
+            </span>
+          </div>
+          <span className="text-[11px] font-mono tabular-nums text-slate-400 shrink-0">
             {m.meetingDate}
           </span>
         </div>
 
-        <div className="font-semibold text-sm text-slate-900 truncate">
-          {m.familyName ? `${m.familyName} · ` : ''}
-          {m.hibretName}{' '}
-          <span className="text-slate-500 font-normal text-xs">({m.woredaName})</span>
+        <div>
+          <div className="font-semibold text-sm text-slate-900 line-clamp-1">
+            {m.familyName ? `${m.familyName} · ` : ''}
+            {m.hibretName}
+          </div>
+          <div className="text-xs text-slate-500 truncate mt-0.5">
+            {m.woredaName} · {m.leaderName}
+          </div>
         </div>
 
-        <p className="text-xs text-slate-500 line-clamp-1">{m.minutesSummary}</p>
+        <div className="space-y-1.5 pt-1">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="text-slate-500">ምልዓተ-ጉባኤ</span>
+            <span className="font-semibold font-mono tabular-nums text-[#1E3A8A]">
+              {m.attendedMembers}/{m.totalMembers} ({m.quorumPercent}%)
+            </span>
+          </div>
+          <div className="h-1.5 w-full overflow-hidden rounded-sm bg-slate-100">
+            <div
+              style={{ width: `${Math.min(100, m.quorumPercent)}%` }}
+              className={`h-full rounded-sm ${
+                m.gpsStatus === 'VERIFIED' ? 'bg-[#0284C7]' : 'bg-rose-600'
+              }`}
+            />
+          </div>
+        </div>
       </div>
 
-      <div className="flex items-center justify-between lg:justify-end gap-4 shrink-0 border-t lg:border-t-0 pt-2.5 lg:pt-0 border-slate-100">
-        <div className="text-left lg:text-right">
-          <div className="text-xs font-semibold font-mono tabular-nums text-slate-900">
-            {m.attendedMembers}/{m.totalMembers} ({m.quorumPercent}%)
-          </div>
-          <div className="text-[11px] text-slate-500">{m.leaderName}</div>
-        </div>
+      <div className="flex items-center justify-end border-t border-slate-100 pt-3">
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             onOpenMeetingDetail(m);
           }}
-          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700 text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 group-hover:bg-[#1E3A8A] group-hover:text-white group-hover:border-[#1E3A8A] text-slate-700 text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
         >
           <Eye className="w-3.5 h-3.5" />
-          <span>ዝርዝር</span>
+          <span>ዝርዝር እይ</span>
         </button>
       </div>
-    </div>
+    </ProsperityCardShell>
   );
 
   // Fallback inline views for Family/Hibret roles if accessed directly
@@ -241,7 +260,9 @@ export const MeetingsDashboard: React.FC<MeetingsDashboardProps> = ({
           </div>
         )}
 
-        <div className="space-y-2.5">{scopedMeetings.map(renderMeetingRow)}</div>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {scopedMeetings.map((m, idx) => renderMeetingRow(m, idx))}
+        </div>
       </div>
     );
   }
@@ -411,31 +432,45 @@ export const MeetingsDashboard: React.FC<MeetingsDashboardProps> = ({
         </div>
       ) : (
         <>
-          {/* 4 Clean Unslopped KPI Stat Cards */}
+          {/* 4 Unified Animated Prosperity KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <StatCard
               label={adminTab === 'FAMILY_MONTHLY' ? 'የተካሄዱ ስብሰባዎች' : 'የተካሄዱ ኮንፈረንሶች'}
               value={adminTab === 'FAMILY_MONTHLY' ? '2,318' : '412'}
-              meta={adminTab === 'FAMILY_MONTHLY' ? '86% ከ 2,697 ቤተሰቦች' : '88% ከ 467 ህብረቶች'}
-              tone="success"
+              trendDirection="up"
+              trendText={adminTab === 'FAMILY_MONTHLY' ? '86%' : '88%'}
+              compareText={adminTab === 'FAMILY_MONTHLY' ? 'ከ 2,697 ቤተሰቦች' : 'ከ 467 ህብረቶች'}
+              tone="sky"
+              icon={CalendarRange}
+              sparkVariant="rise"
+              index={0}
             />
             <StatCard
               label="በግምገማ ላይ ያሉ"
               value={pendingCount}
               meta="የህብረት / ወረዳ ማጽደቂያ ወረፋ"
               tone="brand"
+              icon={Clock}
+              sparkVariant="climb"
+              index={1}
             />
             <StatCard
               label="አማካይ ምልዓተ-ጉባኤ"
               value={`${avgQuorum}%`}
               meta="50%+ ተገኝነት ተረጋግጧል"
-              tone="default"
+              tone="brand"
+              icon={Users}
+              sparkVariant="steady"
+              index={2}
             />
             <StatCard
               label="የGPS ጥሰት ማስጠንቀቂያ"
               value={anomalyCount}
               meta="ከተመዘገበው ቦታ ውጭ የተላኩ"
               tone="danger"
+              icon={AlertTriangle}
+              sparkVariant="dip"
+              index={3}
             />
           </div>
 
@@ -466,8 +501,8 @@ export const MeetingsDashboard: React.FC<MeetingsDashboardProps> = ({
                           {pct}%
                         </span>
                       </div>
-                      <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                        <div style={{ width: `${pct}%` }} className="h-full bg-[#22177a] rounded-full" />
+                      <div className="h-1.5 w-full bg-slate-100 rounded-sm overflow-hidden">
+                        <div style={{ width: `${pct}%` }} className="h-full bg-[#1E3A8A] rounded-sm" />
                       </div>
                     </div>
                   );
@@ -490,7 +525,7 @@ export const MeetingsDashboard: React.FC<MeetingsDashboardProps> = ({
                       className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 text-xs"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-5 h-5 rounded-md bg-[#22177a] text-white font-mono text-[11px] font-semibold flex items-center justify-center shrink-0">
+                        <span className="w-5 h-5 rounded-md bg-[#1E3A8A] text-white font-mono text-[11px] font-semibold flex items-center justify-center shrink-0">
                           {idx + 1}
                         </span>
                         <span className="font-medium text-slate-800 truncate">{issue}</span>
@@ -505,8 +540,8 @@ export const MeetingsDashboard: React.FC<MeetingsDashboardProps> = ({
             </div>
           </div>
 
-          {/* Search & Reports List */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+          {/* Search & 3-Column Meeting Cards Grid */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 shadow-xs">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div className="relative flex-1 max-w-sm">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -515,7 +550,7 @@ export const MeetingsDashboard: React.FC<MeetingsDashboardProps> = ({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="ፈልግ"
-                  className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#22177a]"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50/60 text-xs focus:bg-white focus:outline-none focus:border-[#1E3A8A]"
                 />
               </div>
 
@@ -524,9 +559,9 @@ export const MeetingsDashboard: React.FC<MeetingsDashboardProps> = ({
                   <button
                     key={st}
                     onClick={() => setStatusFilter(st)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
                       statusFilter === st
-                        ? 'bg-[#22177a] text-white border-[#22177a]'
+                        ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]'
                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                     }`}
                   >
@@ -541,7 +576,9 @@ export const MeetingsDashboard: React.FC<MeetingsDashboardProps> = ({
                 በተመረጠው ማጣሪያ የተገኘ ሪፖርት የለም
               </div>
             ) : (
-              <div className="space-y-2.5">{filteredMeetings.map(renderMeetingRow)}</div>
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {filteredMeetings.map((m, idx) => renderMeetingRow(m, idx))}
+              </div>
             )}
           </div>
         </>

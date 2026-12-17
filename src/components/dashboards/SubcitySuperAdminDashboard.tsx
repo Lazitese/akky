@@ -278,7 +278,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                   <p className="text-[11px] text-slate-500">የቅርብ ጊዜ ገቢ የሆኑ ሰነዶች ዝርዝር</p>
                 </div>
               </div>
-              <span className="text-[10px] font-mono px-3 py-1 bg-slate-50 border border-slate-200 rounded-full font-bold text-slate-600">
+              <span className="text-[11px] font-mono px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg font-semibold text-[#1E3A8A] tabular-nums">
                 የመጨረሻዎቹ {recentUploads.length} ፋይሎች
               </span>
             </div>
@@ -300,7 +300,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                     <tr key={doc.id} className="hover:bg-slate-50/90 transition-colors">
                       <td className="p-3">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#22177a]/10 text-[#22177a] border border-[#22177a]/20">
+                          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#1E3A8A]/[0.08] text-[#1E3A8A] border border-[#1E3A8A]/20">
                             {doc.fileType}
                           </span>
                           <span className="font-bold text-slate-900 truncate max-w-xs" title={doc.title}>
@@ -320,40 +320,31 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                       </td>
 
                       <td className="p-3 whitespace-nowrap">
-                        <span className="text-[10.5px] px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 font-medium text-slate-700">
+                        <span className="text-[10.5px] px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 font-medium text-slate-700">
                           {doc.category}
                         </span>
                       </td>
 
-                      <td className="p-3 whitespace-nowrap font-mono text-[11px] text-slate-500">
+                      <td className="p-3 whitespace-nowrap font-mono text-[11px] text-slate-500 tabular-nums">
                         {doc.uploadDate}
                       </td>
 
                       <td className="p-3 whitespace-nowrap text-center">
                         <span
-                          className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 ${
+                          className={`text-[10.5px] font-semibold px-2.5 py-0.5 rounded-md border inline-flex items-center ${
                             doc.status === 'የጸደቀ'
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                               : doc.status === 'ማሻሻያ የተጠየቀበት'
-                              ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                              : 'bg-slate-100 text-slate-700 border border-slate-200'
+                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              : 'bg-slate-100 text-slate-700 border-slate-200'
                           }`}
                         >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              doc.status === 'የጸደቀ'
-                                ? 'bg-emerald-500'
-                                : doc.status === 'ማሻሻያ የተጠየቀበት'
-                                ? 'bg-amber-500'
-                                : 'bg-slate-400'
-                            }`}
-                          />
                           {doc.status}
                         </span>
                       </td>
 
                       <td className="p-3 whitespace-nowrap text-right">
-                        <div className="inline-flex items-center gap-1">
+                        <div className="inline-flex items-center gap-1.5">
                           <button
                             onClick={() =>
                               onOpenQR(doc.title, doc.code, 'ሰነድ', {
@@ -363,14 +354,14 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
                                 hash: doc.qrHash,
                               })
                             }
-                            className="p-1 border border-neutral-300 hover:border-black text-black"
+                            className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#1E3A8A] hover:text-[#FACC15] hover:border-[#1E3A8A] text-slate-600 transition-colors"
                             title="QR ኮድ እይ"
                           >
                             <QrCode className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => onOpenFeedback(doc)}
-                            className="p-1 border border-neutral-300 hover:border-black text-black"
+                            className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#1E3A8A] hover:text-white hover:border-[#1E3A8A] text-slate-600 transition-colors"
                             title="ዝርዝርና ግብረ-መልስ"
                           >
                             <Eye className="w-3.5 h-3.5" />

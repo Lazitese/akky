@@ -13,6 +13,7 @@ import { User } from '../../types/auth';
 import { AppointmentRequest, AppointmentStatus } from '../../types/complaints';
 import { PageHero } from '../ui/PageHero';
 import { StatCard } from '../ui/StatCard';
+import { ProsperityCardShell } from '../ui/ProsperityCardShell';
 import { ServiceQrModal } from './ServiceQrModal';
 
 interface AppointmentsDashboardProps {
@@ -112,13 +113,15 @@ export const AppointmentsDashboard: React.FC<AppointmentsDashboardProps> = ({
       />
 
       {/* Dedicated Appointments KPI Row */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           label="ጠቅላላ ቀጠሮዎች"
           value={scopedAppointments.length}
           meta="ሁሉም የቀጠሮ ጥያቄዎች"
           tone="brand"
           icon={CalendarCheck}
+          sparkVariant="rise"
+          index={0}
         />
         <StatCard
           label="በመጠባበቅ ላይ"
@@ -126,6 +129,8 @@ export const AppointmentsDashboard: React.FC<AppointmentsDashboardProps> = ({
           meta="የአመራር ውሳኔ የሚጠብቁ"
           tone="warning"
           icon={Clock}
+          sparkVariant="dip"
+          index={1}
         />
         <StatCard
           label="የጸደቁ ቀጠሮዎች"
@@ -133,13 +138,17 @@ export const AppointmentsDashboard: React.FC<AppointmentsDashboardProps> = ({
           meta="ቀንና ሰዓት የተረጋገጠላቸው"
           tone="sky"
           icon={CheckCircle2}
+          sparkVariant="climb"
+          index={2}
         />
         <StatCard
           label="ቀን የተቀየረላቸው"
           value={rescheduledCount}
           meta="ተለዋጭ ቀን የተሰጠባቸው"
-          tone="default"
+          tone="brand"
           icon={CalendarClock}
+          sparkVariant="steady"
+          index={3}
         />
       </div>
 
@@ -191,75 +200,82 @@ export const AppointmentsDashboard: React.FC<AppointmentsDashboardProps> = ({
         </div>
       </div>
 
-      {/* Appointment Request Cards */}
-      <div className="flex flex-col gap-3">
-        {filteredAppointments.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 bg-white p-10 text-center text-xs text-slate-500">
-            በዚህ ማጣሪያ የተመዘገበ የቀጠሮ ጥያቄ የለም
-          </div>
-        ) : (
-          filteredAppointments.map((apt) => (
-            <div
+      {/* 3-Column Appointment Request Cards */}
+      {filteredAppointments.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-200 bg-white p-10 text-center text-xs text-slate-500">
+          በዚህ ማጣሪያ የተመዘገበ የቀጠሮ ጥያቄ የለም
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {filteredAppointments.map((apt, idx) => (
+            <ProsperityCardShell
               key={apt.id}
-              className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300"
+              index={idx}
+              accentColor={
+                apt.status === 'ጸድቋል'
+                  ? '#0284C7'
+                  : apt.status === 'ተሰርዟል'
+                  ? '#E11D48'
+                  : '#F59E0B'
+              }
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-md bg-[#1E3A8A]/[0.08] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1E3A8A] tabular-nums">
-                    {apt.trackingCode}
-                  </span>
-                  <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700">
-                    {apt.officeTarget}
-                  </span>
-                  <span
-                    className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
-                      apt.status === 'ጸድቋል'
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                        : apt.status === 'ተሰርዟል'
-                        ? 'border-rose-200 bg-rose-50 text-rose-700'
-                        : apt.status === 'ቀን ተቀይሯል'
-                        ? 'border-[#0284C7]/25 bg-[#0284C7]/[0.08] text-[#0369A1]'
-                        : 'border-amber-200 bg-amber-50 text-amber-800'
-                    }`}
-                  >
-                    {apt.status}
-                  </span>
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-md bg-[#1E3A8A]/[0.08] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1E3A8A] tabular-nums">
+                      {apt.trackingCode}
+                    </span>
+                    <span
+                      className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                        apt.status === 'ጸድቋል'
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                          : apt.status === 'ተሰርዟል'
+                          ? 'border-rose-200 bg-rose-50 text-rose-700'
+                          : apt.status === 'ቀን ተቀይሯል'
+                          ? 'border-[#0284C7]/25 bg-[#0284C7]/[0.08] text-[#0369A1]'
+                          : 'border-amber-200 bg-amber-50 text-amber-800'
+                      }`}
+                    >
+                      {apt.status}
+                    </span>
+                  </div>
                 </div>
 
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#1E3A8A] tabular-nums">
+                <div>
+                  <div className="text-sm font-semibold text-slate-900 truncate">
+                    {apt.requesterName}
+                  </div>
+                  <div className="text-[11px] text-slate-500 truncate mt-0.5">
+                    {apt.officeTarget} · {apt.woredaName}
+                  </div>
+                </div>
+
+                <p className={`text-xs leading-relaxed text-slate-600 ${editingAptId === apt.id ? '' : 'line-clamp-2'}`}>
+                  {apt.reason}
+                </p>
+
+                <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#1E3A8A] tabular-nums">
                   <Clock className="size-3.5 text-[#0284C7]" strokeWidth={1.7} />
                   {apt.requestedDate} · {apt.timeSlot}
-                </span>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <div className="text-sm font-semibold text-slate-900">
-                  {apt.requesterName}{' '}
-                  <span className="text-xs font-normal text-slate-500">
-                    ({apt.phone} · {apt.woredaName})
-                  </span>
                 </div>
-                <p className="text-xs leading-relaxed text-slate-700">
-                  የቀጠሮ ጉዳይ: {apt.reason}
-                </p>
-              </div>
 
-              {apt.officeNote && editingAptId !== apt.id && (
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
-                  <span className="font-semibold text-slate-900">የቢሮ ማስታወሻ: </span>
-                  {apt.officeNote}
-                </div>
-              )}
+                {apt.officeNote && editingAptId !== apt.id && (
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-[11px] text-slate-700 line-clamp-2">
+                    <span className="font-semibold text-slate-900">ማስታወሻ: </span>
+                    {apt.officeNote}
+                  </div>
+                )}
+              </div>
 
               {editingAptId === apt.id ? (
                 <div className="flex flex-col gap-3 border-t border-slate-100 pt-3">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {(['ጸድቋል', 'ቀን ተቀይሯል', 'ተሰርዟል'] as AppointmentStatus[]).map((st) => (
                       <button
                         key={st}
                         type="button"
                         onClick={() => setAptStatusDraft(st)}
-                        className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                        className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                           aptStatusDraft === st
                             ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white'
                             : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
@@ -307,15 +323,16 @@ export const AppointmentsDashboard: React.FC<AppointmentsDashboardProps> = ({
                         );
                         setEditingAptId(null);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#1E3A8A] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#172E6E]"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#1E3A8A] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#172E6E]"
                     >
                       <CheckCircle2 className="size-3.5 text-[#FACC15]" strokeWidth={1.7} />
-                      <span>ውሳኔ አስቀምጥ</span>
+                      <span>አስቀምጥ</span>
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="flex justify-end border-t border-slate-100 pt-2">
+                <div className="flex items-center justify-between border-t border-slate-100 pt-3">
+                  <span className="font-mono text-[11px] text-slate-400">{apt.phone}</span>
                   <button
                     type="button"
                     onClick={() => {
@@ -324,16 +341,16 @@ export const AppointmentsDashboard: React.FC<AppointmentsDashboardProps> = ({
                       setAptDateDraft(apt.requestedDate);
                       setAptNoteDraft(apt.officeNote || '');
                     }}
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white"
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white"
                   >
-                    ቀጠሮ አጽድቅ / አስተካክል
+                    ቀጠሮ አጽድቅ
                   </button>
                 </div>
               )}
-            </div>
-          ))
-        )}
-      </div>
+            </ProsperityCardShell>
+          ))}
+        </div>
+      )}
 
       <ServiceQrModal
         isOpen={isQrOpen}

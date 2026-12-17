@@ -16,6 +16,7 @@ import { Sector, Woreda } from '../../types/dms';
 import { User } from '../../types/auth';
 import { PageHero } from '../ui/PageHero';
 import { StatCard } from '../ui/StatCard';
+import { ProsperityCardShell } from '../ui/ProsperityCardShell';
 
 interface AzmamiyaTopic {
   id: string;
@@ -205,44 +206,62 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
         }
       />
 
-      {/* 4 Clean Stat Cards */}
+      {/* 4 Unified Animated Prosperity KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           label="ጠቅላላ የአዝማሚያ ሪፖርቶች"
           value={periodTrends.length}
-          meta={selectedPeriod === 'ሁሉም' ? 'ሁሉም ጊዜያት' : `በ${selectedPeriod} ዑደት`}
+          trendDirection="up"
+          trendText={`${trends.length}`}
+          compareText={selectedPeriod === 'ሁሉም' ? 'ሁሉም ጊዜያት' : `በ${selectedPeriod} ዑደት`}
           tone="brand"
+          icon={FileText}
+          sparkVariant="rise"
+          index={0}
         />
         <StatCard
           label="የላኩ ወረዳዎች (ፖለቲካ ዘርፍ)"
           value={`${submittedWoredasCount} / ${woredas.length}`}
-          meta={`${woredas.length - submittedWoredasCount} ወረዳዎች አልላኩም`}
-          tone="success"
+          trendDirection="up"
+          trendText={`${Math.round((submittedWoredasCount / Math.max(1, woredas.length)) * 100)}%`}
+          compareText={`${woredas.length - submittedWoredasCount} ወረዳዎች አልላኩም`}
+          tone="sky"
+          icon={CheckCircle2}
+          sparkVariant="climb"
+          index={1}
         />
         <StatCard
           label="ግብረ-መልስ የተሰጠባቸው"
           value={feedbackGivenCount}
-          meta={`ከ ${periodTrends.length} ሪፖርቶች`}
-          tone="default"
+          trendDirection="up"
+          trendText={`${Math.round((feedbackGivenCount / Math.max(1, periodTrends.length)) * 100)}%`}
+          compareText={`ከ ${periodTrends.length} ሪፖርቶች`}
+          tone="brand"
+          icon={MessageSquare}
+          sparkVariant="steady"
+          index={2}
         />
         <StatCard
           label="ንቁ የአዝማሚያ ርዕሶች"
           value={topics.length}
           meta="በክ/ከተማ ዋና አስተዳዳሪ የተፈጠሩ"
           tone="warning"
+          icon={Activity}
+          sparkVariant="surge"
+          index={3}
         />
       </div>
 
       {/* Time Cycle Filter + View Switcher */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-2 rounded-xl border border-slate-200">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-2 rounded-2xl border border-slate-200 shadow-xs">
         <div className="flex items-center gap-1.5 flex-wrap">
           {(['ሁሉም', 'ሳምንታዊ', 'የ15 ቀን', 'ወርሃዊ'] as const).map((period) => (
             <button
               key={period}
               onClick={() => setSelectedPeriod(period)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-colors ${
                 selectedPeriod === period
-                  ? 'bg-[#22177a] text-white'
+                  ? 'bg-[#1E3A8A] text-white'
                   : 'text-slate-600 hover:bg-slate-50'
               }`}
             >
@@ -260,9 +279,9 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
             <button
               key={tab.id}
               onClick={() => setActiveSubTab(tab.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
                 activeSubTab === tab.id
-                  ? 'border-[#22177a] bg-slate-50 text-[#22177a]'
+                  ? 'border-[#1E3A8A]/30 bg-[#1E3A8A]/[0.07] text-[#1E3A8A]'
                   : 'border-transparent text-slate-600 hover:bg-slate-50'
               }`}
             >
@@ -272,18 +291,23 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
         </div>
       </div>
 
-      {/* VIEW 1: ALL REPORTS BY TIME + FEEDBACK */}
+      {/* VIEW 1: ALL REPORTS BY TIME + FEEDBACK (3-Column Card Grid) */}
       {activeSubTab === 'REPORTS' && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-          <div className="relative max-w-sm">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="በርዕስ፣ ወረዳ ወይም አቅራቢ ፈልግ"
-              className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#22177a]"
-            />
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="በርዕስ፣ ወረዳ ወይም አቅራቢ ፈልግ"
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50/60 text-xs focus:bg-white focus:outline-none focus:border-[#1E3A8A]"
+              />
+            </div>
+            <span className="text-xs font-mono tabular-nums text-slate-500">
+              {periodTrends.length} ሪፖርቶች
+            </span>
           </div>
 
           {periodTrends.length === 0 ? (
@@ -291,44 +315,65 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
               በተመረጠው ጊዜ ዑደት የተላከ የአዝማሚያ ሪፖርት የለም
             </div>
           ) : (
-            <div className="space-y-2.5">
-              {periodTrends.map((t) => (
-                <div
-                  key={t.id}
-                  onClick={() => onOpenDetail(t)}
-                  className="rounded-xl border border-slate-200 p-4 hover:border-[#22177a] cursor-pointer flex flex-col lg:flex-row lg:items-center justify-between gap-3 transition-colors"
-                >
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[#22177a] text-[11px] font-medium">
-                        {t.period}
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 rounded-md text-[11px] font-medium border ${
-                          t.status === 'ተገምግሟል' || t.status === 'እርምጃ የተወሰደበት'
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                            : 'bg-amber-50 text-amber-700 border-amber-200'
-                        }`}
-                      >
-                        {t.status}
-                      </span>
-                      <span className="text-[11px] font-mono text-slate-400">{t.date}</span>
-                    </div>
-                    <h4 className="text-sm font-semibold text-slate-900 truncate">{t.title}</h4>
-                    <div className="text-xs text-slate-500">
-                      {t.woredaName || 'የክፍለ ከተማ ቅ/ጽ/ቤት'} · አቅራቢ: {t.reporterName}
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-[#22177a] hover:text-white hover:border-[#22177a] text-slate-700 text-xs font-medium inline-flex items-center gap-1.5 shrink-0 transition-colors"
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {periodTrends.map((t, idx) => {
+                const reviewed = t.status === 'ተገምግሟል' || t.status === 'እርምጃ የተወሰደበት';
+                return (
+                  <ProsperityCardShell
+                    key={t.id}
+                    index={idx}
+                    accentColor={reviewed ? '#0284C7' : '#F59E0B'}
+                    onClick={() => onOpenDetail(t)}
                   >
-                    <MessageSquare className="w-3.5 h-3.5" />
-                    <span>{t.feedback ? 'ግብረ-መልስ እይ' : 'ግብረ-መልስ ስጥ'}</span>
-                  </button>
-                </div>
-              ))}
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="px-2 py-0.5 rounded-md bg-[#1E3A8A]/[0.07] text-[#1E3A8A] text-[11px] font-medium">
+                            {t.period}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded-md text-[11px] font-medium border ${
+                              reviewed
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : 'bg-amber-50 text-amber-700 border-amber-200'
+                            }`}
+                          >
+                            {t.status}
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-mono tabular-nums text-slate-400 shrink-0">
+                          {t.date}
+                        </span>
+                      </div>
+
+                      <h4 className="text-sm font-semibold text-slate-900 leading-snug line-clamp-2">
+                        {t.title}
+                      </h4>
+
+                      <div className="text-xs text-slate-500 truncate">
+                        {t.woredaName || 'የክፍለ ከተማ ቅ/ጽ/ቤት'} · {t.reporterName}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                      <span className="text-[11px] font-medium text-slate-500 truncate">
+                        {t.feedback ? 'ግብረ-መልስ ተልኳል' : 'ውሳኔ ይጠብቃል'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenDetail(t);
+                        }}
+                        className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 group-hover:bg-[#1E3A8A] group-hover:text-white group-hover:border-[#1E3A8A] text-slate-700 text-xs font-medium inline-flex items-center gap-1.5 shrink-0 transition-colors"
+                      >
+                        <MessageSquare className="w-3.5 h-3.5" />
+                        <span>{t.feedback ? 'ግብረ-መልስ እይ' : 'ግብረ-መልስ ስጥ'}</span>
+                      </button>
+                    </div>
+                  </ProsperityCardShell>
+                );
+              })}
             </div>
           )}
         </div>
@@ -337,7 +382,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
       {/* VIEW 2: SUBMISSION TRACKER (የላከ / ያላከ) */}
       {activeSubTab === 'TRACKER' && (
         <div className="space-y-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 shadow-xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-sm font-semibold text-slate-900">
@@ -347,17 +392,17 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                   በወረዳ ደረጃ የአዝማሚያ ሪፖርት የሚልከው የፖለቲካ ዘርፍ ብቻ ነው
                 </p>
               </div>
-              <span className="text-xs font-mono font-semibold text-[#22177a]">
+              <span className="text-xs font-mono font-semibold text-[#1E3A8A] tabular-nums">
                 {submittedWoredasCount}/{woredas.length} ልከዋል
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {woredaSubmissionRows.map(({ woreda, hasSubmitted, count, latest }) => (
                 <div
                   key={woreda.id}
                   onClick={() => latest && onOpenDetail(latest)}
-                  className={`p-3.5 rounded-lg border flex items-center justify-between gap-3 ${
+                  className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 transition-colors ${
                     hasSubmitted
                       ? 'bg-emerald-50/40 border-emerald-200 cursor-pointer hover:border-emerald-400'
                       : 'bg-rose-50/40 border-rose-200'
@@ -372,7 +417,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
                     </div>
                   </div>
                   <span
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-medium inline-flex items-center gap-1 shrink-0 ${
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 shrink-0 ${
                       hasSubmitted
                         ? 'bg-emerald-600 text-white'
                         : 'bg-rose-600 text-white'
@@ -393,17 +438,17 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 shadow-xs">
             <h3 className="text-sm font-semibold text-slate-900">
               የክፍለ ከተማ አዝማሚያ አቅራቢዎች (Subcity Submitters)
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {SUBCITY_SUBMITTERS.map((sub, idx) => {
                 const sent = idx === 0 && periodTrends.some((t) => t.level === 'ክፍለ ከተማ');
                 return (
                   <div
                     key={sub.id}
-                    className="p-3.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2 text-xs"
+                    className="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs"
                   >
                     <span className="font-medium text-slate-800">{sub.name}</span>
                     <span
@@ -421,9 +466,9 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
         </div>
       )}
 
-      {/* VIEW 3: SUPER ADMIN AZMAMIYA TOPICS */}
+      {/* VIEW 3: SUPER ADMIN AZMAMIYA TOPICS (3-Column Grid) */}
       {activeSubTab === 'TOPICS' && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 shadow-xs">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
               <h3 className="text-sm font-semibold text-slate-900">
@@ -436,49 +481,51 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
             {isSuperAdmin && (
               <button
                 onClick={() => setIsTopicModalOpen(true)}
-                className="px-3.5 py-2 rounded-lg bg-[#22177a] hover:bg-[#1a1163] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                className="px-3.5 py-2 rounded-lg bg-[#1E3A8A] hover:bg-[#172E6E] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
               >
-                <Plus className="w-3.5 h-3.5 text-amber-300" />
+                <Plus className="w-3.5 h-3.5 text-[#FACC15]" />
                 <span>አዲስ ርዕስ ፍጠር</span>
               </button>
             )}
           </div>
 
-          <div className="space-y-2.5">
-            {topics.map((top) => (
-              <div
-                key={top.id}
-                className="p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-md bg-[#22177a] text-white text-[11px] font-medium">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {topics.map((top, idx) => (
+              <ProsperityCardShell key={top.id} index={idx} accentColor="#FACC15">
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="px-2 py-0.5 rounded-md bg-[#1E3A8A] text-white text-[11px] font-medium">
                       {top.frequency}
                     </span>
-                    <span className="text-xs text-slate-500 inline-flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5" /> የመጨረሻ ቀን: {top.dueDate}
+                    <span className="text-[11px] font-mono tabular-nums text-slate-500 inline-flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5 text-[#0284C7]" /> {top.dueDate}
                     </span>
                   </div>
-                  <div className="text-sm font-semibold text-slate-900">{top.title}</div>
-                  <div className="text-xs text-slate-500">
-                    የፈጠረው: {top.createdBy} · {top.createdAt}
+                  <h4 className="text-sm font-semibold text-slate-900 leading-snug line-clamp-2">
+                    {top.title}
+                  </h4>
+                  <div className="text-xs text-slate-500 truncate">
+                    {top.createdBy} · {top.createdAt}
                   </div>
                 </div>
+
                 {canSubmitAzmamiya && (
-                  <button
-                    onClick={() =>
-                      onOpenRegister({
-                        level: isWoredaPolitical ? 'ወረዳ' : 'ክፍለ ከተማ',
-                        woredaId: currentUser.woredaId,
-                        sector: 'የፖለቲካ ዘርፍ',
-                      })
-                    }
-                    className="px-3.5 py-2 rounded-lg bg-slate-50 hover:bg-[#22177a] hover:text-white border border-slate-200 text-xs font-medium shrink-0 transition-colors"
-                  >
-                    በዚህ ርዕስ ሪፖርት ላክ
-                  </button>
+                  <div className="border-t border-slate-100 pt-3 flex justify-end">
+                    <button
+                      onClick={() =>
+                        onOpenRegister({
+                          level: isWoredaPolitical ? 'ወረዳ' : 'ክፍለ ከተማ',
+                          woredaId: currentUser.woredaId,
+                          sector: 'የፖለቲካ ዘርፍ',
+                        })
+                      }
+                      className="px-3.5 py-1.5 rounded-lg bg-slate-50 hover:bg-[#1E3A8A] hover:text-white border border-slate-200 hover:border-[#1E3A8A] text-xs font-medium transition-colors"
+                    >
+                      በዚህ ርዕስ ሪፖርት ላክ
+                    </button>
+                  </div>
                 )}
-              </div>
+              </ProsperityCardShell>
             ))}
           </div>
         </div>

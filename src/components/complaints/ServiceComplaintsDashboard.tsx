@@ -14,6 +14,7 @@ import { User } from '../../types/auth';
 import { ServiceTicket, TicketStatus } from '../../types/complaints';
 import { PageHero } from '../ui/PageHero';
 import { StatCard } from '../ui/StatCard';
+import { ProsperityCardShell } from '../ui/ProsperityCardShell';
 import { PublicServiceMode } from './PublicServicePortal';
 import { ServiceQrModal } from './ServiceQrModal';
 
@@ -93,13 +94,15 @@ export const ServiceComplaintsDashboard: React.FC<ServiceComplaintsDashboardProp
       />
 
       {/* Dedicated Complaints & Tips KPI Row */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           label="ጠቅላላ ቅሬታዎች"
           value={complaintItems.length}
           meta={`${complaintItems.filter((x) => x.status === 'ተፈቷል').length} የተፈቱ`}
           tone="brand"
           icon={MessageSquareWarning}
+          sparkVariant="rise"
+          index={0}
         />
         <StatCard
           label="ሚስጥራዊ ጥቆማዎች"
@@ -107,6 +110,8 @@ export const ServiceComplaintsDashboard: React.FC<ServiceComplaintsDashboardProp
           meta="Anonymous ድጋፍ ያለው"
           tone="sky"
           icon={ShieldAlert}
+          sparkVariant="climb"
+          index={1}
         />
         <StatCard
           label="በሂደት / አዲስ"
@@ -114,6 +119,8 @@ export const ServiceComplaintsDashboard: React.FC<ServiceComplaintsDashboardProp
           meta="ምላሽ የሚጠብቁ"
           tone="warning"
           icon={Clock}
+          sparkVariant="dip"
+          index={2}
         />
         <StatCard
           label="ጠቅላላ የተፈቱ"
@@ -121,6 +128,8 @@ export const ServiceComplaintsDashboard: React.FC<ServiceComplaintsDashboardProp
           meta="ምላሽ የተሰጠባቸው"
           tone="brand"
           icon={CheckCircle2}
+          sparkVariant="surge"
+          index={3}
         />
       </div>
 
@@ -152,67 +161,69 @@ export const ServiceComplaintsDashboard: React.FC<ServiceComplaintsDashboardProp
         </button>
       </div>
 
-      {/* Complaints & Tips Feed */}
-      <div className="flex flex-col gap-3">
-        {activeTicketList.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 bg-white p-10 text-center text-xs text-slate-500">
-            ምንም የተመዘገበ {activeTab === 'COMPLAINTS' ? 'ቅሬታ' : 'ጥቆማ'} የለም
-          </div>
-        ) : (
-          activeTicketList.map((t) => (
-            <div
+      {/* 3-Column Complaints & Tips Feed */}
+      {activeTicketList.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-200 bg-white p-10 text-center text-xs text-slate-500">
+          ምንም የተመዘገበ {activeTab === 'COMPLAINTS' ? 'ቅሬታ' : 'ጥቆማ'} የለም
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {activeTicketList.map((t, idx) => (
+            <ProsperityCardShell
               key={t.id}
-              className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300"
+              index={idx}
+              accentColor={t.status === 'ተፈቷል' ? '#0284C7' : t.isAnonymous ? '#1E3A8A' : '#F59E0B'}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-md bg-[#1E3A8A]/[0.08] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1E3A8A]">
-                    {t.trackingCode}
-                  </span>
-                  {t.isAnonymous && (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2 py-0.5 text-[11px] font-medium text-white">
-                      <EyeOff className="size-3 text-[#FACC15]" strokeWidth={1.7} />
-                      ሚስጥራዊ (Anonymous)
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-md bg-[#1E3A8A]/[0.08] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1E3A8A]">
+                      {t.trackingCode}
                     </span>
-                  )}
-                  <span
-                    className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
-                      t.status === 'ተፈቷል'
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                        : t.status === 'በሂደት ላይ'
-                        ? 'border-[#0284C7]/25 bg-[#0284C7]/[0.08] text-[#0369A1]'
-                        : 'border-amber-200 bg-amber-50 text-amber-800'
-                    }`}
-                  >
-                    {t.status}
-                  </span>
-                </div>
-                <span className="font-mono text-[11px] text-slate-400">{t.submittedAt}</span>
-              </div>
-
-              <h3 className="text-sm font-semibold text-slate-900">{t.subject}</h3>
-              <p className="text-xs leading-relaxed text-slate-700">{t.details}</p>
-
-              <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
-                <span>አቅራቢ: {t.submitterName}</span>
-                {!t.isAnonymous && t.phone && <span>· {t.phone}</span>}
-                <span>· {t.woredaName}</span>
-              </div>
-
-              {t.responseNote && editingTicketId !== t.id && (
-                <div className="flex flex-col gap-1 rounded-lg border border-emerald-200 bg-emerald-50/70 p-3">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-emerald-800">
-                    <span>የተሰጠ ምላሽ ({t.respondedBy})</span>
-                    <span className="font-mono text-emerald-700">{t.respondedAt}</span>
+                    {t.isAnonymous && (
+                      <span className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2 py-0.5 text-[11px] font-medium text-white">
+                        <EyeOff className="size-3 text-[#FACC15]" strokeWidth={1.7} />
+                        ሚስጥራዊ
+                      </span>
+                    )}
+                    <span
+                      className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                        t.status === 'ተፈቷል'
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                          : t.status === 'በሂደት ላይ'
+                          ? 'border-[#0284C7]/25 bg-[#0284C7]/[0.08] text-[#0369A1]'
+                          : 'border-amber-200 bg-amber-50 text-amber-800'
+                      }`}
+                    >
+                      {t.status}
+                    </span>
                   </div>
-                  <p className="text-xs text-emerald-900">{t.responseNote}</p>
+                  <span className="font-mono text-[11px] text-slate-400">{t.submittedAt}</span>
                 </div>
-              )}
+
+                <h3 className="text-sm font-semibold text-slate-900 line-clamp-2">{t.subject}</h3>
+                <p className={`text-xs leading-relaxed text-slate-600 ${editingTicketId === t.id ? '' : 'line-clamp-2'}`}>
+                  {t.details}
+                </p>
+
+                <div className="text-[11px] text-slate-500 truncate">
+                  {t.submitterName} · {t.woredaName}
+                </div>
+
+                {t.responseNote && editingTicketId !== t.id && (
+                  <div className="flex flex-col gap-1 rounded-lg border border-emerald-200 bg-emerald-50/70 p-2.5">
+                    <div className="flex items-center justify-between text-[10.5px] font-semibold text-emerald-800">
+                      <span>ምላሽ ({t.respondedBy})</span>
+                      <span className="font-mono text-emerald-700">{t.respondedAt}</span>
+                    </div>
+                    <p className="text-[11px] text-emerald-900 line-clamp-2">{t.responseNote}</p>
+                  </div>
+                )}
+              </div>
 
               {editingTicketId === t.id ? (
-                <div className="flex flex-col gap-2.5 border-t border-slate-100 pt-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-medium text-slate-600">ሁኔታ:</span>
+                <div className="flex flex-col gap-2.5 border-t border-slate-100 pt-3">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {(['አዲስ', 'በሂደት ላይ', 'ተፈቷል'] as TicketStatus[]).map((st) => (
                       <button
                         key={st}
@@ -257,7 +268,7 @@ export const ServiceComplaintsDashboard: React.FC<ServiceComplaintsDashboardProp
                   </div>
                 </div>
               ) : (
-                <div className="flex justify-end border-t border-slate-100 pt-2">
+                <div className="flex justify-end border-t border-slate-100 pt-3">
                   <button
                     type="button"
                     onClick={() => {
@@ -271,10 +282,10 @@ export const ServiceComplaintsDashboard: React.FC<ServiceComplaintsDashboardProp
                   </button>
                 </div>
               )}
-            </div>
-          ))
-        )}
-      </div>
+            </ProsperityCardShell>
+          ))}
+        </div>
+      )}
 
       <ServiceQrModal
         isOpen={isQrOpen}

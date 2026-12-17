@@ -41,6 +41,7 @@ import {
 } from 'recharts';
 import { PageHero } from '../ui/PageHero';
 import { StatCard } from '../ui/StatCard';
+import { ProsperityCardShell } from '../ui/ProsperityCardShell';
 
 interface SurveysDashboardProps {
   currentUser: User;
@@ -368,29 +369,42 @@ export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
       />
 
       {/* KPI Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           label="ጠቅላላ የዳሰሳ ቅጾች"
           value={surveys.length}
           meta={`${surveys.filter((s) => s.isActive).length} ንቁ ቅጾች`}
           tone="brand"
+          icon={ClipboardList}
+          sparkVariant="rise"
+          index={0}
         />
         <StatCard
           label="ጠቅላላ ምላሾች"
           value={submissions.length}
           meta="ከወረዳዎችና አባላት የተሰበሰቡ"
-          tone="success"
+          tone="sky"
+          icon={CheckCircle2}
+          sparkVariant="climb"
+          index={1}
         />
         <StatCard
           label="አማካይ የብቃት ነጥብ"
           value={`${overallAvgScore} / 5`}
           meta="በተመረጠው ዳሰሳ"
+          tone="brand"
+          icon={BarChart3}
+          sparkVariant="steady"
+          index={2}
         />
         <StatCard
           label="ከፍተኛ ቅድሚያ ክፍተቶች"
           value={highPriorityGaps}
           meta="Gap ≥ 2.0 የተለዩ"
           tone="warning"
+          icon={ListChecks}
+          sparkVariant="dip"
+          index={3}
         />
       </div>
 
@@ -400,9 +414,9 @@ export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('FORMS')}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-2 border transition-colors ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 border transition-colors ${
               activeTab === 'FORMS'
-                ? 'bg-[#22177a] text-white border-[#22177a]'
+                ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]'
                 : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
             }`}
           >
@@ -412,9 +426,9 @@ export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('REPORT')}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-2 border transition-colors ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 border transition-colors ${
               activeTab === 'REPORT'
-                ? 'bg-[#22177a] text-white border-[#22177a]'
+                ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]'
                 : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
             }`}
           >
@@ -427,15 +441,15 @@ export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
           <button
             type="button"
             onClick={() => window.print()}
-            className="px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5"
           >
-            <Printer className="w-3.5 h-3.5 text-[#22177a]" />
+            <Printer className="w-3.5 h-3.5 text-[#1E3A8A]" />
             <span>ሪፖርት አትም</span>
           </button>
         )}
       </div>
 
-      {/* TAB 1: SURVEY FORMS MANAGEMENT TABLE */}
+      {/* TAB 1: SURVEY FORMS MANAGEMENT (3-Column Grid) */}
       {activeTab === 'FORMS' && (
         <div className="space-y-4">
           {surveys.length === 0 ? (
@@ -443,51 +457,52 @@ export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
               ምንም የተዘጋጀ የዳሰሳ ቅጽ የለም
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {surveys.map((survey) => {
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {surveys.map((survey, idx) => {
                 const subCount = submissions.filter((s) => s.surveyId === survey.id).length;
                 return (
-                  <div
+                  <ProsperityCardShell
                     key={survey.id}
-                    className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between gap-4"
+                    index={idx}
+                    accentColor={survey.isActive ? '#0284C7' : '#94A3B8'}
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-[#22177a] text-[11px] font-semibold">
+                        <span className="px-2 py-0.5 rounded-md bg-[#1E3A8A]/[0.07] text-[#1E3A8A] text-[11px] font-semibold">
                           {survey.surveyType}
                         </span>
                         <div className="flex items-center gap-2">
                           <span
-                            className={`px-2 py-0.5 rounded text-[11px] font-medium border ${
+                            className={`px-2 py-0.5 rounded-md text-[11px] font-medium border ${
                               survey.isActive
                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                 : 'bg-slate-100 text-slate-500 border-slate-200'
                             }`}
                           >
-                            {survey.isActive ? 'ክፍት (Active)' : 'ተዘግቷል'}
+                            {survey.isActive ? 'ክፍት' : 'ተዘግቷል'}
                           </span>
-                          <span className="text-[11px] font-mono text-slate-400">
+                          <span className="text-[11px] font-mono tabular-nums text-slate-400">
                             {survey.dateCreated}
                           </span>
                         </div>
                       </div>
 
-                      <h3 className="text-sm font-semibold text-slate-900">{survey.title}</h3>
-                      <p className="text-xs text-slate-500 leading-relaxed">
+                      <h3 className="text-sm font-semibold text-slate-900 line-clamp-2">{survey.title}</h3>
+                      <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
                         {survey.description}
                       </p>
 
                       <div className="flex items-center gap-2 text-[11px] text-slate-600">
-                        <span className="px-2 py-0.5 rounded bg-slate-100">
-                          {survey.questions.length} ጥያቄዎች
+                        <span className="px-2 py-0.5 rounded-md bg-slate-100 font-mono">
+                          {survey.questions.length} ጥያቄ
                         </span>
-                        <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">
-                          {subCount} ምላሾች
+                        <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold font-mono">
+                          {subCount} ምላሽ
                         </span>
                       </div>
 
                       {/* Shareable Link */}
-                      <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2">
+                      <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
                         <input
                           type="text"
                           readOnly
@@ -501,7 +516,7 @@ export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
                             setCopiedId(survey.id);
                             setTimeout(() => setCopiedId(null), 2000);
                           }}
-                          className="px-2.5 py-1 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-medium inline-flex items-center gap-1 shrink-0"
+                          className="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-medium inline-flex items-center gap-1 shrink-0"
                         >
                           <Copy className="w-3 h-3" />
                           <span>{copiedId === survey.id ? 'ተቀድቷል' : 'ቅዳ'}</span>
@@ -510,11 +525,11 @@ export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() => setQrSurvey(survey)}
-                          className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700"
+                          className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700"
                           title="QR Code"
                         >
                           <QrCode className="w-3.5 h-3.5" />
@@ -524,7 +539,7 @@ export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
                             <button
                               type="button"
                               onClick={() => openEditBuilder(survey)}
-                              className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700"
+                              className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700"
                               title="ቅጹን አስተካክል"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
@@ -532,7 +547,7 @@ export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
                             <button
                               type="button"
                               onClick={() => onToggleSurveyActive(survey.id)}
-                              className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700"
+                              className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700"
                               title="ክፈት / ዝጋ"
                             >
                               {survey.isActive ? (
@@ -544,7 +559,7 @@ export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
                             <button
                               type="button"
                               onClick={() => onDeleteSurvey(survey.id)}
-                              className="p-2 rounded-lg border border-slate-200 hover:bg-rose-50 text-rose-600"
+                              className="p-1.5 rounded-lg border border-slate-200 hover:bg-rose-50 text-rose-600"
                               title="ሰርዝ"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -553,29 +568,29 @@ export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => {
                             setReportSurveyId(survey.id);
                             setActiveTab('REPORT');
                           }}
-                          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium inline-flex items-center gap-1"
+                          className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium inline-flex items-center gap-1"
                         >
-                          <BarChart3 className="w-3.5 h-3.5 text-[#22177a]" />
+                          <BarChart3 className="w-3.5 h-3.5 text-[#1E3A8A]" />
                           <span>ሪፖርት</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => onOpenPublicSurvey(survey.id)}
-                          className="px-3.5 py-1.5 rounded-lg bg-[#22177a] hover:bg-[#1a1163] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                          className="px-3 py-1.5 rounded-lg bg-[#1E3A8A] hover:bg-[#172E6E] text-white text-xs font-semibold inline-flex items-center gap-1"
                         >
-                          <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
-                          <span>ቅጽ ክፈት</span>
+                          <ExternalLink className="w-3.5 h-3.5 text-[#FACC15]" />
+                          <span>ክፈት</span>
                         </button>
                       </div>
                     </div>
-                  </div>
+                  </ProsperityCardShell>
                 );
               })}
             </div>

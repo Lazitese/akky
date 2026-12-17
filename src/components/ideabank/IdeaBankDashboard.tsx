@@ -11,11 +11,14 @@ import {
   Cpu,
   MessageSquare,
   Compass,
+  type LucideIcon,
 } from 'lucide-react';
 import { IdeaCategory, IdeaItem } from '../../types/ideabank';
 import { User } from '../../types/auth';
 import { PageHero } from '../ui/PageHero';
 import { StatCard } from '../ui/StatCard';
+import { ProsperityCardShell } from '../ui/ProsperityCardShell';
+import { ProsperityBrandCategoryCard } from '../brand/ProsperityBrandCategoryCard';
 
 interface IdeaBankDashboardProps {
   currentUser: User;
@@ -28,13 +31,14 @@ interface IdeaBankDashboardProps {
 const CATEGORIES: {
   key: IdeaCategory;
   title: string;
-  icon: React.ComponentType<{ className?: string }>;
+  tag: string;
+  icon: LucideIcon;
 }[] = [
-  { key: 'የፖለቲካ እና ርዕዮተ-ዓለም እሳቤዎች', title: 'የፖለቲካ እና ርዕዮተ-ዓለም እሳቤዎች', icon: BookOpen },
-  { key: 'የኢኮኖሚና ልማት ፖሊሲ ሀሳቦች', title: 'የኢኮኖሚና ልማት ፖሊሲ ሀሳቦች', icon: TrendingUp },
-  { key: 'የማህበራዊና ህዝብ ግንኙነት ጥናቶች', title: 'የማህበራዊና ህዝብ ግንኙነት ጥናቶች', icon: MessageSquare },
-  { key: 'የመልካም አስተዳደርና አመራር ጥበብ', title: 'የመልካም አስተዳደርና አመራር ጥበብ', icon: Layers },
-  { key: 'የቴክኖሎጂና አሰራር ፈጠራ', title: 'የቴክኖሎጂና አሰራር ፈጠራ', icon: Cpu },
+  { key: 'የፖለቲካ እና ርዕዮተ-ዓለም እሳቤዎች', title: 'የፖለቲካ እና ርዕዮተ-ዓለም እሳቤዎች', tag: 'ርዕዮተ-ዓለም', icon: BookOpen },
+  { key: 'የኢኮኖሚና ልማት ፖሊሲ ሀሳቦች', title: 'የኢኮኖሚና ልማት ፖሊሲ ሀሳቦች', tag: 'ኢኮኖሚ', icon: TrendingUp },
+  { key: 'የማህበራዊና ህዝብ ግንኙነት ጥናቶች', title: 'የማህበራዊና ህዝብ ግንኙነት ጥናቶች', tag: 'ማህበራዊ', icon: MessageSquare },
+  { key: 'የመልካም አስተዳደርና አመራር ጥበብ', title: 'የመልካም አስተዳደርና አመራር ጥበብ', tag: 'አመራር', icon: Layers },
+  { key: 'የቴክኖሎጂና አሰራር ፈጠራ', title: 'የቴክኖሎጂና አሰራር ፈጠራ', tag: 'ፈጠራ', icon: Cpu },
 ];
 
 export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
@@ -96,18 +100,27 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
           value={ideas.length}
           meta="በ5 ምድቦች የተደራጁ"
           tone="brand"
+          icon={Compass}
+          sparkVariant="rise"
+          index={0}
         />
         <StatCard
           label="ጠቅላላ እይታ (Views)"
           value={totalViews}
           meta="በሁሉም ፋይሎች የተመዘገበ"
-          tone="success"
+          tone="sky"
+          icon={Eye}
+          sparkVariant="climb"
+          index={1}
         />
         <StatCard
           label="ጠቅላላ ማውረድ (Downloads)"
           value={totalDownloads}
           meta="በሁሉም ፋይሎች የወረዱ"
-          tone="default"
+          tone="brand"
+          icon={Download}
+          sparkVariant="surge"
+          index={2}
         />
       </div>
 
@@ -119,55 +132,39 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="በርዕስ ወይም በፀሐፊ ፈልግ"
-          className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:border-[#22177a]"
+          className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:border-[#1E3A8A]"
         />
       </div>
 
-      {/* Category Cards with Per-Category Views & Downloads */}
+      {/* Category Cards with Prosperity Brand Backdrop */}
       {!selectedCategory && !searchQuery && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {CATEGORIES.map((cat) => {
-            const Icon = cat.icon;
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {CATEGORIES.map((cat, idx) => {
             const catItems = ideas.filter((i) => i.category === cat.key);
             const catViews = catItems.reduce((sum, i) => sum + i.viewsCount, 0);
             const catDownloads = catItems.reduce((sum, i) => sum + (i.downloadsCount || 0), 0);
 
             return (
-              <button
+              <ProsperityBrandCategoryCard
                 key={cat.key}
+                title={cat.title}
+                tag={cat.tag}
+                icon={cat.icon}
+                fileCount={catItems.length}
+                viewsCount={catViews}
+                downloadsCount={catDownloads}
+                index={idx}
+                idPrefix="idea"
+                countLabel="ሀሳቦች"
                 onClick={() => setSelectedCategory(cat.key)}
-                className="text-left rounded-xl bg-white border border-slate-200 hover:border-[#22177a] p-5 flex flex-col justify-between gap-4 transition-colors"
-              >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <div className="w-9 h-9 rounded-lg bg-slate-100 text-[#22177a] flex items-center justify-center">
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <span className="text-xs font-mono tabular-nums text-slate-500">
-                      {catItems.length} ፋይሎች
-                    </span>
-                  </div>
-                  <h3 className="text-sm font-semibold text-slate-900">{cat.title}</h3>
-                </div>
-
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-mono tabular-nums text-slate-600">
-                  <span className="inline-flex items-center gap-1">
-                    <Eye className="w-3.5 h-3.5 text-slate-400" />
-                    {catViews} እይታ
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Download className="w-3.5 h-3.5 text-slate-400" />
-                    {catDownloads} ማውረድ
-                  </span>
-                </div>
-              </button>
+              />
             );
           })}
         </div>
       )}
 
-      {/* Files List with Per-File Views & Downloads */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+      {/* 3-Column Files Grid with Per-File Views & Downloads */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 shadow-xs">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 className="text-sm font-semibold text-slate-900">
             {selectedCategory ? selectedCategory : 'ሁሉም የተጋሩ ሀሳቦች እና ፋይሎች'} ({filteredIdeas.length})
@@ -177,55 +174,60 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
         {filteredIdeas.length === 0 ? (
           <div className="py-10 text-center text-xs text-slate-500">ምንም ፋይል አልተገኘም</div>
         ) : (
-          <div className="space-y-2.5">
-            {filteredIdeas.map((idea) => (
-              <div
-                key={idea.id}
-                className="rounded-xl border border-slate-200 p-4 hover:border-[#22177a] transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-3"
-              >
-                <div className="space-y-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[#22177a] text-[11px] font-medium">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {filteredIdeas.map((idea, idx) => (
+              <ProsperityCardShell key={idea.id} index={idx}>
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="max-w-[70%] truncate rounded-md border border-[#1E3A8A]/15 bg-[#1E3A8A]/[0.06] px-2 py-0.5 text-[11px] font-medium text-[#1E3A8A]">
                       {idea.category}
                     </span>
-                    <span className="text-[11px] font-mono text-slate-400">{idea.date}</span>
+                    <span className="font-mono text-[11px] tabular-nums text-slate-400 shrink-0">
+                      {idea.date}
+                    </span>
                   </div>
-                  <h4 className="text-sm font-semibold text-slate-900 truncate">{idea.title}</h4>
-                  <p className="text-xs text-slate-500 line-clamp-1">
-                    {idea.authorName} · {idea.summary}
+
+                  <h4 className="text-sm font-semibold text-slate-900 leading-snug line-clamp-2">
+                    {idea.title}
+                  </h4>
+
+                  <p className="text-xs text-slate-500 truncate">
+                    አቅራቢ: {idea.authorName}
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between lg:justify-end gap-3 shrink-0 border-t lg:border-t-0 pt-2.5 lg:pt-0 border-slate-100">
-                  <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-slate-600">
+                <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                  <div className="flex items-center gap-3 font-mono text-xs tabular-nums text-slate-600">
                     <span className="inline-flex items-center gap-1">
-                      <Eye className="w-3.5 h-3.5 text-slate-400" />
+                      <Eye className="size-3.5 text-[#0284C7]" />
                       {idea.viewsCount}
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <Download className="w-3.5 h-3.5 text-slate-400" />
+                      <Download className="size-3.5 text-[#1E3A8A]" />
                       {idea.downloadsCount || 0}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-1.5">
                     <button
+                      type="button"
                       onClick={() => onOpenReader(idea)}
-                      className="px-3 py-1.5 rounded-lg bg-[#22177a] hover:bg-[#1a1163] text-white text-xs font-medium inline-flex items-center gap-1 transition-colors"
+                      className="px-3 py-1.5 rounded-lg bg-[#1E3A8A] hover:bg-[#172E6E] text-white text-xs font-medium inline-flex items-center gap-1 transition-colors active:scale-[0.97]"
                     >
-                      <Eye className="w-3.5 h-3.5" />
+                      <Eye className="size-3.5 text-[#FACC15]" />
                       <span>አንብብ</span>
                     </button>
                     <button
+                      type="button"
                       onClick={() => onDownloadIdea && onDownloadIdea(idea)}
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium inline-flex items-center gap-1 transition-colors"
+                      className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium inline-flex items-center gap-1 transition-colors active:scale-[0.97]"
                     >
-                      <Download className="w-3.5 h-3.5" />
+                      <Download className="size-3.5" />
                       <span>አውርድ</span>
                     </button>
                   </div>
                 </div>
-              </div>
+              </ProsperityCardShell>
             ))}
           </div>
         )}
