@@ -222,59 +222,43 @@ export const Sidebar: React.FC<SidebarProps> = ({
         />
       )}
 
-      {/* Bold Accent Branded Sidebar */}
+      {/* Option 5: Brand Horizon Sidebar */}
       <aside
-        className={`fixed md:sticky top-0 left-0 z-50 flex h-screen w-[280px] shrink-0 overflow-hidden border-r border-[#e2e8f0] bg-white shadow-[0_3px_14px_rgba(34,23,122,0.08)] transition-transform duration-200 ease-in-out ${
+        className={`fixed md:sticky top-0 left-0 z-50 flex h-screen w-[280px] shrink-0 flex-col overflow-hidden border-r border-[#e2e8f0] bg-white shadow-[0_3px_14px_rgba(34,23,122,0.08)] transition-transform duration-200 ease-in-out ${
           isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
-        {/* LEFT BRAND RAIL (#22177a + aligned #fbbf24 bottom accent & emblem) */}
-        <div
-          aria-hidden="true"
-          className="relative z-10 flex w-[24px] shrink-0 flex-col items-center justify-end bg-[#22177a] pb-[14px] select-none"
-        >
-          {/* Centered Vertical Gold Rail */}
-          <span className="mb-[12px] h-[78px] w-[2.5px] rounded-full bg-[#fbbf24]" />
-
-          {/* Centered Brand Mark */}
-          <svg viewBox="0 0 24 24" fill="none" className="h-[15px] w-[15px] text-[#fbbf24]">
-            <path d="M4 19L19 4L21.5 6.5L9.5 19H4Z" fill="currentColor" />
-            <path
-              d="M5.5 20C9.5 14.5 14.5 11.5 21 11.5C17 15 13 19.5 5.5 20Z"
-              fill="currentColor"
-            />
+        {/* TOP + MIDDLE WHITE CONTENT BODY */}
+        <div className="relative z-10 flex min-h-0 flex-1 flex-col pl-[16px]">
+          {/* LEFT THREE-TONE PROSPERITY HORIZON FRAME (#22177a + #0284c7 + #fbbf24) */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 22 1000"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-y-0 left-0 z-20 h-full w-[16px]"
+          >
+            {/* Top solid deep navy band stepping diagonally */}
+            <polygon points="0,0 20,0 20,245 0,285" fill="#22177a" />
+            {/* Middle Prosperity Sky Blue (#0284c7) outer stripe */}
+            <polygon points="0,285 9,267 9,850 0,820" fill="#0284c7" />
+            {/* Inner Sun Gold (#fbbf24) bevel stripe */}
+            <polygon points="9,267 15,255 15,870 9,850" fill="#fbbf24" />
+            {/* Bottom deep navy bevel joining seamlessly into the dark footer */}
+            <polygon points="0,820 15,870 20,886 20,1000 0,1000" fill="#22177a" />
           </svg>
-        </div>
-
-        {/* TOP-LEFT SMOOTH DIAGONAL RIBBON (flush transition into w-[24px] rail, zero jagged edges) */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 54 90"
-          className="pointer-events-none absolute left-0 top-0 z-20 h-[90px] w-[54px]"
-          preserveAspectRatio="none"
-        >
-          {/* Bold gold angled ribbon */}
-          <polygon points="32,0 44,0 24,72 16,60" fill="#fbbf24" />
-          {/* Navy top shoulder meeting rail smoothly at x=24 */}
-          <polygon points="0,0 33,0 24,42 24,90 0,90" fill="#22177a" />
-        </svg>
-
-        {/* SIDEBAR CONTENT COLUMN (dividers run flush from rail to right border) */}
-        <div className="relative z-10 flex min-w-0 flex-1 flex-col bg-white">
           {/* BRAND HEADER */}
-          <div className="flex h-[90px] shrink-0 items-center justify-between gap-2 border-b border-[#e2e8f0] pl-[20px] pr-[12px]">
-            <div className="flex min-w-0 items-center gap-[10px]">
+          <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-5 pb-3.5">
+            <div className="flex min-w-0 items-center gap-3">
               <img
                 src="/prosperity-logo.png"
                 alt="የኢትዮጵያ ብልፅግና ፓርቲ"
                 className="h-[46px] w-[46px] shrink-0 rounded-full bg-white object-contain"
               />
-
               <div className="min-w-0">
-                <p className="truncate text-[11.5px] font-extrabold leading-[1.35] text-[#22177a]">
+                <p className="truncate text-[12px] font-extrabold leading-snug text-[#22177a]">
                   የአቃቂ ቃሊቲ ብልፅግና ፓርቲ
                 </p>
-                <p className="truncate text-[10.5px] font-semibold text-[#22177a]/80">
+                <p className="truncate text-[10.5px] font-semibold text-slate-600">
                   ቅርንጫፍ ጽሕፈት ቤት
                 </p>
               </div>
@@ -283,78 +267,74 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-[#e2e8f0] p-1 text-[#22177a] hover:bg-[#f1efff] md:hidden shrink-0"
+              className="rounded-lg border border-slate-200 p-1 text-[#22177a] hover:bg-slate-50 md:hidden shrink-0"
               aria-label="ዝጋ"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          {/* USER PROFILE ROW */}
-          <div className="relative flex h-[64px] shrink-0 items-center gap-[10px] border-b border-[#e2e8f0] px-[14px]">
-            <div className="flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-[#eeebfa]">
-              <UsersRound size={18} className="text-[#64748b]" />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setProfileOpen((v) => !v)}
-              className="flex min-w-0 flex-1 items-center justify-between gap-1.5"
-            >
-              <div className="min-w-0 text-left">
-                <div className="flex items-center gap-1.5">
-                  <span className="truncate text-[11.5px] font-bold text-[#0f172a]">
-                    {currentUser.name}
-                  </span>
-                  <span className="h-[6px] w-[6px] shrink-0 rounded-full bg-emerald-500" />
+          {/* FRAMED USER PROFILE CARD (Option 5 style) */}
+          <div className="px-4 pb-3">
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setProfileOpen((v) => !v)}
+                className="flex w-full items-center justify-between gap-2 rounded-xl border border-[#e2e8f0] bg-white px-3 py-2 text-left hover:border-[#22177a]/40 transition-colors"
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="relative flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[#eeebfa]">
+                    <UsersRound size={17} className="text-[#22177a]" />
+                    <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="truncate text-[11.5px] font-bold text-[#0f172a]">
+                      {currentUser.name}
+                    </div>
+                    <div className="truncate text-[10px] text-slate-500">
+                      {currentUser.roleTitleAmharic}
+                    </div>
+                  </div>
                 </div>
-                <p className="truncate text-[10px] text-[#64748b]">
-                  {currentUser.roleTitleAmharic}
-                </p>
-              </div>
+                <ChevronDown
+                  size={14}
+                  className={`shrink-0 text-[#22177a] transition-transform ${
+                    profileOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
 
-              <ChevronDown
-                size={14}
-                className={`shrink-0 text-[#22177a] transition-transform ${
-                  profileOpen ? 'rotate-180' : ''
-                }`}
-              />
-            </button>
-
-            {profileOpen && (
-              <div className="absolute left-3 right-3 top-[58px] z-50 rounded-xl border border-[#e2e8f0] bg-white p-1.5 shadow-lg">
-                {onOpenSwitchRole && (
+              {profileOpen && (
+                <div className="absolute left-0 right-0 top-[54px] z-50 rounded-xl border border-[#e2e8f0] bg-white p-1.5 shadow-lg">
+                  {onOpenSwitchRole && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        onOpenSwitchRole();
+                      }}
+                      className="block w-full rounded-lg px-3 py-2 text-left text-[11px] font-semibold text-[#22177a] hover:bg-[#eeebfa]/60"
+                    >
+                      ሚና / መለያ ቀይር (Switch Role)
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
                       setProfileOpen(false);
-                      onOpenSwitchRole();
+                      onLogout();
                     }}
-                    className="block w-full rounded-lg px-3 py-2 text-left text-[11px] font-semibold text-[#22177a] hover:bg-[#f1efff]"
+                    className="block w-full rounded-lg px-3 py-2 text-left text-[11px] font-semibold text-[#22177a] hover:bg-[#eeebfa]/60"
                   >
-                    ሚና / መለያ ቀይር (Switch Role)
+                    ወደ ሁሉም ፖርታሎች (All Portals)
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setProfileOpen(false);
-                    onLogout();
-                  }}
-                  className="block w-full rounded-lg px-3 py-2 text-left text-[11px] font-semibold text-[#22177a] hover:bg-[#f1efff]"
-                >
-                  ወደ ሁሉም ፖርታሎች (All Portals)
-                </button>
-              </div>
-            )}
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* MAIN MENU */}
-          <div className="min-h-0 flex-1 overflow-y-auto px-[12px] pt-[12px] pb-2">
-            <p className="mb-[8px] px-[6px] text-[11px] font-extrabold text-[#22177a]">
-              ዋና ምናሌ
-            </p>
-
+          {/* MAIN MENU LINKS */}
+          <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-1">
             <nav className="flex flex-col gap-[3px]">
               {mainNavigation.map((item) => {
                 const Icon = item.icon;
@@ -365,15 +345,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectItem(item.id)}
-                    className={`flex h-[36px] shrink-0 items-center gap-[10px] rounded-[10px] px-[10px] transition-colors ${
+                    className={`flex h-[36px] shrink-0 items-center gap-[10px] rounded-[10px] px-3 transition-colors ${
                       active
-                        ? 'bg-[#22177a] text-white'
-                        : 'text-[#22177a] hover:bg-[#f1efff]'
+                        ? 'bg-[#eeebfa] text-[#22177a] font-bold'
+                        : 'text-slate-700 font-semibold hover:bg-slate-50 hover:text-[#22177a]'
                     }`}
                   >
-                    <Icon size={16} strokeWidth={2.1} className="shrink-0" />
+                    <Icon
+                      size={16}
+                      strokeWidth={active ? 2.4 : 2}
+                      className={`shrink-0 ${active ? 'text-[#22177a]' : 'text-[#22177a]/75'}`}
+                    />
 
-                    <span className="min-w-0 flex-1 truncate text-left text-[12px] font-semibold">
+                    <span className="min-w-0 flex-1 truncate text-left text-[12px]">
                       {item.label}
                     </span>
 
@@ -382,7 +366,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         className={`flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-1.5 text-[10px] font-extrabold ${
                           active
                             ? 'bg-[#fbbf24] text-[#22177a]'
-                            : 'bg-[#eeebfa] text-[#22177a]'
+                            : 'bg-slate-100 text-slate-600'
                         }`}
                       >
                         {item.badge}
@@ -391,45 +375,56 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </button>
                 );
               })}
+
+              {/* UPCOMING PRESENTATION MODULES (በቅርቡ) AT BOTTOM */}
+              {bottomNavigation.length > 0 && (
+                <div className="mt-2.5 space-y-1 border-t border-slate-100 pt-2.5">
+                  {bottomNavigation.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        disabled
+                        className="flex h-[28px] w-full items-center gap-[10px] rounded-lg px-3 text-slate-400 cursor-not-allowed"
+                      >
+                        <Icon size={14} strokeWidth={2} className="shrink-0 text-slate-400" />
+                        <span className="min-w-0 flex-1 truncate text-left text-[11px] font-semibold">
+                          {item.label}
+                        </span>
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9.5px] font-semibold text-slate-500 shrink-0">
+                          {item.tag}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </nav>
           </div>
+        </div>
 
-          {/* BOTTOM NAVIGATION (Upcoming modules) + LOGOUT */}
-          <div className="shrink-0 border-t border-[#e2e8f0] px-[12px] pb-[12px] pt-[8px]">
-            {bottomNavigation.length > 0 && (
-              <nav className="mb-[10px] flex flex-col gap-[2px]">
-                {bottomNavigation.map((item) => {
-                  const Icon = item.icon;
-
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      disabled
-                      className="flex h-[28px] items-center gap-[10px] rounded-lg px-[10px] text-[#22177a]/55 cursor-not-allowed"
-                    >
-                      <Icon size={14} strokeWidth={2} className="shrink-0" />
-                      <span className="min-w-0 flex-1 truncate text-left text-[11px] font-semibold">
-                        {item.label}
-                      </span>
-                      <span className="rounded-full bg-[#eeebfa] px-2 py-0.5 text-[9.5px] font-semibold text-[#22177a]/75 shrink-0">
-                        {item.tag}
-                      </span>
-                    </button>
-                  );
-                })}
-              </nav>
-            )}
-
+        {/* SOLID NAVY FOOTER HORIZON BAND (Option 5 signature bottom block) */}
+        <div className="relative z-10 shrink-0 bg-[#22177a] pl-[24px] pr-3.5 pt-3 pb-3.5 space-y-2 border-t-2 border-[#fbbf24]">
+          {onOpenSwitchRole && (
             <button
               type="button"
-              onClick={onLogout}
-              className="flex h-[36px] w-full items-center justify-center gap-[8px] rounded-[10px] bg-[#22177a] text-[12px] font-bold text-white transition hover:bg-[#1a1163] active:scale-[0.98]"
+              onClick={onOpenSwitchRole}
+              className="flex h-[34px] w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 text-[11.5px] font-semibold text-white transition-colors"
             >
-              <LogOut size={15} />
-              መውጫ
+              <UsersRound size={14} className="text-[#fbbf24]" />
+              <span>ሚና / መለያ ቀይር</span>
             </button>
-          </div>
+          )}
+
+          <button
+            type="button"
+            onClick={onLogout}
+            className="flex h-[34px] w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 text-[11.5px] font-bold text-white transition-colors"
+          >
+            <LogOut size={14} className="text-[#fbbf24]" />
+            <span>ውጣ / ሁሉም ፖርታሎች</span>
+          </button>
         </div>
       </aside>
     </>
