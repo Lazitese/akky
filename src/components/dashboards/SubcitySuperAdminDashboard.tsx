@@ -11,20 +11,15 @@ import {
   Eye,
   FileCheck,
   FolderOpen,
-  BarChart3,
-  FileText,
-  CheckCircle2,
-  AlertCircle,
   ShieldCheck,
-  HardDrive,
   PieChart
 } from 'lucide-react';
 import { DocumentCategory, DocumentItem, Sector, Woreda } from '../../types/dms';
 import { User } from '../../types/auth';
 import { ChartAreaInteractive } from '../charts/ChartAreaInteractive';
 import { ChartBarMultiple } from '../charts/ChartBarMultiple';
-import { StatCard } from '../ui/StatCard';
 import { DmsHeroCard } from '../brand/DmsHeroCard';
+import { DmsAnalyticsOverviewStrip } from '../brand/DmsAnalyticsOverviewStrip';
 
 interface SubcitySuperAdminDashboardProps {
   currentUser: User;
@@ -64,6 +59,7 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
 
   // Analytics calculations
   const approvedDocsCount = documents.filter((d) => d.status === 'የጸደቀ').length;
+  const inReviewDocsCount = documents.filter((d) => d.status === 'በግምገማ ላይ').length;
   const revisionDocsCount = documents.filter((d) => d.status === 'ማሻሻያ የተጠየቀበት').length;
 
   const recentUploads = [...documents]
@@ -279,72 +275,14 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
 
           {/* Analytics Section: Executive KPIs & Prosperity Visualizations */}
           <section className="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
-            {/* Section Header Bar */}
-            <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
-              <div className="flex items-center gap-3.5">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#1E3A8A] text-[#FBBF24] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]">
-                  <BarChart3 className="size-5" strokeWidth={1.7} />
-                </div>
-                <div className="flex flex-col gap-0.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-sm font-semibold tracking-tight text-slate-900 sm:text-base">
-                      የፋይሎች አጠቃላይ ትንተና
-                    </h3>
-                    <span className="rounded-md border border-[#0284C7]/25 bg-[#0284C7]/[0.06] px-2 py-0.5 text-[11px] font-medium text-[#0369A1]">
-                      ወቅታዊ ትንተና
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500">
-                    በእውነተኛ ጊዜ የተሰበሰበ የማዕከልና የወረዳዎች ሰነድ መረጃ
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center">
-                <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700">
-                  <HardDrive className="size-4 text-[#1E3A8A]" strokeWidth={1.6} />
-                  <span>
-                    ጠቅላላ መጠን፦ <strong className="font-mono font-semibold text-slate-900 tabular-nums">~148.5 MB</strong>
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* 4 Branded KPI Stat Cards */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <StatCard
-                label="ጠቅላላ ሰነዶች"
-                value={documents.length}
-                meta="HQ + 14 ወረዳዎች"
-                tone="brand"
-                icon={FileText}
-                progressPercent={100}
-              />
-              <StatCard
-                label="የጸደቁ ፋይሎች"
-                value={approvedDocsCount}
-                meta={`${Math.round((approvedDocsCount / Math.max(1, documents.length)) * 100)}% ተረጋግጧል`}
-                tone="sky"
-                icon={CheckCircle2}
-                progressPercent={Math.round((approvedDocsCount / Math.max(1, documents.length)) * 100)}
-              />
-              <StatCard
-                label="ክለሳ / ማሻሻያ"
-                value={revisionDocsCount}
-                meta={`${Math.round((revisionDocsCount / Math.max(1, documents.length)) * 100)}% ማሻሻያ ይጠይቃሉ`}
-                tone="warning"
-                icon={AlertCircle}
-                progressPercent={Math.round((revisionDocsCount / Math.max(1, documents.length)) * 100)}
-              />
-              <StatCard
-                label="QR የተመሰጠረ"
-                value={documents.length}
-                meta="100% በQR ተረጋግጠዋል"
-                tone="brand"
-                icon={QrCode}
-                progressPercent={100}
-              />
-            </div>
+            <DmsAnalyticsOverviewStrip
+              totalDocs={documents.length}
+              subcityDocsCount={subcityDocs.length}
+              woredaDocsCount={woredaDocs.length}
+              approvedDocsCount={approvedDocsCount}
+              inReviewDocsCount={inReviewDocsCount}
+              revisionDocsCount={revisionDocsCount}
+            />
 
             {/* Asymmetric Visual Analytics Suite (7:5 ratio) */}
             <div className="grid grid-cols-1 gap-5 pt-1 xl:grid-cols-12">
