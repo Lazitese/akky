@@ -9,7 +9,6 @@ import {
   X,
 } from 'lucide-react';
 import { User } from '../types/auth';
-import { CivicEmblem } from './brand/CivicEmblem';
 import {
   MODULE_CATALOG,
   NAV_GROUP_LABELS,
@@ -137,7 +136,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Clean Brand Header */}
           <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4">
             <div className="flex min-w-0 items-center gap-3">
-              <CivicEmblem size="md" tone="light" />
+              <img
+                src="/prosperity-logo.png"
+                alt="ብልፅግና ፓርቲ"
+                className="h-10 w-10 shrink-0 object-contain"
+              />
               <div className="min-w-0">
                 <div className="truncate text-[14px] font-semibold leading-tight text-[#1E3A8A]">
                   አቃቂ ቃሊቲ

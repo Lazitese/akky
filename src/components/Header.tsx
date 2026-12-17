@@ -2,7 +2,6 @@ import React from 'react';
 import { ChevronsUpDown, Landmark, LayoutGrid, Menu } from 'lucide-react';
 import { User } from '../types/auth';
 import { ActiveModuleType } from './Sidebar';
-import { CivicEmblem } from './brand/CivicEmblem';
 import { getModuleMeta } from './brand/navigationCatalog';
 
 interface HeaderProps {
@@ -42,7 +41,11 @@ export const Header: React.FC<HeaderProps> = ({
             <Menu className="h-4 w-4" strokeWidth={1.7} />
           </button>
 
-          <CivicEmblem size="sm" tone="light" className="md:hidden" />
+          <img
+            src="/prosperity-logo.png"
+            alt="ብልፅግና ፓርቲ"
+            className="h-8 w-8 shrink-0 object-contain md:hidden"
+          />
 
           <div
             aria-hidden="true"
