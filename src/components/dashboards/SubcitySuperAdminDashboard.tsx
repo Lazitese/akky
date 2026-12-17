@@ -20,6 +20,7 @@ import { ChartAreaInteractive } from '../charts/ChartAreaInteractive';
 import { ChartBarMultiple } from '../charts/ChartBarMultiple';
 import { DmsHeroCard } from '../brand/DmsHeroCard';
 import { DmsAnalyticsOverviewStrip } from '../brand/DmsAnalyticsOverviewStrip';
+import { DmsDirectoryCard } from '../brand/DmsDirectoryCard';
 
 interface SubcitySuperAdminDashboardProps {
   currentUser: User;
@@ -218,59 +219,27 @@ export const SubcitySuperAdminDashboard: React.FC<SubcitySuperAdminDashboardProp
         <div className="space-y-5 pt-1">
           {/* Official Prosperity Party Motto Banner */}
 
-          {/* Top 2 Main Minimal Action Cards: Box 1 Dark Blue Brand, Box 2 White */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Box 1: Subcity Sectors - Official Party Dark Blue */}
-            <div
+          {/* Top 2 Modern Prosperity Directory Cards */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <DmsDirectoryCard
+              variant="cobalt"
+              icon={Building2}
+              title="የክፍለ ከተማ ዘርፎች"
+              subtitle="የ5ቱ ማዕከላዊ ዘርፎች እና ጽ/ቤት ሰነዶች"
+              scopeBadge={`${sectors.length} ክፍሎች`}
+              count={subcityDocs.length}
               onClick={() => setNavState({ view: 'subcity-sectors' })}
-              className="border border-amber-400/40 bg-[#22177a] text-white rounded-2xl p-5 cursor-pointer    transition-colors duration-300 flex items-center justify-between group relative overflow-hidden"
-            >
-              <div className="flex items-center gap-3.5 relative z-10">
-                <div className="w-12 h-12 rounded-xl border border-amber-400/40 bg-[#140d4f] text-amber-400 flex items-center justify-center shadow-inner  transition-transform">
-                  <Building2 className="w-6 h-6" />
-                </div>
-                <div>
-                  <h2 className="font-extrabold text-base text-white group-hover:underline flex items-center gap-2">
-                    <span>የክፍለ ከተማ ዘርፎች</span>
-                  </h2>
-                  <p className="text-xs text-blue-200/90 font-medium mt-0.5">የ5ቱ ማዕከላዊ ዘርፎች ሰነዶች ማህደር</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 relative z-10">
-                <div className="text-right">
-                  <div className="text-xl font-mono font-bold text-white tracking-tight">{subcityDocs.length}</div>
-                  <div className="text-[10px] text-amber-300 font-bold uppercase tracking-wider">ፋይሎች</div>
-                </div>
-                <ChevronRight className="w-5 h-5 text-amber-400 group-hover:translate-x-1 transition-transform" />
-              </div>
+            />
 
-              {/* Decorative Flame Swoosh */}
-              <div className="absolute -right-3 -bottom-3 opacity-30 pointer-events-none  transition-transform">
-              </div>
-            </div>
-
-            {/* Box 2: Woredas - Modern Crisp White */}
-            <div
+            <DmsDirectoryCard
+              variant="light"
+              icon={MapPin}
+              title="የወረዳዎች ማህደር"
+              subtitle="የ14ቱ ወረዳዎች ካቢኔት እና ዘርፎች"
+              scopeBadge={`${woredas.length} ወረዳዎች`}
+              count={woredaDocs.length}
               onClick={() => setNavState({ view: 'woredas' })}
-              className="border border-slate-200 bg-white text-slate-800 rounded-2xl p-5 cursor-pointer  hover:border-slate-300  transition-colors duration-300 flex items-center justify-between group"
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-xl border border-slate-200 bg-slate-50 text-[#22177a] flex items-center justify-center shadow-inner group-hover:bg-[#22177a] group-hover:text-white transition-colors ">
-                  <MapPin className="w-6 h-6" />
-                </div>
-                <div>
-                  <h2 className="font-extrabold text-base text-slate-900 group-hover:underline">የወረዳዎች ማህደር</h2>
-                  <p className="text-xs text-slate-500 font-medium mt-0.5">የ14ቱ ወረዳዎች ካቢኔት እና ዘርፎች</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="text-right">
-                  <div className="text-xl font-mono font-bold text-slate-900 tracking-tight">{woredaDocs.length}</div>
-                  <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">ፋይሎች</div>
-                </div>
-                <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-[#22177a] group-hover:translate-x-1 transition-transform" />
-              </div>
-            </div>
+            />
           </div>
 
           {/* Analytics Section: Executive KPIs & Prosperity Visualizations */}
