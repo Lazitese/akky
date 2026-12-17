@@ -136,6 +136,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
       badge: `${memberCount}`,
     },
     {
+      id: 'surveys',
+      label: 'የዳሰሳ ጥናት',
+      icon: ClipboardList,
+      active: true,
+      badge: `${surveysCount}`,
+    },
+    {
+      id: 'complaints',
+      label: 'ቅሬታ፣ ጥቆማ እና ቀጠሮ',
+      icon: MessageSquareWarning,
+      active: true,
+      badge: `${complaintsCount}`,
+    },
+    {
       id: 'finance',
       label: 'ፋይናንስና ንብረት',
       icon: CreditCard,
@@ -155,20 +169,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: ShieldCheck,
       active: false,
       tag: 'በቅርቡ',
-    },
-    {
-      id: 'surveys',
-      label: 'የዳሰሳ ጥናት',
-      icon: ClipboardList,
-      active: true,
-      badge: `${surveysCount}`,
-    },
-    {
-      id: 'complaints',
-      label: 'ቅሬታ፣ ጥቆማ እና ቀጠሮ',
-      icon: MessageSquareWarning,
-      active: true,
-      badge: `${complaintsCount}`,
     },
   ];
 

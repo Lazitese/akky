@@ -99,8 +99,8 @@ export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
 
   const getShareUrl = (id: string) =>
     typeof window !== 'undefined'
-      ? `${window.location.origin}/?survey=${id}`
-      : `https://akaki-kality-pp.et/?survey=${id}`;
+      ? `${window.location.origin}/public/survey/${id}`
+      : `https://akaki-kality-pp.et/public/survey/${id}`;
 
   useEffect(() => {
     if (qrSurvey) {

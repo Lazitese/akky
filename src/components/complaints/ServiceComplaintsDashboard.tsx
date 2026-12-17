@@ -73,8 +73,8 @@ export const ServiceComplaintsDashboard: React.FC<ServiceComplaintsDashboardProp
 
   const publicUrl =
     typeof window !== 'undefined'
-      ? `${window.location.origin}/?portal=${currentPublicMode.toLowerCase()}`
-      : `https://akaki-kality-pp.et/?portal=${currentPublicMode.toLowerCase()}`;
+      ? `${window.location.origin}/public/${currentPublicMode.toLowerCase()}`
+      : `https://akaki-kality-pp.et/public/${currentPublicMode.toLowerCase()}`;
 
   useEffect(() => {
     if (isQrOpen) {

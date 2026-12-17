@@ -37,8 +37,8 @@ export const PublicOpinionDashboard: React.FC<PublicOpinionDashboardProps> = ({
 
   const publicUrl =
     typeof window !== 'undefined'
-      ? `${window.location.origin}/?portal=public-opinion`
-      : 'https://akaki-kality-pp.et/?portal=public-opinion';
+      ? `${window.location.origin}/public/opinion`
+      : 'https://akaki-kality-pp.et/public/opinion';
 
   useEffect(() => {
     if (isQrModalOpen) {

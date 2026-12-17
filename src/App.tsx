@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Sidebar, ActiveModuleType } from './components/Sidebar';
+import { buildRoutePath, parsePathname, ResolvedRoute } from './lib/routes';
 import { Header } from './components/Header';
 import { UploadModal } from './components/UploadModal';
 import { QRCodeModal } from './components/QRCodeModal';
@@ -209,7 +210,105 @@ export const App: React.FC = () => {
   const [isAssignTaskOpen, setIsAssignTaskOpen] = useState<boolean>(false);
   const [selectedTask, setSelectedTask] = useState<TaskAssignment | null>(null);
 
-  const activeUser: User = currentUser || PRESET_USERS[0];
+  // Bidirectional Clean URL Sync (/subcity/dashboard, /woreda/dashboard, /public/quiz, etc.)
+  const hasHydratedRouteRef = useRef(false);
+  const skipNextPushRef = useRef(false);
+
+  const applyResolvedRoute = (route: ResolvedRoute) => {
+    setIsPortalsHubOpen(false);
+    setIsLeaderPortalOpen(false);
+    setIsPublicSupporterFormOpen(false);
+    setIsPublicOpinionPortalOpen(false);
+    setActivePublicQuizId(null);
+    setServicePortalMode(null);
+    setActivePublicSurveyId(null);
+
+    switch (route.view) {
+      case 'HUB':
+        setIsPortalsHubOpen(true);
+        break;
+      case 'ADMIN':
+        setCurrentUser(route.user);
+        setActiveModule(route.module);
+        break;
+      case 'LEADER':
+        setLeaderPortalUnitId(route.unitId);
+        setIsLeaderPortalOpen(true);
+        break;
+      case 'PUBLIC_SUPPORTER':
+        setIsPublicSupporterFormOpen(true);
+        break;
+      case 'PUBLIC_OPINION':
+        setIsPublicOpinionPortalOpen(true);
+        break;
+      case 'PUBLIC_QUIZ':
+        setActivePublicQuizId(route.quizId || INITIAL_COMPETITIONS[0]?.id || 'cmp-1');
+        break;
+      case 'PUBLIC_SERVICE':
+        setServicePortalMode(route.mode);
+        break;
+      case 'PUBLIC_SURVEY':
+        setActivePublicSurveyId(route.surveyId || INITIAL_SURVEYS[0]?.id || 'srv-1');
+        break;
+    }
+  };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    skipNextPushRef.current = true;
+    applyResolvedRoute(parsePathname(window.location.pathname));
+    hasHydratedRouteRef.current = true;
+
+    const handlePopState = () => {
+      skipNextPushRef.current = true;
+      applyResolvedRoute(parsePathname(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (!hasHydratedRouteRef.current || typeof window === 'undefined') return;
+    if (skipNextPushRef.current) {
+      skipNextPushRef.current = false;
+      return;
+    }
+
+    let currentRoute: ResolvedRoute;
+    if (isPortalsHubOpen) {
+      currentRoute = { view: 'HUB' };
+    } else if (isLeaderPortalOpen) {
+      currentRoute = { view: 'LEADER', unitId: leaderPortalUnitId };
+    } else if (isPublicSupporterFormOpen) {
+      currentRoute = { view: 'PUBLIC_SUPPORTER' };
+    } else if (isPublicOpinionPortalOpen) {
+      currentRoute = { view: 'PUBLIC_OPINION' };
+    } else if (activePublicQuizId) {
+      currentRoute = { view: 'PUBLIC_QUIZ', quizId: activePublicQuizId };
+    } else if (servicePortalMode) {
+      currentRoute = { view: 'PUBLIC_SERVICE', mode: servicePortalMode };
+    } else if (activePublicSurveyId) {
+      currentRoute = { view: 'PUBLIC_SURVEY', surveyId: activePublicSurveyId };
+    } else {
+      currentRoute = { view: 'ADMIN', user: currentUser, module: activeModule };
+    }
+
+    const targetPath = buildRoutePath(currentRoute);
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, '', targetPath);
+    }
+  }, [
+    isPortalsHubOpen,
+    isLeaderPortalOpen,
+    leaderPortalUnitId,
+    isPublicSupporterFormOpen,
+    isPublicOpinionPortalOpen,
+    activePublicQuizId,
+    servicePortalMode,
+    activePublicSurveyId,
+    currentUser,
+    activeModule,
+  ]);
 
   // Derive role scopes and filter documents accordingly
   const isSuperAdmin = currentUser.role === 'SUBCITY_SUPER_ADMIN';

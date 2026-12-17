@@ -64,8 +64,8 @@ export const QaCompetitionDashboard: React.FC<QaCompetitionDashboardProps> = ({
 
   const getShareUrl = (compId: string) =>
     typeof window !== 'undefined'
-      ? `${window.location.origin}/?quiz=${compId}`
-      : `https://akaki-kality-pp.et/?quiz=${compId}`;
+      ? `${window.location.origin}/public/quiz/${compId}`
+      : `https://akaki-kality-pp.et/public/quiz/${compId}`;
 
   useEffect(() => {
     if (qrComp) {
