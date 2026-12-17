@@ -1,4 +1,6 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import {
   FolderArchive,
   TrendingUp,
@@ -17,7 +19,7 @@ import {
   LogOut,
   ShieldAlert,
   ChevronDown,
-  User as UserIcon,
+  UsersRound,
 } from 'lucide-react';
 import { User } from '../types/auth';
 
@@ -57,7 +59,6 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
-  activeTab,
   setActiveTab,
   isOpen,
   onClose,
@@ -78,6 +79,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   activeModule,
   onSelectModule,
 }) => {
+  const [profileOpen, setProfileOpen] = useState(false);
+
   const isGrassrootsLeader =
     currentUser.role === 'FAMILY_LEADER' || currentUser.role === 'HIBRET_LEADER';
 
@@ -189,8 +192,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     ? allMenuItems.filter((item) => ['trends', 'ideabank', 'elibrary'].includes(item.id))
     : allMenuItems.filter((item) => (item.id === 'trends' ? canSeeAzmamiya : true));
 
-  const primaryItems = menuItems.filter((item) => item.active);
-  const upcomingItems = menuItems.filter((item) => !item.active);
+  const mainNavigation = menuItems.filter((item) => item.active);
+  const bottomNavigation = menuItems.filter((item) => !item.active);
 
   const handleSelectItem = (itemId: string) => {
     if (
@@ -221,54 +224,74 @@ export const Sidebar: React.FC<SidebarProps> = ({
         />
       )}
 
-      {/* Bold Accent Branded Sidebar Container */}
+      {/* Bold Accent Branded Sidebar */}
       <aside
-        className={`fixed md:sticky top-0 left-0 h-screen w-72 lg:w-[300px] bg-white border-r border-slate-200 z-50 flex overflow-hidden transition-transform duration-200 ease-in-out ${
+        className={`fixed md:sticky top-0 left-0 z-50 flex h-screen w-[264px] shrink-0 overflow-hidden border-r border-[#e2e8f0] bg-white shadow-[0_3px_14px_rgba(34,23,122,0.08)] transition-transform duration-200 ease-in-out ${
           isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
-        {/* Left-Edge Geometric Brand Accent Strip (#22177a + #fbbf24) */}
+        {/* LEFT BRAND RAIL */}
+        <div aria-hidden="true" className="absolute inset-y-0 left-0 w-[32px] bg-[#22177a]" />
+
+        {/* TOP GOLD DIAGONAL */}
         <div
           aria-hidden="true"
-          className="relative w-4 shrink-0 bg-[#22177a] flex flex-col justify-between items-center pb-3 select-none"
+          className="absolute left-[20px] top-0 h-[104px] w-[38px] bg-[#fbbf24]"
+          style={{
+            clipPath: 'polygon(100% 0, 100% 0, 0 55%, 0 100%)',
+          }}
+        />
+
+        {/* TOP NAVY DIAGONAL SHAPE */}
+        <div
+          aria-hidden="true"
+          className="absolute left-[20px] top-0 h-[105px] w-[38px] bg-[#22177a]"
+          style={{
+            clipPath: 'polygon(100% 0, 0 0, 0 100%, 48% 100%, 0 75%)',
+          }}
+        />
+
+        {/* BOTTOM GOLD RAIL */}
+        <div
+          aria-hidden="true"
+          className="absolute bottom-[40px] left-[20px] z-20 h-[87px] w-[3px] rounded-full bg-[#fbbf24]"
+        />
+
+        {/* BRAND SYMBOL */}
+        <div
+          aria-hidden="true"
+          className="absolute bottom-[8px] left-[7px] z-20 flex h-5 w-5 items-center justify-center"
         >
-          {/* Top-Left Diagonal Brand Accent Cut */}
-          <svg
-            viewBox="0 0 38 96"
-            className="w-[38px] h-[96px] absolute top-0 left-0 pointer-events-none"
-            preserveAspectRatio="none"
-          >
-            <polygon points="0,0 24,0 24,14 16,52 16,96 0,96" fill="#22177a" />
-            <polygon points="24,0 33,0 16,66 16,44" fill="#fbbf24" />
+          <svg viewBox="0 0 32 32" fill="none" className="h-full w-full">
+            <path d="M5 25L24 5L27 8L12 25H5Z" fill="#fbbf24" />
+            <path d="M7 26C12 19 18 15 27 15C22 19 17 25 7 26Z" fill="#fbbf24" />
+            <path
+              d="M8 29C14 27 19 23 25 19"
+              stroke="#fbbf24"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
           </svg>
-
-          <div className="h-24" />
-
-          {/* Bottom-Left Gold Line + Prosperity Sun Mark */}
-          <div className="flex flex-col items-center gap-2 z-10">
-            <span className="w-[2px] h-14 rounded-full bg-amber-400" />
-            <svg viewBox="0 0 20 20" className="w-3 h-3 text-amber-400" fill="currentColor">
-              <circle cx="10" cy="11" r="4.5" />
-              <path d="M10 1.5v2.5M4.2 4.2l1.8 1.8M15.8 4.2L14 6M2 11h2.5M15.5 11H18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-          </div>
         </div>
 
-        {/* Main Sidebar Content Column */}
-        <div className="flex-1 flex flex-col min-w-0 h-full bg-white">
-          {/* Top Brand Header */}
-          <div className="pt-5 pb-3.5 pl-6 pr-4 border-b border-slate-100 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-3 min-w-0">
-              <img
-                src="/prosperity-logo.png"
-                alt="ብልፅግና ፓርቲ"
-                className="w-11 h-11 object-contain rounded-full border-2 border-[#22177a] bg-white p-0.5 shrink-0"
-              />
+        {/* SIDEBAR CONTENT */}
+        <div className="relative z-10 ml-[32px] flex min-w-0 flex-1 flex-col px-[10px]">
+          {/* BRAND HEADER */}
+          <div className="flex h-[91px] shrink-0 items-center justify-between gap-2 border-b border-[#e2e8f0] pl-[6px] pr-[2px]">
+            <div className="flex min-w-0 items-center gap-[8px]">
+              <div className="flex h-[46px] w-[46px] shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#22177a] bg-white p-0.5">
+                <img
+                  src="/prosperity-logo.png"
+                  alt="የኢትዮጵያ ብልፅግና ፓርቲ"
+                  className="h-full w-full object-contain"
+                />
+              </div>
+
               <div className="min-w-0">
-                <h1 className="text-[12.5px] font-extrabold text-[#22177a] leading-snug truncate">
+                <p className="truncate text-[11px] font-extrabold leading-[1.35] text-[#22177a]">
                   የአቃቂ ቃሊቲ ብልፅግና ፓርቲ
-                </h1>
-                <p className="text-[11px] font-semibold text-[#22177a]/75 truncate">
+                </p>
+                <p className="truncate text-[10px] font-semibold text-[#22177a]/80">
                   ቅርንጫፍ ጽሕፈት ቤት
                 </p>
               </div>
@@ -277,127 +300,159 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 md:hidden hover:bg-slate-100 rounded-lg border border-slate-200 shrink-0"
+              className="rounded-lg border border-[#e2e8f0] p-1 text-[#22177a] hover:bg-[#f1efff] md:hidden shrink-0"
               aria-label="ዝጋ"
             >
-              <X className="w-4 h-4 text-slate-700" />
+              <X className="h-4 w-4" />
             </button>
           </div>
 
-          {/* Current User Profile Row */}
-          <button
-            type="button"
-            onClick={() => onOpenSwitchRole?.()}
-            className="w-full px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2.5 text-left hover:bg-slate-50/80 transition-colors"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0">
-                <UserIcon className="w-4 h-4 text-slate-400" />
-              </div>
-              <div className="min-w-0">
+          {/* USER PROFILE */}
+          <div className="relative flex h-[64px] shrink-0 items-center gap-[8px] border-b border-[#e2e8f0] px-[2px]">
+            <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[#eeebfa]">
+              <UsersRound size={18} className="text-[#64748b]" />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setProfileOpen((v) => !v)}
+              className="flex min-w-0 flex-1 items-center justify-between gap-1"
+            >
+              <div className="min-w-0 text-left">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold text-[#22177a] truncate">
+                  <span className="truncate text-[11px] font-bold text-[#0f172a]">
                     {currentUser.name}
                   </span>
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                  <span className="h-[6px] w-[6px] shrink-0 rounded-full bg-emerald-500" />
                 </div>
-                <div className="text-[11px] text-slate-500 truncate mt-0.5">
+                <p className="truncate text-[10px] text-[#64748b]">
                   {currentUser.roleTitleAmharic}
-                </div>
+                </p>
               </div>
-            </div>
-            {onOpenSwitchRole && (
-              <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
-            )}
-          </button>
 
-          {/* Scrollable Navigation Links */}
-          <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
-            <div className="px-2.5 pb-1.5 text-[11px] font-extrabold text-[#22177a] tracking-wide">
-              ዋና ሞጁሎች
-            </div>
+              <ChevronDown
+                size={14}
+                className={`shrink-0 text-[#22177a] transition-transform ${
+                  profileOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
 
-            {primaryItems.map((item) => {
-              const Icon = item.icon;
-              const isSelected = item.id === activeModule;
-
-              return (
+            {profileOpen && (
+              <div className="absolute left-0 right-0 top-[58px] z-50 rounded-lg border border-[#e2e8f0] bg-white p-1.5 shadow-lg">
+                {onOpenSwitchRole && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      onOpenSwitchRole();
+                    }}
+                    className="block w-full rounded-md px-3 py-2 text-left text-[11px] font-medium text-[#22177a] hover:bg-[#f1efff]"
+                  >
+                    ሚና / መለያ ቀይር (Switch Role)
+                  </button>
+                )}
                 <button
-                  key={item.id}
                   type="button"
-                  onClick={() => handleSelectItem(item.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                    isSelected
-                      ? 'bg-[#22177a] text-white'
-                      : 'text-[#22177a] hover:bg-slate-100/80'
-                  }`}
+                  onClick={() => {
+                    setProfileOpen(false);
+                    onLogout();
+                  }}
+                  className="block w-full rounded-md px-3 py-2 text-left text-[11px] font-medium text-[#22177a] hover:bg-[#f1efff]"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <Icon
-                      className={`w-4 h-4 shrink-0 ${
-                        isSelected ? 'text-white' : 'text-[#22177a]'
-                      }`}
-                    />
-                    <span className="truncate">{item.label}</span>
-                  </div>
-
-                  {item.badge && (
-                    <span
-                      className={`min-w-[22px] h-[22px] px-1.5 text-[10.5px] font-extrabold rounded-full inline-flex items-center justify-center shrink-0 ${
-                        isSelected
-                          ? 'bg-amber-400 text-[#22177a]'
-                          : 'bg-[#22177a]/10 text-[#22177a]'
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
+                  ወደ ሁሉም ፖርታሎች (All Portals)
                 </button>
-              );
-            })}
+              </div>
+            )}
+          </div>
 
-            {/* Remaining Presentation Modules (በቅርቡ) at bottom */}
-            {upcomingItems.length > 0 && (
-              <div className="pt-2.5 mt-2.5 border-t border-slate-100 space-y-1">
-                {upcomingItems.map((item) => {
+          {/* MAIN MENU */}
+          <div className="min-h-0 flex-1 overflow-y-auto pt-[10px] pb-2">
+            <p className="mb-[7px] px-[4px] text-[10.5px] font-extrabold text-[#22177a]">
+              ዋና ምናሌ
+            </p>
+
+            <nav className="flex flex-col gap-[3px]">
+              {mainNavigation.map((item) => {
+                const Icon = item.icon;
+                const active = item.id === activeModule;
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelectItem(item.id)}
+                    className={`flex h-[34px] shrink-0 items-center gap-[9px] rounded-[9px] px-[8px] transition-colors ${
+                      active
+                        ? 'bg-[#22177a] text-white shadow-sm'
+                        : 'text-[#22177a] hover:bg-[#f1efff]'
+                    }`}
+                  >
+                    <Icon size={15} strokeWidth={2.2} className="shrink-0" />
+
+                    <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold">
+                      {item.label}
+                    </span>
+
+                    {item.badge !== undefined && (
+                      <span
+                        className={`flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold ${
+                          active
+                            ? 'bg-[#fbbf24] text-[#22177a]'
+                            : 'bg-[#eeebfa] text-[#22177a]'
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* BOTTOM NAVIGATION (Upcoming modules) + LOGOUT */}
+          <div className="shrink-0 border-t border-[#e2e8f0] pb-[10px] pt-[7px]">
+            {bottomNavigation.length > 0 && (
+              <nav className="mb-[8px] flex flex-col gap-[2px]">
+                {bottomNavigation.map((item) => {
                   const Icon = item.icon;
+
                   return (
                     <button
                       key={item.id}
                       type="button"
                       disabled
-                      className="w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed opacity-70"
+                      className="flex h-[27px] items-center gap-[9px] rounded-lg px-[8px] text-[#22177a]/55 cursor-not-allowed"
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <Icon className="w-4 h-4 shrink-0 text-[#22177a]/45" />
-                        <span className="truncate">{item.label}</span>
-                      </div>
-                      <span className="text-[9.5px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 font-semibold shrink-0">
+                      <Icon size={14} strokeWidth={2} className="shrink-0" />
+                      <span className="min-w-0 flex-1 truncate text-left text-[11px] font-semibold">
+                        {item.label}
+                      </span>
+                      <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[#eeebfa] text-[#22177a]/75 font-semibold shrink-0">
                         {item.tag}
                       </span>
                     </button>
                   );
                 })}
-              </div>
+              </nav>
             )}
-          </nav>
 
-          {/* Bottom Alerts + Solid Navy Logout Button */}
-          <div className="p-3.5 border-t border-slate-100 bg-white space-y-2">
             {revisionCount > 0 && activeModule === 'dms' && (
-              <p className="text-[11px] text-amber-800 font-semibold flex items-center gap-1.5 px-2.5 py-1.5 bg-amber-50 rounded-xl border border-amber-200">
+              <p className="mb-2 text-[10.5px] text-amber-800 font-semibold flex items-center gap-1.5 px-2 py-1 bg-amber-50 rounded-lg border border-amber-200">
                 <ShieldAlert className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                <span>{revisionCount} ማሻሻያ የሚሹ ሰነዶች አሉ</span>
+                <span className="truncate">{revisionCount} ማሻሻያ የሚሹ ሰነዶች</span>
               </p>
             )}
 
+            {/* LOGOUT */}
             <button
               type="button"
               onClick={onLogout}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#22177a] hover:bg-[#1a1163] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors"
+              className="flex h-[34px] w-full items-center justify-center gap-[7px] rounded-[10px] bg-[#22177a] text-[11.5px] font-bold text-white transition hover:bg-[#1a1163] active:scale-[0.98]"
             >
-              <LogOut className="w-4 h-4 text-white" />
-              <span>ከመለያው ውጣ</span>
+              <LogOut size={14} />
+              መውጫ
             </button>
           </div>
         </div>
@@ -405,4 +460,3 @@ export const Sidebar: React.FC<SidebarProps> = ({
     </>
   );
 };
-
