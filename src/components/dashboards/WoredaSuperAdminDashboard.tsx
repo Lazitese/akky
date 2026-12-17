@@ -14,6 +14,7 @@ import { DocumentItem, Sector } from '../../types/dms';
 import { User } from '../../types/auth';
 import { ChartPieDonutActive } from '../charts/ChartPieDonutActive';
 import { ChartRadialGrid } from '../charts/ChartRadialGrid';
+import { DmsHeroCard } from '../brand/DmsHeroCard';
 
 interface WoredaSuperAdminDashboardProps {
   currentUser: User;
@@ -49,42 +50,19 @@ export const WoredaSuperAdminDashboard: React.FC<WoredaSuperAdminDashboardProps>
     <div className="space-y-4">
       {/* --- TOP HERO: Branded Deep Navy SaaS Hero Card --- */}
       {currentView === 'home' ? (
-        <div className="relative overflow-hidden rounded-2xl bg-[#18134b] text-white p-7 lg:p-8 border border-[#2e267d] shadow-sm">
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            {/* Left Column: Clean, uncluttered executive header */}
-            <div className="flex-1 max-w-2xl">
-              {/* Element 1: Status Module Pill */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-semibold mb-3">
-                <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                <span>የወረዳ ዋና አስተዳዳሪ • {currentUser.name}</span>
-              </div>
-
-              {/* Element 2: Commanding Title with Branded Icon Box */}
-              <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 text-amber-300 flex items-center justify-center shrink-0">
-                  <MapPin className="w-5 h-5" />
-                </div>
-                <span>{woredaName}</span>
-              </h1>
-
-              {/* Element 3: Purpose Subtitle */}
-              <p className="text-sm text-slate-200 mt-2 font-normal leading-relaxed">
-                የወረዳው 5ቱ ይፋዊ ዘርፎች ማስተባበሪያና ወደ ክ/ከተማ የሰነድ መላኪያ ዴስክ
-              </p>
-            </div>
-
-            {/* Right Column: Purposeful Action Button */}
-            <div className="flex items-center shrink-0">
-              <button
-                onClick={onOpenUpload}
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm transition-colors shadow-sm"
-              >
-                <Upload className="w-4 h-4 stroke-[2.5]" />
-                <span>አዲስ ሰነድ ላክ</span>
-              </button>
-            </div>
-          </div>
-        </div>
+        <DmsHeroCard
+          icon={MapPin}
+          eyebrow={`የወረዳ ዋና አስተዳዳሪ · ${currentUser.name}`}
+          title={woredaName}
+          subtitle="የወረዳው 5ቱ ይፋዊ ዘርፎች ማስተባበሪያና ወደ ክ/ከተማ የሰነድ መላኪያ ዴስክ"
+          actionLabel="አዲስ ሰነድ ላክ"
+          onAction={onOpenUpload}
+          metrics={[
+            { label: 'የወረዳ ሰነዶች', value: woredaDocs.length, accent: 'cobalt' },
+            { label: 'የጸደቁ', value: approvedDocs, accent: 'sky' },
+            { label: 'ማሻሻያ', value: revisionDocs.length, accent: 'amber' },
+          ]}
+        />
       ) : (
         /* Subview Context Bar: Sleek Branded Header */
         <div className="relative overflow-hidden rounded-2xl bg-[#22177a] text-white p-4 sm:p-5 shadow-md border border-[#3b2c9e]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
