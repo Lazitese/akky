@@ -4,22 +4,23 @@
 
 @layer base {
   body {
-    @apply bg-neutral-100 text-black antialiased;
-    font-family: 'Noto Sans Ethiopic', system-ui, -apple-system, sans-serif;
+    @apply bg-[#F7F5F0] text-[#14161F] antialiased;
+    font-family: 'Noto Sans Ethiopic', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 }
 
-/* Custom black & white scrollbar */
+/* Subtle warm stone scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #999;
+  background: #D6D0C4;
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #000;
+  background: #948D80;
 }

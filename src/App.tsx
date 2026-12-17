@@ -1039,7 +1039,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col md:flex-row font-sans">
+    <div className="min-h-screen bg-[#F7F5F0] text-[#14161F] flex flex-col md:flex-row font-sans">
       {/* Desktop & Mobile Drawer Sidebar */}
       <Sidebar
         activeTab={activeTab}

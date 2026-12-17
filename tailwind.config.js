@@ -15,7 +15,8 @@ module.exports = {
         'xs': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
       },
       fontFamily: {
-        sans: ['"Noto Sans Ethiopic"', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['"Noto Sans Ethiopic"', '"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
     },
   },
