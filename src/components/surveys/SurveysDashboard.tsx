@@ -626,6 +626,104 @@ export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
             </div>
           </div>
 
+          {/* Per-Form Explicit Summary: Training Needed (ድክመት) vs Strengths (ጥንካሬ) */}
+          {gapItems.length > 0 && (() => {
+            const trainingNeeded = gapItems
+              .filter((g) => g.count > 0 && g.avg < 3.5)
+              .sort((a, b) => a.avg - b.avg);
+            const strengths = gapItems
+              .filter((g) => g.count > 0 && g.avg >= 3.5)
+              .sort((a, b) => b.avg - a.avg);
+
+            return (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-5 space-y-3">
+                  <div className="flex items-center justify-between border-b border-rose-200/70 pb-2">
+                    <div>
+                      <h3 className="text-sm font-semibold text-rose-900">
+                        ስልጠና መሰጠት ያለባቸው ድክመቶች (Training Needed)
+                      </h3>
+                      <p className="text-[11px] text-rose-700">
+                        አማካይ ነጥባቸው ከ3.5 በታች የሆኑና ቅድሚያ ስልጠና የሚፈልጉ ዘርፎች
+                      </p>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-md bg-rose-600 text-white text-xs font-mono font-bold">
+                      {trainingNeeded.length}
+                    </span>
+                  </div>
+                  {trainingNeeded.length === 0 ? (
+                    <div className="text-xs text-rose-800/80">
+                      በዚህ ቅጽ ዝቅተኛ ነጥብ የተመዘገበበት ዘርፍ የለም
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {trainingNeeded.map((item) => (
+                        <div
+                          key={item.question.id}
+                          className="p-3 rounded-lg bg-white border border-rose-200 flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <span className="font-mono text-[10.5px] font-bold text-rose-700 mr-1.5">
+                              {item.question.code}
+                            </span>
+                            <span className="text-xs font-semibold text-slate-900">
+                              {item.question.title}
+                            </span>
+                          </div>
+                          <span className="px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-700 font-mono text-[11px] font-bold shrink-0">
+                            {item.avg}/5
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-5 space-y-3">
+                  <div className="flex items-center justify-between border-b border-emerald-200/70 pb-2">
+                    <div>
+                      <h3 className="text-sm font-semibold text-emerald-900">
+                        ጠንካራ ጎኖች (Strengths)
+                      </h3>
+                      <p className="text-[11px] text-emerald-700">
+                        አማካይ ነጥባቸው 3.5 እና ከዚያ በላይ የሆኑ ጥሩ ብቃት ያላቸው ዘርፎች
+                      </p>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-xs font-mono font-bold">
+                      {strengths.length}
+                    </span>
+                  </div>
+                  {strengths.length === 0 ? (
+                    <div className="text-xs text-emerald-800/80">
+                      በዚህ ቅጽ 3.5+ ነጥብ ያገኘ ዘርፍ ገና አልተመዘገበም
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {strengths.map((item) => (
+                        <div
+                          key={item.question.id}
+                          className="p-3 rounded-lg bg-white border border-emerald-200 flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <span className="font-mono text-[10.5px] font-bold text-emerald-700 mr-1.5">
+                              {item.question.code}
+                            </span>
+                            <span className="text-xs font-semibold text-slate-900">
+                              {item.question.title}
+                            </span>
+                          </div>
+                          <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-mono text-[11px] font-bold shrink-0">
+                            {item.avg}/5
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
+
           {/* Row 1: NPS Widget + Role Distribution PieChart */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* NPS Breakdown Card */}
