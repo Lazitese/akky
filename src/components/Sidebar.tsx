@@ -230,8 +230,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             })}
           </nav>
 
-          {/* Operator & Portal Dock (White Card Frosted Cleanly Above Bottom Corner Blades) */}
-          <div className="shrink-0 border-t border-slate-200/80 bg-white/85 backdrop-blur-[2px] p-3 space-y-2">
+          {/* Operator & Portal Dock (Transparent dock wrapper lets corner flame curves shine around crisp white controls) */}
+          <div className="shrink-0 border-t border-slate-200/70 bg-transparent p-3 space-y-2">
             <div className="relative">
               {profileOpen && (
                 <div className="absolute bottom-full left-0 right-0 z-50 mb-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
@@ -265,7 +265,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 type="button"
                 onClick={() => setProfileOpen((v) => !v)}
-                className="flex w-full items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-left hover:border-[#1E3A8A]/35 hover:bg-slate-50 transition-colors"
+                className="flex w-full items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white/95 px-2.5 py-2 text-left hover:border-[#1E3A8A]/35 hover:bg-white transition-colors shadow-xs"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] text-[12px] font-semibold text-[#FBBF24]">
