@@ -17,7 +17,6 @@ import {
   ClipboardList,
   X,
   LogOut,
-  ShieldAlert,
   ChevronDown,
   UsersRound,
 } from 'lucide-react';
@@ -75,7 +74,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   competitionCount = 2,
   surveysCount = 2,
   complaintsCount = 6,
-  revisionCount,
   activeModule,
   onSelectModule,
 }) => {
@@ -226,72 +224,57 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Bold Accent Branded Sidebar */}
       <aside
-        className={`fixed md:sticky top-0 left-0 z-50 flex h-screen w-[264px] shrink-0 overflow-hidden border-r border-[#e2e8f0] bg-white shadow-[0_3px_14px_rgba(34,23,122,0.08)] transition-transform duration-200 ease-in-out ${
+        className={`fixed md:sticky top-0 left-0 z-50 flex h-screen w-[280px] shrink-0 overflow-hidden border-r border-[#e2e8f0] bg-white shadow-[0_3px_14px_rgba(34,23,122,0.08)] transition-transform duration-200 ease-in-out ${
           isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
-        {/* LEFT BRAND RAIL */}
-        <div aria-hidden="true" className="absolute inset-y-0 left-0 w-[32px] bg-[#22177a]" />
-
-        {/* TOP GOLD DIAGONAL */}
+        {/* LEFT BRAND RAIL (#22177a + aligned #fbbf24 bottom accent & emblem) */}
         <div
           aria-hidden="true"
-          className="absolute left-[20px] top-0 h-[104px] w-[38px] bg-[#fbbf24]"
-          style={{
-            clipPath: 'polygon(100% 0, 100% 0, 0 55%, 0 100%)',
-          }}
-        />
-
-        {/* TOP NAVY DIAGONAL SHAPE */}
-        <div
-          aria-hidden="true"
-          className="absolute left-[20px] top-0 h-[105px] w-[38px] bg-[#22177a]"
-          style={{
-            clipPath: 'polygon(100% 0, 0 0, 0 100%, 48% 100%, 0 75%)',
-          }}
-        />
-
-        {/* BOTTOM GOLD RAIL */}
-        <div
-          aria-hidden="true"
-          className="absolute bottom-[40px] left-[20px] z-20 h-[87px] w-[3px] rounded-full bg-[#fbbf24]"
-        />
-
-        {/* BRAND SYMBOL */}
-        <div
-          aria-hidden="true"
-          className="absolute bottom-[8px] left-[7px] z-20 flex h-5 w-5 items-center justify-center"
+          className="relative z-10 flex w-[24px] shrink-0 flex-col items-center justify-end bg-[#22177a] pb-[14px] select-none"
         >
-          <svg viewBox="0 0 32 32" fill="none" className="h-full w-full">
-            <path d="M5 25L24 5L27 8L12 25H5Z" fill="#fbbf24" />
-            <path d="M7 26C12 19 18 15 27 15C22 19 17 25 7 26Z" fill="#fbbf24" />
+          {/* Centered Vertical Gold Rail */}
+          <span className="mb-[12px] h-[78px] w-[2.5px] rounded-full bg-[#fbbf24]" />
+
+          {/* Centered Brand Mark */}
+          <svg viewBox="0 0 24 24" fill="none" className="h-[15px] w-[15px] text-[#fbbf24]">
+            <path d="M4 19L19 4L21.5 6.5L9.5 19H4Z" fill="currentColor" />
             <path
-              d="M8 29C14 27 19 23 25 19"
-              stroke="#fbbf24"
-              strokeWidth="2"
-              strokeLinecap="round"
+              d="M5.5 20C9.5 14.5 14.5 11.5 21 11.5C17 15 13 19.5 5.5 20Z"
+              fill="currentColor"
             />
           </svg>
         </div>
 
-        {/* SIDEBAR CONTENT */}
-        <div className="relative z-10 ml-[32px] flex min-w-0 flex-1 flex-col px-[10px]">
+        {/* TOP-LEFT SMOOTH DIAGONAL RIBBON (flush transition into w-[24px] rail, zero jagged edges) */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 54 90"
+          className="pointer-events-none absolute left-0 top-0 z-20 h-[90px] w-[54px]"
+          preserveAspectRatio="none"
+        >
+          {/* Bold gold angled ribbon */}
+          <polygon points="32,0 44,0 24,72 16,60" fill="#fbbf24" />
+          {/* Navy top shoulder meeting rail smoothly at x=24 */}
+          <polygon points="0,0 33,0 24,42 24,90 0,90" fill="#22177a" />
+        </svg>
+
+        {/* SIDEBAR CONTENT COLUMN (dividers run flush from rail to right border) */}
+        <div className="relative z-10 flex min-w-0 flex-1 flex-col bg-white">
           {/* BRAND HEADER */}
-          <div className="flex h-[91px] shrink-0 items-center justify-between gap-2 border-b border-[#e2e8f0] pl-[6px] pr-[2px]">
-            <div className="flex min-w-0 items-center gap-[8px]">
-              <div className="flex h-[46px] w-[46px] shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#22177a] bg-white p-0.5">
-                <img
-                  src="/prosperity-logo.png"
-                  alt="የኢትዮጵያ ብልፅግና ፓርቲ"
-                  className="h-full w-full object-contain"
-                />
-              </div>
+          <div className="flex h-[90px] shrink-0 items-center justify-between gap-2 border-b border-[#e2e8f0] pl-[20px] pr-[12px]">
+            <div className="flex min-w-0 items-center gap-[10px]">
+              <img
+                src="/prosperity-logo.png"
+                alt="የኢትዮጵያ ብልፅግና ፓርቲ"
+                className="h-[46px] w-[46px] shrink-0 rounded-full bg-white object-contain"
+              />
 
               <div className="min-w-0">
-                <p className="truncate text-[11px] font-extrabold leading-[1.35] text-[#22177a]">
+                <p className="truncate text-[11.5px] font-extrabold leading-[1.35] text-[#22177a]">
                   የአቃቂ ቃሊቲ ብልፅግና ፓርቲ
                 </p>
-                <p className="truncate text-[10px] font-semibold text-[#22177a]/80">
+                <p className="truncate text-[10.5px] font-semibold text-[#22177a]/80">
                   ቅርንጫፍ ጽሕፈት ቤት
                 </p>
               </div>
@@ -307,20 +290,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
           </div>
 
-          {/* USER PROFILE */}
-          <div className="relative flex h-[64px] shrink-0 items-center gap-[8px] border-b border-[#e2e8f0] px-[2px]">
-            <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[#eeebfa]">
+          {/* USER PROFILE ROW */}
+          <div className="relative flex h-[64px] shrink-0 items-center gap-[10px] border-b border-[#e2e8f0] px-[14px]">
+            <div className="flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-[#eeebfa]">
               <UsersRound size={18} className="text-[#64748b]" />
             </div>
 
             <button
               type="button"
               onClick={() => setProfileOpen((v) => !v)}
-              className="flex min-w-0 flex-1 items-center justify-between gap-1"
+              className="flex min-w-0 flex-1 items-center justify-between gap-1.5"
             >
               <div className="min-w-0 text-left">
                 <div className="flex items-center gap-1.5">
-                  <span className="truncate text-[11px] font-bold text-[#0f172a]">
+                  <span className="truncate text-[11.5px] font-bold text-[#0f172a]">
                     {currentUser.name}
                   </span>
                   <span className="h-[6px] w-[6px] shrink-0 rounded-full bg-emerald-500" />
@@ -339,7 +322,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
 
             {profileOpen && (
-              <div className="absolute left-0 right-0 top-[58px] z-50 rounded-lg border border-[#e2e8f0] bg-white p-1.5 shadow-lg">
+              <div className="absolute left-3 right-3 top-[58px] z-50 rounded-xl border border-[#e2e8f0] bg-white p-1.5 shadow-lg">
                 {onOpenSwitchRole && (
                   <button
                     type="button"
@@ -347,7 +330,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       setProfileOpen(false);
                       onOpenSwitchRole();
                     }}
-                    className="block w-full rounded-md px-3 py-2 text-left text-[11px] font-medium text-[#22177a] hover:bg-[#f1efff]"
+                    className="block w-full rounded-lg px-3 py-2 text-left text-[11px] font-semibold text-[#22177a] hover:bg-[#f1efff]"
                   >
                     ሚና / መለያ ቀይር (Switch Role)
                   </button>
@@ -358,7 +341,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     setProfileOpen(false);
                     onLogout();
                   }}
-                  className="block w-full rounded-md px-3 py-2 text-left text-[11px] font-medium text-[#22177a] hover:bg-[#f1efff]"
+                  className="block w-full rounded-lg px-3 py-2 text-left text-[11px] font-semibold text-[#22177a] hover:bg-[#f1efff]"
                 >
                   ወደ ሁሉም ፖርታሎች (All Portals)
                 </button>
@@ -367,8 +350,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           {/* MAIN MENU */}
-          <div className="min-h-0 flex-1 overflow-y-auto pt-[10px] pb-2">
-            <p className="mb-[7px] px-[4px] text-[10.5px] font-extrabold text-[#22177a]">
+          <div className="min-h-0 flex-1 overflow-y-auto px-[12px] pt-[12px] pb-2">
+            <p className="mb-[8px] px-[6px] text-[11px] font-extrabold text-[#22177a]">
               ዋና ምናሌ
             </p>
 
@@ -382,21 +365,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectItem(item.id)}
-                    className={`flex h-[34px] shrink-0 items-center gap-[9px] rounded-[9px] px-[8px] transition-colors ${
+                    className={`flex h-[36px] shrink-0 items-center gap-[10px] rounded-[10px] px-[10px] transition-colors ${
                       active
-                        ? 'bg-[#22177a] text-white shadow-sm'
+                        ? 'bg-[#22177a] text-white'
                         : 'text-[#22177a] hover:bg-[#f1efff]'
                     }`}
                   >
-                    <Icon size={15} strokeWidth={2.2} className="shrink-0" />
+                    <Icon size={16} strokeWidth={2.1} className="shrink-0" />
 
-                    <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold">
+                    <span className="min-w-0 flex-1 truncate text-left text-[12px] font-semibold">
                       {item.label}
                     </span>
 
                     {item.badge !== undefined && (
                       <span
-                        className={`flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold ${
+                        className={`flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-1.5 text-[10px] font-extrabold ${
                           active
                             ? 'bg-[#fbbf24] text-[#22177a]'
                             : 'bg-[#eeebfa] text-[#22177a]'
@@ -412,9 +395,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           {/* BOTTOM NAVIGATION (Upcoming modules) + LOGOUT */}
-          <div className="shrink-0 border-t border-[#e2e8f0] pb-[10px] pt-[7px]">
+          <div className="shrink-0 border-t border-[#e2e8f0] px-[12px] pb-[12px] pt-[8px]">
             {bottomNavigation.length > 0 && (
-              <nav className="mb-[8px] flex flex-col gap-[2px]">
+              <nav className="mb-[10px] flex flex-col gap-[2px]">
                 {bottomNavigation.map((item) => {
                   const Icon = item.icon;
 
@@ -423,13 +406,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       key={item.id}
                       type="button"
                       disabled
-                      className="flex h-[27px] items-center gap-[9px] rounded-lg px-[8px] text-[#22177a]/55 cursor-not-allowed"
+                      className="flex h-[28px] items-center gap-[10px] rounded-lg px-[10px] text-[#22177a]/55 cursor-not-allowed"
                     >
                       <Icon size={14} strokeWidth={2} className="shrink-0" />
                       <span className="min-w-0 flex-1 truncate text-left text-[11px] font-semibold">
                         {item.label}
                       </span>
-                      <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[#eeebfa] text-[#22177a]/75 font-semibold shrink-0">
+                      <span className="rounded-full bg-[#eeebfa] px-2 py-0.5 text-[9.5px] font-semibold text-[#22177a]/75 shrink-0">
                         {item.tag}
                       </span>
                     </button>
@@ -438,20 +421,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </nav>
             )}
 
-            {revisionCount > 0 && activeModule === 'dms' && (
-              <p className="mb-2 text-[10.5px] text-amber-800 font-semibold flex items-center gap-1.5 px-2 py-1 bg-amber-50 rounded-lg border border-amber-200">
-                <ShieldAlert className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                <span className="truncate">{revisionCount} ማሻሻያ የሚሹ ሰነዶች</span>
-              </p>
-            )}
-
-            {/* LOGOUT */}
             <button
               type="button"
               onClick={onLogout}
-              className="flex h-[34px] w-full items-center justify-center gap-[7px] rounded-[10px] bg-[#22177a] text-[11.5px] font-bold text-white transition hover:bg-[#1a1163] active:scale-[0.98]"
+              className="flex h-[36px] w-full items-center justify-center gap-[8px] rounded-[10px] bg-[#22177a] text-[12px] font-bold text-white transition hover:bg-[#1a1163] active:scale-[0.98]"
             >
-              <LogOut size={14} />
+              <LogOut size={15} />
               መውጫ
             </button>
           </div>
