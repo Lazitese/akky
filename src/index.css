@@ -4,7 +4,7 @@
 
 @layer base {
   body {
-    @apply bg-[#F7F5F0] text-[#14161F] antialiased selection:bg-[#1E3A8A] selection:text-white;
+    @apply bg-white text-slate-900 antialiased selection:bg-[#1E3A8A] selection:text-white;
     font-family: 'Noto Sans Ethiopic', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 }
