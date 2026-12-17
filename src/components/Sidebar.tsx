@@ -15,6 +15,7 @@ import {
   type ModuleNavItem,
   type NavGroupId,
 } from './brand/navigationCatalog';
+import { ProsperitySidebarBackdrop } from './brand/ProsperitySidebarBackdrop';
 
 export type ActiveModuleType =
   | 'dms'
@@ -119,22 +120,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
       )}
 
       <aside
-        className={`fixed md:sticky top-0 left-0 z-50 flex h-screen w-[268px] shrink-0 overflow-hidden border-r border-slate-200 bg-white text-slate-900 transition-transform duration-200 ease-out ${
+        className={`fixed md:sticky top-0 left-0 z-50 flex h-screen w-[272px] shrink-0 overflow-hidden border-r border-slate-200 bg-white text-slate-900 transition-transform duration-200 ease-out ${
           isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
-        {/* Architectural Prosperity Brand Edge Spine */}
-        <div aria-hidden="true" className="flex w-1 shrink-0 flex-col">
-          <div className="h-16 w-full bg-[#1E3A8A]" />
-          <div className="h-4 w-full bg-[#F59E0B]" />
-          <div className="h-4 w-full bg-[#0284C7]" />
-          <div className="flex-1 w-full bg-[#1E3A8A]/15" />
-        </div>
+        {/* Official Prosperity Background Motif & Flame Branding (zero center logo) */}
+        <ProsperitySidebarBackdrop />
 
-        {/* Pure White Sidebar Column */}
-        <div className="flex min-w-0 flex-1 flex-col bg-white">
+        {/* Foreground Content Column Cleared of Edge Flame Artwork */}
+        <div className="relative z-10 flex min-w-0 flex-1 flex-col pl-3">
           {/* Clean Brand Header */}
-          <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4">
+          <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200/80 px-3.5">
             <div className="flex min-w-0 items-center gap-3">
               <img
                 src="/prosperity-logo.png"
@@ -162,7 +158,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           {/* Grouped Navigation */}
-          <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-5 space-y-6">
+          <nav className="min-h-0 flex-1 overflow-y-auto px-2.5 py-5 space-y-6">
             {groupOrder.map((groupId) => {
               const items = visibleItems.filter((item) => item.group === groupId);
               if (items.length === 0) return null;
@@ -173,7 +169,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               return (
                 <div
                   key={groupId}
-                  className={isRoadmap ? 'border-t border-slate-200 pt-5' : ''}
+                  className={isRoadmap ? 'border-t border-slate-200/80 pt-5' : ''}
                 >
                   <div className="mb-2 px-3 text-[11px] font-medium text-slate-500">
                     {groupMeta.titleAm}
@@ -213,7 +209,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           className={`flex h-9 w-full items-center gap-3 rounded-lg px-3 text-left text-[13px] transition-colors duration-150 ${
                             isActive
                               ? 'bg-[#1E3A8A] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
-                              : 'font-normal text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                              : 'font-normal text-slate-700 hover:bg-white/90 hover:text-[#1E3A8A]'
                           }`}
                         >
                           <Icon
@@ -234,76 +230,68 @@ export const Sidebar: React.FC<SidebarProps> = ({
             })}
           </nav>
 
-          {/* Branded Pure-White Operator & Portal Dock */}
-          <div className="shrink-0 bg-white">
-            <div aria-hidden="true" className="flex h-[2px] w-full">
-              <div className="flex-[3] bg-[#1E3A8A]" />
-              <div className="flex-[2] bg-[#0284C7]" />
-              <div className="flex-1 bg-[#F59E0B]" />
-            </div>
-
-            <div className="p-3 space-y-2">
-              <div className="relative">
-                {profileOpen && (
-                  <div className="absolute bottom-full left-0 right-0 z-50 mb-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
-                    {onOpenSwitchRole && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setProfileOpen(false);
-                          onOpenSwitchRole();
-                        }}
-                        className="flex h-9 w-full items-center gap-3 rounded-lg px-3 text-left text-[12.5px] font-normal text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
-                      >
-                        <ArrowLeftRight className="h-4 w-4 shrink-0 text-slate-500" strokeWidth={1.5} />
-                        <span>ሚና / መለያ ቀይር</span>
-                      </button>
-                    )}
+          {/* Operator & Portal Dock (White Card Frosted Cleanly Above Bottom Corner Blades) */}
+          <div className="shrink-0 border-t border-slate-200/80 bg-white/85 backdrop-blur-[2px] p-3 space-y-2">
+            <div className="relative">
+              {profileOpen && (
+                <div className="absolute bottom-full left-0 right-0 z-50 mb-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+                  {onOpenSwitchRole && (
                     <button
                       type="button"
                       onClick={() => {
                         setProfileOpen(false);
-                        onLogout();
+                        onOpenSwitchRole();
                       }}
                       className="flex h-9 w-full items-center gap-3 rounded-lg px-3 text-left text-[12.5px] font-normal text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
                     >
-                      <LayoutGrid className="h-4 w-4 shrink-0 text-slate-500" strokeWidth={1.5} />
-                      <span>ወደ ሁሉም ፖርታሎች</span>
+                      <ArrowLeftRight className="h-4 w-4 shrink-0 text-slate-500" strokeWidth={1.5} />
+                      <span>ሚና / መለያ ቀይር</span>
                     </button>
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => setProfileOpen((v) => !v)}
-                  className="flex w-full items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-left hover:border-[#1E3A8A]/35 hover:bg-slate-50 transition-colors"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] text-[12px] font-semibold text-[#FBBF24]">
-                      {userInitial}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="truncate text-[12.5px] font-medium text-slate-900">
-                        {currentUser.name}
-                      </div>
-                      <div className="truncate text-[11px] font-normal text-slate-500">
-                        {currentUser.roleTitleAmharic}
-                      </div>
-                    </div>
-                  </div>
-                  <ChevronsUpDown className="h-4 w-4 shrink-0 text-slate-400" strokeWidth={1.5} />
-                </button>
-              </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      onLogout();
+                    }}
+                    className="flex h-9 w-full items-center gap-3 rounded-lg px-3 text-left text-[12.5px] font-normal text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                  >
+                    <LayoutGrid className="h-4 w-4 shrink-0 text-slate-500" strokeWidth={1.5} />
+                    <span>ወደ ሁሉም ፖርታሎች</span>
+                  </button>
+                </div>
+              )}
 
               <button
                 type="button"
-                onClick={onLogout}
-                className="flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-[#1E3A8A]/20 bg-[#1E3A8A]/[0.04] hover:bg-[#1E3A8A]/[0.09] text-[12.5px] font-medium text-[#1E3A8A] transition-colors"
+                onClick={() => setProfileOpen((v) => !v)}
+                className="flex w-full items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-left hover:border-[#1E3A8A]/35 hover:bg-slate-50 transition-colors"
               >
-                <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-                <span>ሁሉም ፖርታሎች ውጣ</span>
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] text-[12px] font-semibold text-[#FBBF24]">
+                    {userInitial}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="truncate text-[12.5px] font-medium text-slate-900">
+                      {currentUser.name}
+                    </div>
+                    <div className="truncate text-[11px] font-normal text-slate-500">
+                      {currentUser.roleTitleAmharic}
+                    </div>
+                  </div>
+                </div>
+                <ChevronsUpDown className="h-4 w-4 shrink-0 text-slate-400" strokeWidth={1.5} />
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={onLogout}
+              className="flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-[#1E3A8A]/20 bg-white hover:bg-[#1E3A8A]/[0.06] text-[12.5px] font-medium text-[#1E3A8A] transition-colors"
+            >
+              <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+              <span>ሁሉም ፖርታሎች ውጣ</span>
+            </button>
           </div>
         </div>
       </aside>
