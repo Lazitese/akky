@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --chart-1: #1e3a8a;
+  --chart-2: #0284c7;
+  --chart-3: #f59e0b;
+  --chart-4: #10b981;
+  --chart-5: #64748b;
+}
+
 @layer base {
   body {
     @apply bg-white text-slate-900 antialiased;
