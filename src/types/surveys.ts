@@ -1,6 +1,7 @@
 export type SurveyCategoryType =
   | 'የሶፍትዌር ፍላጎት ዳሰሳ'
   | 'የስልጠና ፍላጎት ዳሰሳ'
+  | 'የዕርካታ ዳሰሳ'
   | 'ሌላ ዳሰሳ';
 
 export type SurveyQuestionType = 'likert_1_5' | 'multiple_choice' | 'text';

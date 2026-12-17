@@ -25,6 +25,19 @@ import {
   SurveyQuestionType,
   SurveySubmission,
 } from '../../types/surveys';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+} from 'recharts';
 import { PageHero } from '../ui/PageHero';
 import { StatCard } from '../ui/StatCard';
 
@@ -41,8 +54,11 @@ interface SurveysDashboardProps {
 const SURVEY_TYPES: SurveyCategoryType[] = [
   'የሶፍትዌር ፍላጎት ዳሰሳ',
   'የስልጠና ፍላጎት ዳሰሳ',
+  'የዕርካታ ዳሰሳ',
   'ሌላ ዳሰሳ',
 ];
+
+const PIE_COLORS = ['#22177a', '#f59e0b', '#10b981', '#0ea5e9', '#64748b', '#e11d48'];
 
 export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
   currentUser,
@@ -55,6 +71,8 @@ export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'FORMS' | 'REPORT'>('FORMS');
   const [reportSurveyId, setReportSurveyId] = useState<string>(surveys[0]?.id || '');
+  const [reportWoredaFilter, setReportWoredaFilter] = useState<string>('ALL');
+  const [priorityFilter, setPriorityFilter] = useState<'ALL' | 'ከፍተኛ ቅድሚያ' | 'መካከለኛ' | 'ዝቅተኛ'>('ALL');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // QR Modal
@@ -180,16 +198,32 @@ export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
     setBuilderOpen(false);
   };
 
-  // Report computations (Sletena Gap Analysis + Choice Breakdown)
+  // Report computations (Sletena Gap Analysis + NPS + Role Pie + Woreda Filter)
   const selectedReportSurvey =
     surveys.find((s) => s.id === reportSurveyId) || surveys[0] || null;
 
-  const reportSubmissions = useMemo(
+  const surveySubmissionsAll = useMemo(
     () =>
       selectedReportSurvey
         ? submissions.filter((sub) => sub.surveyId === selectedReportSurvey.id)
         : [],
     [selectedReportSurvey, submissions]
+  );
+
+  const reportWoredasList = useMemo(() => {
+    const set = new Set<string>();
+    surveySubmissionsAll.forEach((s) => {
+      if (s.woredaName) set.add(s.woredaName);
+    });
+    return Array.from(set);
+  }, [surveySubmissionsAll]);
+
+  const reportSubmissions = useMemo(
+    () =>
+      reportWoredaFilter === 'ALL'
+        ? surveySubmissionsAll
+        : surveySubmissionsAll.filter((s) => s.woredaName === reportWoredaFilter),
+    [surveySubmissionsAll, reportWoredaFilter]
   );
 
   const gapItems = useMemo(() => {
@@ -215,6 +249,65 @@ export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
         };
       });
   }, [selectedReportSurvey, reportSubmissions]);
+
+  const filteredGapItems = useMemo(
+    () =>
+      priorityFilter === 'ALL'
+        ? gapItems
+        : gapItems.filter((g) => g.priority === priorityFilter),
+    [gapItems, priorityFilter]
+  );
+
+  const gapChartData = useMemo(
+    () =>
+      filteredGapItems.map((g) => ({
+        code: g.question.code,
+        Target: g.target,
+        Current: g.avg,
+        Gap: g.gap,
+      })),
+    [filteredGapItems]
+  );
+
+  const rolePieData = useMemo(() => {
+    const counts: Record<string, number> = {};
+    reportSubmissions.forEach((s) => {
+      counts[s.roleLevel] = (counts[s.roleLevel] || 0) + 1;
+    });
+    return Object.entries(counts).map(([name, value], idx) => ({
+      name,
+      value,
+      color: PIE_COLORS[idx % PIE_COLORS.length],
+    }));
+  }, [reportSubmissions]);
+
+  // NPS Calculation (Promoters = 5, Passives = 4, Detractors = 1-3)
+  const npsBreakdown = useMemo(() => {
+    const allRatings: number[] = [];
+    reportSubmissions.forEach((s) => {
+      Object.values(s.ratings).forEach((v) => {
+        if (typeof v === 'number') allRatings.push(v);
+      });
+    });
+    const total = allRatings.length;
+    if (total === 0) {
+      return { total: 0, promoters: 0, passives: 0, detractors: 0, promotersPct: 0, detractorsPct: 0, score: 0 };
+    }
+    const promoters = allRatings.filter((r) => r === 5).length;
+    const passives = allRatings.filter((r) => r === 4).length;
+    const detractors = allRatings.filter((r) => r <= 3).length;
+    const promotersPct = Math.round((promoters / total) * 100);
+    const detractorsPct = Math.round((detractors / total) * 100);
+    return {
+      total,
+      promoters,
+      passives,
+      detractors,
+      promotersPct,
+      detractorsPct,
+      score: promotersPct - detractorsPct,
+    };
+  }, [reportSubmissions]);
 
   const choiceBreakdowns = useMemo(() => {
     if (!selectedReportSurvey) return [];
@@ -488,51 +581,214 @@ export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
         </div>
       )}
 
-      {/* TAB 2: AUTO SUMMARY REPORT (Sletena Gap Analysis + Breakdown) */}
+      {/* TAB 2: AUTO SUMMARY REPORT (Sletena Gap Analysis + NPS + Recharts) */}
       {activeTab === 'REPORT' && selectedReportSurvey && (
         <div className="space-y-5">
-          {/* Survey selector */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          {/* Survey & Woreda Filter Bar */}
+          <div className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <div className="text-[11px] font-semibold text-[#22177a]">
-                የተመረጠው የዳሰሳ ጥናት ሪፖርት
+                {selectedReportSurvey.surveyType} · ማጠቃለያ ሪፖርት
               </div>
               <div className="text-sm font-semibold text-slate-900">
                 {selectedReportSurvey.title}
               </div>
             </div>
-            <select
-              value={selectedReportSurvey.id}
-              onChange={(e) => setReportSurveyId(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white max-w-xs"
-            >
-              {surveys.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.title}
-                </option>
-              ))}
-            </select>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={selectedReportSurvey.id}
+                onChange={(e) => {
+                  setReportSurveyId(e.target.value);
+                  setReportWoredaFilter('ALL');
+                  setPriorityFilter('ALL');
+                }}
+                className="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white max-w-xs"
+              >
+                {surveys.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.title}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={reportWoredaFilter}
+                onChange={(e) => setReportWoredaFilter(e.target.value)}
+                className="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white max-w-[220px]"
+              >
+                <option value="ALL">ሁሉም ወረዳዎች ({surveySubmissionsAll.length})</option>
+                {reportWoredasList.map((w) => (
+                  <option key={w} value={w}>
+                    {w}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          {/* 1. Gap Analysis Table (for 1–5 Likert questions) */}
-          {gapItems.length > 0 && (
+          {/* Row 1: NPS Widget + Role Distribution PieChart */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* NPS Breakdown Card */}
             <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                 <div>
                   <h3 className="text-sm font-semibold text-slate-900">
-                    የክፍተት ትንተና (Gap Analysis Summary)
+                    የዕርካታ መለኪያ (NPS Score)
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    NPS = % Promoters (5) − % Detractors (1–3)
+                  </p>
+                </div>
+                <span
+                  className={`px-3 py-1 rounded-lg font-mono text-base font-bold ${
+                    npsBreakdown.score >= 20
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : npsBreakdown.score >= 0
+                      ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                      : 'bg-rose-50 text-rose-700 border border-rose-200'
+                  }`}
+                >
+                  {npsBreakdown.score > 0 ? `+${npsBreakdown.score}` : npsBreakdown.score}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5 text-center">
+                <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
+                  <div className="text-[11px] font-medium text-emerald-800">Promoters (5)</div>
+                  <div className="text-lg font-bold font-mono text-emerald-700">
+                    {npsBreakdown.promoters}
+                  </div>
+                  <div className="text-[10px] text-emerald-700">{npsBreakdown.promotersPct}%</div>
+                </div>
+                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="text-[11px] font-medium text-slate-700">Passives (4)</div>
+                  <div className="text-lg font-bold font-mono text-slate-800">
+                    {npsBreakdown.passives}
+                  </div>
+                  <div className="text-[10px] text-slate-500">
+                    {npsBreakdown.total > 0
+                      ? Math.round((npsBreakdown.passives / npsBreakdown.total) * 100)
+                      : 0}
+                    %
+                  </div>
+                </div>
+                <div className="p-3 rounded-lg bg-rose-50 border border-rose-200">
+                  <div className="text-[11px] font-medium text-rose-800">Detractors (1–3)</div>
+                  <div className="text-lg font-bold font-mono text-rose-700">
+                    {npsBreakdown.detractors}
+                  </div>
+                  <div className="text-[10px] text-rose-700">{npsBreakdown.detractorsPct}%</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Role / Membership Level PieChart */}
+            <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 className="text-sm font-semibold text-slate-900">
+                  የተሳታፊዎች የኃላፊነት ደረጃ ስርጭት
+                </h3>
+                <span className="text-xs font-mono text-slate-500">
+                  {reportSubmissions.length} ተሳታፊዎች
+                </span>
+              </div>
+              {rolePieData.length === 0 ? (
+                <div className="h-44 flex items-center justify-center text-xs text-slate-400">
+                  ምላሽ አልገባም
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 items-center gap-3">
+                  <div className="h-44 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={rolePieData}
+                          dataKey="value"
+                          nameKey="name"
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={38}
+                          outerRadius={68}
+                          paddingAngle={2}
+                        >
+                          {rolePieData.map((entry, idx) => (
+                            <Cell key={idx} fill={entry.color} />
+                          ))}
+                        </Pie>
+                        <Tooltip />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className="space-y-1.5">
+                    {rolePieData.map((r) => (
+                      <div key={r.name} className="flex items-center justify-between text-xs gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className="w-2.5 h-2.5 rounded-full shrink-0"
+                            style={{ backgroundColor: r.color }}
+                          />
+                          <span className="text-slate-700 truncate">{r.name}</span>
+                        </div>
+                        <span className="font-mono font-semibold text-slate-900 shrink-0">
+                          {r.value}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* 1. Gap Analysis Recharts BarChart + Priority Filter + Table */}
+          {gapItems.length > 0 && (
+            <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-900">
+                    የክፍተት ትንተና (Gap Analysis — Target vs Current vs Gap)
                   </h3>
                   <p className="text-xs text-slate-500">
                     Gap = Target (5.0) − Current Avg · ከ2.0 በላይ የሆነ ክፍተት ከፍተኛ ቅድሚያ ይሰጠዋል
                   </p>
                 </div>
-                <span className="text-xs font-mono font-semibold text-[#22177a]">
-                  {reportSubmissions.length} ተሳታፊዎች
-                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {(['ALL', 'ከፍተኛ ቅድሚያ', 'መካከለኛ', 'ዝቅተኛ'] as const).map((pf) => (
+                    <button
+                      key={pf}
+                      type="button"
+                      onClick={() => setPriorityFilter(pf)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                        priorityFilter === pf
+                          ? 'bg-[#22177a] text-white border-[#22177a]'
+                          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      {pf === 'ALL' ? 'ሁሉም' : pf}
+                    </button>
+                  ))}
+                </div>
               </div>
 
+              {gapChartData.length > 0 && (
+                <div className="h-60 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={gapChartData} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                      <XAxis dataKey="code" tick={{ fontSize: 11, fill: '#475569' }} />
+                      <YAxis domain={[0, 5]} tick={{ fontSize: 11, fill: '#475569' }} />
+                      <Tooltip />
+                      <Legend wrapperStyle={{ fontSize: 11 }} />
+                      <Bar dataKey="Current" name="አሁን ያለው (Current)" fill="#22177a" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="Gap" name="ክፍተት (Gap)" fill="#e11d48" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="Target" name="ግብ (Target)" fill="#cbd5e1" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+
               <div className="space-y-3">
-                {gapItems.map((g) => (
+                {filteredGapItems.map((g) => (
                   <div
                     key={g.question.id}
                     className="rounded-xl border border-slate-200 p-4 space-y-2"
