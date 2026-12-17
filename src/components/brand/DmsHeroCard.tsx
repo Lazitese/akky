@@ -20,15 +20,16 @@ interface DmsHeroCardProps {
 }
 
 const ACCENT_CLASS_MAP: Record<NonNullable<DmsHeroMetric['accent']>, string> = {
-  cobalt: 'text-[#1E3A8A]',
-  sky: 'text-[#0284C7]',
-  amber: 'text-[#D97706]',
+  cobalt: 'text-white',
+  sky: 'text-[#38BDF8]',
+  amber: 'text-[#FACC15]',
 };
 
 /**
  * Composable modern Digital Archive (Mahder) Hero Card.
- * Built on crisp pure-white stationery surface with Prosperity tri-color crown hairline,
- * geometric damask + flame edge ribbons, structured tabular metrics, and tactile Cobalt CTA.
+ * Prosperity Royal Cobalt surface (#1E3A8A) layered with translucent crown damask,
+ * Cerulean Sky sweeping wave, rising Gold/Amber/Sky flame curves, structured metrics,
+ * and tactile Sun-Gold primary CTA.
  */
 export const DmsHeroCard: React.FC<DmsHeroCardProps> = ({
   icon: Icon,
@@ -43,32 +44,32 @@ export const DmsHeroCard: React.FC<DmsHeroCardProps> = ({
   return (
     <section
       className={cn(
-        'relative overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-xs transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#1E3A8A]/25',
+        'relative overflow-hidden rounded-2xl border border-[#172E6E] bg-[#1E3A8A] text-white shadow-xs transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#0284C7]/60',
         className
       )}
     >
-      {/* Top Architectural Prosperity Brand Bar */}
-      <div aria-hidden="true" className="flex h-1 w-full">
-        <div className="flex-[4] bg-[#1E3A8A]" />
-        <div className="flex-[2] bg-[#0284C7]" />
+      {/* Top Architectural Prosperity Accent Line */}
+      <div aria-hidden="true" className="flex h-[3px] w-full">
+        <div className="flex-[3] bg-[#0284C7]" />
+        <div className="flex-[2] bg-[#38BDF8]" />
         <div className="flex-1 bg-[#FACC15]" />
-        <div className="w-10 bg-[#F59E0B]" />
+        <div className="w-12 bg-[#F59E0B]" />
       </div>
 
-      {/* Right-Anchored Prosperity Stationery Damask & Rising Flame Curves */}
+      {/* Right-Anchored Prosperity Damask & Rising Flame Artwork */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-36 opacity-35 sm:w-[360px] sm:opacity-100 lg:w-[440px] select-none overflow-hidden"
+        className="pointer-events-none absolute inset-y-0 right-0 w-36 opacity-35 sm:w-[380px] sm:opacity-100 lg:w-[460px] select-none overflow-hidden"
       >
-        <svg viewBox="0 0 440 220" preserveAspectRatio="xMaxYMid slice" className="size-full">
+        <svg viewBox="0 0 460 220" preserveAspectRatio="xMaxYMid slice" className="size-full">
           <defs>
             <pattern
-              id="hero-prosperity-damask"
+              id="hero-cobalt-damask"
               width="40"
               height="40"
               patternUnits="userSpaceOnUse"
             >
-              <g fill="#94A3B8" fillOpacity="0.12" transform="translate(20 20)">
+              <g fill="#FFFFFF" fillOpacity="0.065" transform="translate(20 20)">
                 <path d="M0 -9 C2.5 -5 2.5 -1 0 2.5 C-2.5 -1 -2.5 -5 0 -9Z" />
                 <path d="M-7 -3 C-2.5 -3 0 -1 0 3.5 C-4 2.5 -7 0 -7 -3Z" />
                 <path d="M7 -3 C2.5 -3 0 -1 0 3.5 C4 2.5 7 0 7 -3Z" />
@@ -76,41 +77,42 @@ export const DmsHeroCard: React.FC<DmsHeroCardProps> = ({
             </pattern>
           </defs>
 
-          {/* Soft Sweeping Silver-Gray Wave Carrying Subtle Damask Texture */}
+          {/* Translucent Cerulean Sweeping Architectural Wave + Crown Damask */}
           <path
-            d="M140 0 H440 V220 H44 C108 158 148 86 140 0 Z"
-            fill="#F8FAFC"
+            d="M150 0 H460 V220 H44 C112 158 156 86 150 0 Z"
+            fill="#172E6E"
+            fillOpacity="0.72"
           />
           <path
-            d="M180 0 H440 V220 H96 C158 158 192 86 180 0 Z"
-            fill="url(#hero-prosperity-damask)"
+            d="M188 0 H460 V220 H98 C164 158 200 86 188 0 Z"
+            fill="url(#hero-cobalt-damask)"
           />
           <path
-            d="M250 0 H440 V220 H188 C236 154 260 82 250 0 Z"
-            fill="#E2E8F0"
-            fillOpacity="0.45"
+            d="M275 0 H460 V220 H205 C255 154 282 82 275 0 Z"
+            fill="#0284C7"
+            fillOpacity="0.28"
           />
 
           {/* Vibrant Rising Prosperity Flame Blades Along Far Right Edge */}
           <path
-            d="M440 220 H348 C372 146 398 76 440 12 Z"
+            d="M460 220 H364 C389 144 416 74 460 10 Z"
             fill="#FACC15"
           />
           <path
-            d="M440 220 H382 C400 156 418 98 440 48 Z"
+            d="M460 220 H398 C417 154 436 96 460 46 Z"
             fill="#F59E0B"
           />
           <path
-            d="M440 220 H406 C418 170 429 124 440 84 Z"
+            d="M460 220 H424 C436 168 448 122 460 82 Z"
             fill="#EA580C"
-            fillOpacity="0.88"
+            fillOpacity="0.9"
           />
           <path
-            d="M360 220 H312 C324 166 342 118 368 78 C356 126 356 172 360 220 Z"
-            fill="#0EA5E9"
+            d="M376 220 H326 C339 166 358 118 386 76 C373 126 372 172 376 220 Z"
+            fill="#38BDF8"
           />
           <path
-            d="M348 220 H322 C330 182 341 146 356 116 C348 152 347 186 348 220 Z"
+            d="M364 220 H338 C346 182 357 146 372 114 C364 150 363 186 364 220 Z"
             fill="#0284C7"
           />
         </svg>
@@ -122,33 +124,35 @@ export const DmsHeroCard: React.FC<DmsHeroCardProps> = ({
         <div className="flex max-w-2xl flex-col gap-3">
           {/* Clean Brand Eyebrow Row */}
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1">
-              <img
-                src="/prosperity-logo.png"
-                alt="ብልፅግና ፓርቲ"
-                className="size-4 shrink-0 object-contain"
-              />
-              <span className="text-[11px] font-medium text-[#1E3A8A]">
+            <div className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-white/10 px-2.5 py-1 backdrop-blur-[2px]">
+              <span className="flex size-5 shrink-0 items-center justify-center rounded bg-white p-0.5">
+                <img
+                  src="/prosperity-logo.png"
+                  alt="ብልፅግና ፓርቲ"
+                  className="size-full object-contain"
+                />
+              </span>
+              <span className="text-[11px] font-medium text-white">
                 ብልፅግና ፓርቲ · አቃቂ ቃሊቲ
               </span>
             </div>
 
-            <span className="rounded-md border border-[#0284C7]/25 bg-[#0284C7]/[0.06] px-2.5 py-1 text-[11px] font-medium text-[#0369A1]">
+            <span className="rounded-md border border-[#38BDF8]/35 bg-[#0284C7]/25 px-2.5 py-1 text-[11px] font-medium text-[#E0F2FE]">
               {eyebrow}
             </span>
           </div>
 
           {/* Commanding Brand Crest + Headline */}
           <div className="flex items-center gap-3.5">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1E3A8A] text-[#FBBF24] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-[#152B69] text-[#FACC15] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
               <Icon className="size-5" strokeWidth={1.6} />
             </div>
-            <h1 className="truncate text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+            <h1 className="truncate text-xl font-semibold tracking-tight text-white sm:text-2xl">
               {title}
             </h1>
           </div>
 
-          <p className="text-sm leading-relaxed text-slate-600">
+          <p className="text-sm leading-relaxed text-blue-100/90">
             {subtitle}
           </p>
         </div>
@@ -156,22 +160,22 @@ export const DmsHeroCard: React.FC<DmsHeroCardProps> = ({
         {/* Right: Structured Live Metrics + Tactile Primary Action */}
         <div className="flex shrink-0 flex-col items-stretch gap-3 sm:flex-row sm:items-center lg:flex-col lg:items-end">
           {metrics.length > 0 && (
-            <div className="flex items-center justify-around gap-4 rounded-xl border border-slate-200/90 bg-white/95 px-4 py-2.5 shadow-xs backdrop-blur-[2px]">
+            <div className="flex items-center justify-around gap-4 rounded-xl border border-white/15 bg-[#152B69]/90 px-4 py-2.5 shadow-xs backdrop-blur-[2px]">
               {metrics.map((metric, idx) => (
                 <React.Fragment key={metric.label}>
                   {idx > 0 && (
-                    <span aria-hidden="true" className="h-6 w-px shrink-0 bg-slate-200" />
+                    <span aria-hidden="true" className="h-6 w-px shrink-0 bg-white/15" />
                   )}
                   <div className="flex flex-col items-start">
                     <span
                       className={cn(
                         'text-base font-semibold tabular-nums leading-tight',
-                        metric.accent ? ACCENT_CLASS_MAP[metric.accent] : 'text-slate-900'
+                        metric.accent ? ACCENT_CLASS_MAP[metric.accent] : 'text-white'
                       )}
                     >
                       {metric.value}
                     </span>
-                    <span className="text-[11px] font-normal text-slate-500 whitespace-nowrap">
+                    <span className="text-[11px] font-normal text-blue-100/75 whitespace-nowrap">
                       {metric.label}
                     </span>
                   </div>
@@ -183,9 +187,9 @@ export const DmsHeroCard: React.FC<DmsHeroCardProps> = ({
           <button
             type="button"
             onClick={onAction}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#172E6E] bg-[#1E3A8A] px-5 text-xs font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition-[transform,background-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#172E6E] active:scale-[0.97] sm:text-sm"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#F59E0B] bg-[#FACC15] px-5 text-xs font-semibold text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] transition-[transform,background-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#FDE047] active:scale-[0.97] sm:text-sm"
           >
-            <Upload className="size-4 text-[#FBBF24]" strokeWidth={1.8} />
+            <Upload className="size-4 text-[#1E3A8A]" strokeWidth={2} />
             <span>{actionLabel}</span>
           </button>
         </div>
