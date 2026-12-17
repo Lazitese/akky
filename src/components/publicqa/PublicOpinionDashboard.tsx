@@ -7,6 +7,7 @@ import {
   ExternalLink,
   X,
   Search,
+  MessagesSquare,
 } from 'lucide-react';
 import { User } from '../../types/auth';
 import { PublicOpinionItem } from '../../types/publicQa';
@@ -80,6 +81,7 @@ export const PublicOpinionDashboard: React.FC<PublicOpinionDashboardProps> = ({
   return (
     <div className="space-y-6 animate-fadeIn">
       <PageHero
+        icon={MessagesSquare}
         title="የህዝብ አተያይ መሰብሰቢያ"
         subtitle="በLink እና QR Code በግልጽ ቦታዎች የሚቀመጥ የህዝብ ግብዓት መቀበያ እና ምላሽ መስጫ"
         actions={

@@ -9,6 +9,7 @@ import {
   QrCode,
   X,
   Trash2,
+  Award,
 } from 'lucide-react';
 import { User } from '../../types/auth';
 import { QuizCompetition, QuizQuestion } from '../../types/publicQa';
@@ -135,6 +136,7 @@ export const QaCompetitionDashboard: React.FC<QaCompetitionDashboardProps> = ({
   return (
     <div className="space-y-6 animate-fadeIn">
       <PageHero
+        icon={Award}
         title="የጥያቄ እና መልስ ውድድር"
         subtitle="አስተዳዳሪዎች የጽሁፍ ጥያቄዎችን የሚያዘጋጁበት እና ማንኛውም ሰው ያለምንም ምዝገባ በሊንክ ገብቶ አንድ በአንድ እየመለሰ ውጤቱን የሚያይበት"
         actions={

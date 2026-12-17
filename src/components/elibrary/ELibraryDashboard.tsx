@@ -12,6 +12,7 @@ import {
   Video,
   Headphones,
   Layers,
+  BookMarked,
 } from 'lucide-react';
 import { LibraryCategory, LibraryItem } from '../../types/elibrary';
 import { User } from '../../types/auth';
@@ -75,6 +76,7 @@ export const ELibraryDashboard: React.FC<ELibraryDashboardProps> = ({
   return (
     <div className="space-y-6 animate-fadeIn">
       <PageHero
+        icon={BookMarked}
         meta="ሞጁል 2.5 · ዲጂታል ቤተ-መጽሐፍት"
         title="ዲጂታል ቤተ-መጽሐፍት"
         subtitle="የፓርቲ ሰነዶች፣ ጥናቶች፣ የስልጠና ዶክመንቶች፣ መጽሄቶች፣ ቪዲዮና ኦዲዮ ማደራጃ"

@@ -9,6 +9,7 @@ import {
   Clock,
   Send,
   X,
+  Activity,
 } from 'lucide-react';
 import { TrendItem } from '../../types/trends';
 import { Sector, Woreda } from '../../types/dms';
@@ -163,6 +164,7 @@ export const SubcitySuperAdminTrends: React.FC<SubcitySuperAdminTrendsProps> = (
     <div className="space-y-6 animate-fadeIn">
       {/* Unified Solid Brand Hero */}
       <PageHero
+        icon={Activity}
         meta="የፖለቲካ ዘርፍ እና የክ/ከተማ አዝማሚያ አቅራቢዎች ብቻ"
         title="የወቅታዊ ሁኔታና አዝማሚያ ትንተና"
         subtitle="ሳምንታዊ፣ የ15 ቀን እና ወርሃዊ የአዝማሚያ ርዕሶች፣ የላከ/ያላከ ክትትል እና ግብረ-መልስ"

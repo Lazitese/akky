@@ -8,6 +8,7 @@ import {
   Eye,
   Building2,
   LocateFixed,
+  CalendarRange,
 } from 'lucide-react';
 import { User } from '../../types/auth';
 import {
@@ -185,6 +186,7 @@ export const MeetingsDashboard: React.FC<MeetingsDashboardProps> = ({
     return (
       <div className="space-y-6 animate-fadeIn">
         <PageHero
+          icon={CalendarRange}
           meta={isFam ? 'የቤተሰብ አስተባባሪ' : 'የህብረት አስተባባሪ'}
           title={isFam ? currentUser.familyName || 'ቤተሰብ' : currentUser.hibretName || 'ህብረት'}
           subtitle={`${currentUser.woredaName} · ${currentUser.name}`}
@@ -296,6 +298,7 @@ export const MeetingsDashboard: React.FC<MeetingsDashboardProps> = ({
     <div className="space-y-6 animate-fadeIn">
       {/* Unified Solid Brand Hero */}
       <PageHero
+        icon={CalendarRange}
         meta={isSubcityRole ? 'ክፍለ ከተማ · 14 ወረዳዎች' : currentUser.woredaName}
         title="የስብሰባ እና ኮንፈረንስ አስተዳደር"
         subtitle="የ2,697 ቤተሰቦች ወርሃዊ ስብሰባ እና የ467 ህብረቶች የሩብ ዓመት ኮንፈረንስ ክትትል"

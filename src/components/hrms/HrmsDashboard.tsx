@@ -13,6 +13,7 @@ import {
   Clock,
   ThumbsUp,
   XCircle,
+  IdCard,
 } from 'lucide-react';
 import { User } from '../../types/auth';
 import {
@@ -142,6 +143,7 @@ export const HrmsDashboard: React.FC<HrmsDashboardProps> = ({
     <div className="space-y-6 animate-fadeIn">
       {/* Unified Solid Brand Hero */}
       <PageHero
+        icon={IdCard}
         meta={isWoredaRole ? currentUser.woredaName : 'ክፍለ ከተማ · 14 ወረዳዎች'}
         title="የአመራርና አባላት መረጃ ቋት እና ስምሪት"
         subtitle="ነባር አባላት፣ የደጋፊ አባላት ምልመላ፣ የልዩ አመራር ልየታ እና የመስክ ስምሪት"

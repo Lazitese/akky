@@ -10,6 +10,7 @@ import {
   Layers,
   Cpu,
   MessageSquare,
+  Compass,
 } from 'lucide-react';
 import { IdeaCategory, IdeaItem } from '../../types/ideabank';
 import { User } from '../../types/auth';
@@ -62,6 +63,7 @@ export const IdeaBankDashboard: React.FC<IdeaBankDashboardProps> = ({
   return (
     <div className="space-y-6 animate-fadeIn">
       <PageHero
+        icon={Compass}
         meta="ሞጁል 2.4 · የእውቀትና ሀሳብ ባንክ"
         title="የእውቀትና ሀሳብ ባንክ"
         subtitle="የአመራሮችና አባላት የፖሊሲ፣ ኢኮኖሚና ማህበራዊ ሀሳቦች መጋሪያ"

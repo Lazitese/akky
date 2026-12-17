@@ -16,6 +16,7 @@ import {
   CheckCircle2,
   ToggleLeft,
   ToggleRight,
+  ListChecks,
 } from 'lucide-react';
 import { User } from '../../types/auth';
 import {
@@ -347,6 +348,7 @@ export const SurveysDashboard: React.FC<SurveysDashboardProps> = ({
   return (
     <div className="space-y-6 animate-fadeIn">
       <PageHero
+        icon={ListChecks}
         title="የዳሰሳ ጥናት ማካሄጃ መድረክ"
         subtitle="የሶፍትዌር ፍላጎት፣ የስልጠና ፍላጎት እና ሌሎች የዳሰሳ ቅጾች ማዘጋጃ፣ ማሰራጫ እና ራስ-ሰር ማጠቃለያ ሪፖርት"
         actions={

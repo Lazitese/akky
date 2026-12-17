@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   Clock,
   EyeOff,
+  Scale,
 } from 'lucide-react';
 import { User } from '../../types/auth';
 import {
@@ -109,6 +110,7 @@ export const ServiceComplaintsDashboard: React.FC<ServiceComplaintsDashboardProp
   return (
     <div className="space-y-6 animate-fadeIn">
       <PageHero
+        icon={Scale}
         title="አገልግሎት፣ ቅሬታ፣ ጥቆማ እና ቀጠሮ ማስያዣ"
         subtitle="የህዝብና የአባላት ቅሬታ መቀበያ፣ ሚስጥራዊ ጥቆማ (Anonymous) እና የቅ/ጽ/ቤት ኃላፊ ቀጠሮ ማስያዣ"
         actions={
